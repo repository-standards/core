@@ -47,6 +47,32 @@ specs/bookings/{overview,lifecycle,modifications,cancellation}.md
 - **An existing directory means the same capability.** Update it in place; do not mint a
   sibling because the new work feels different from what is there.
 
+### Naming
+
+A capability's name is read far more often than it is written, mostly by someone scanning
+the list who was not there when it was chosen. The test: **someone outside the project, and
+outside its industry, can say what the spec covers from the folder name alone.**
+
+- **Lead with the cluster**, the area of the product it belongs to, then as many words as it
+  takes to say what the spec is about: `booking-room-rates`, `stay-guest-bill-payments`,
+  `operations-maintenance-repairs`, `platform-events-outbox-queue`. Sorting the folder then
+  groups each cluster, which still works at hundreds of capabilities, where a flat list of
+  short names cannot be grouped in anyone's head.
+- **Longer beats unclear.** Four or more words are fine when each adds meaning. A name that
+  is already clear stays short.
+- **No jargon only insiders get, no abbreviations, no numbers.** `billing-folio` is a hotel
+  term; `stay-guest-bill-payments` says the same thing to everyone. `platform-runtime` and
+  `domain-primitives` name an architecture, not what the spec specifies.
+- **Kebab-case**, one folder per capability, as above.
+- **This repo's `specs/README.md` keeps the cluster list**, one line per cluster saying what
+  belongs in it. A new cluster is added in the same change as its first spec.
+
+The cluster is a word in the name today, not a folder: `spec-guard`, `spec-structure`,
+`self-verify` and `capability-map.json` read the first folder under `specs/` as the
+capability. Whether clusters should become folders (`specs/operations/housekeeping/...`) is
+an open question in the standard's own backlog, and a prefixed name renames into that shape
+mechanically if it lands.
+
 Every spec names the **role** it serves (optionally qualified by a mode), from
 `docs/roles.md`, and carries 1-3 **job stories** under `## Job stories` - "When <situation>,
 I want <motivation>, so I can <outcome>" - each with a GIVEN/WHEN/THEN scenario naming the

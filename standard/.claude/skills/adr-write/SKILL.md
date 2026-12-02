@@ -92,6 +92,11 @@ has hit, and rebasing late narrows the window but does not close it. Copy
 `docs/decision-records/adr/_template.md`, add the row to `adr/README.md`, set
 `Status: Accepted` when the user confirms.
 
+**The slug after the number says what was decided**, readable by someone scanning the folder
+who never opens the file: `ADR-012-postgres-over-mongo-for-bookings`, not
+`ADR-012-database`. Longer beats unclear; no jargon or abbreviations only insiders get. The
+same test the spec folders follow (`specs/README.md`, Naming).
+
 **Fill the `Author` row with a person**, not a role from the roster - whoever is
 accountable for this decision and can be asked about it later. The template ships it as
 `{{AUTHOR}}`; left unsubstituted it is an unfilled shell, and the shipped `self-verify`

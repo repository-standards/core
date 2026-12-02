@@ -13,4 +13,6 @@ A row's first cell is the number linked to its file, as in
 the **link** is what identifies the record; a bare `001` works too, and either form may
 carry the prefix (`[BDR-001](...)`).
 
-Add one row per record. Use [`_template.md`](_template.md).
+Add one row per record. Use [`_template.md`](_template.md). The slug after the number
+says what was decided (`BDR-015-charge-per-seat-not-per-user`, not `BDR-015-pricing`), so
+the folder reads without opening a file.

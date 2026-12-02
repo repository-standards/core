@@ -93,10 +93,10 @@ Given that feature description, do this:
    **Resolution order for `SPECIFY_FEATURE_DIRECTORY`**:
    1. If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY` (e.g., via environment variable, argument, or configuration), use it as-is
    2. Otherwise, auto-generate it under `specs/`:
-      <!-- PATCHED(repository-standards): ADR-002 capability paths - the directory is
-           specs/<slug>/ named after the capability/domain, with NO numeric or timestamp
-           prefix. Never create NNN-slug or YYYYMMDD-HHMMSS-slug directories. -->
-      - The directory name **for a genuinely new capability** is the short name alone: `<short-name>` (e.g., `user-auth`) - it names a capability/domain, so it must be stable and prefix-free
+      <!-- PATCHED(repository-standards): ADR-002 capability paths - specs/<slug>/, no number
+           or timestamp prefix; readable per specs/README.md Naming, past step 1's four
+           words if needed. -->
+      - The directory name **for a genuinely new capability** is the short name, stable and readable per `specs/README.md` Naming: cluster word first, as many words as needed (`platform-accounts-login-roles`, not `identity-access`)
       - Do NOT add a numeric prefix (`003-user-auth`) or timestamp prefix (`20260319-143022-user-auth`)
       <!-- PATCHED(repository-standards): ADR-033 - this check ran on the slug alone and read
            no status, so a near-miss name minted a rival spec for a subject the repo already
