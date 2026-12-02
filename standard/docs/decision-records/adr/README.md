@@ -14,4 +14,6 @@ the **link** is what identifies the record; a bare `001` works too, and either f
 carry the prefix (`[ADR-001](...)`).
 
 Add one row per record. Use [`_template.md`](_template.md). Numbers are gapless and
-never reused.
+never reused. The slug after the number says what was decided
+(`ADR-012-postgres-over-mongo-for-bookings`, not `ADR-012-database`), so the
+folder reads without opening a file.

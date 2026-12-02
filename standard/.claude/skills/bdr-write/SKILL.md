@@ -98,6 +98,11 @@ a real collision this project has hit. Copy `docs/decision-records/bdr/_template
 row to `bdr/README.md`, `Status: Accepted` on confirmation. An accepted record is superseded,
 never edited into a different decision.
 
+**The slug after the number says what was decided**, readable by someone scanning the folder
+who never opens the file: `BDR-015-charge-per-seat-not-per-user`, not
+`BDR-015-pricing`. Longer beats unclear; no jargon or abbreviations only insiders get. The
+same test the spec folders follow (`specs/README.md`, Naming).
+
 **Fill the `Author` row with a person**, not a role from the roster - whoever is
 accountable for this decision and can be asked about it later. The template ships it as
 `{{AUTHOR}}`; left unsubstituted it is an unfilled shell, and the shipped `self-verify`
