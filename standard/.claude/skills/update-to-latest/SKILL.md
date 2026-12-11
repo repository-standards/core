@@ -111,6 +111,15 @@ with `self-verify`.
      journey renames the role. Job stories are not back-filled in this update: a change that
      only renames the role in `**Serves:**` is not held to them, and each capability spec
      gains its `## Job stories` section the next time a change touches what it says;
+   - the item is a **new guard over content this repo already has** -> adapt the content in
+     this update, never except the guard. A rule tightened upstream fails material written
+     under the old one, and that failure is the delta's real work, not noise. The move to
+     routed discovery (standard ADR-066), for example: `discovery-outcome-check` fails every
+     entry under `docs/discovery/` still at `Outcome: none yet`. Open one `DISC-<topic>` row
+     per affected dossier through `add-to-backlog` (source `discovery: docs/discovery/<topic>`,
+     DoD: each entry kept and catalogued into an idea, intent, spec or record, deleted, or
+     asked of the owner), write its id into each entry's `Outcome` and README row, and leave
+     the triage itself to that row - the update routes the entries, it does not judge them;
    - the item was **removed** in the target -> remove or migrate the repo's use of it, and
      check the target manifest's `removedPaths` for an entry naming it. That list is what
      self-verify checks in step 6, so a removal skipped here fails there rather than passing
