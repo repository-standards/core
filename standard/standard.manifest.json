@@ -233,10 +233,10 @@
       ],
       "rule": "R22",
       "sha256": {
-        "add-to-backlog/SKILL.md": "7ab8f71de7a7589989080ed555937086ca8da63ef5f0f7ac69aaad7faef8d375",
+        "add-to-backlog/SKILL.md": "b2ffec1ba868d436b1df5217c8f98b295d6ed1714815477b80c37d855fa50805",
         "adr-write/SKILL.md": "aa2b8ff197f3b6e948cf224ba1899f61973e70b6a8cbba8f500fae5e4dcc6c34",
         "bdr-write/SKILL.md": "5e55c7e99069fd2871af315afa1c3912c685a873643cb21fde96246903a7c0c7",
-        "discovery-digest/SKILL.md": "004f67831439bae9c2fa33bc77161e32fac7818d1d3dd3b99787b240f95c73dc",
+        "discovery-digest/SKILL.md": "9a9115f57485a2f87299298c9c6df2246bb9514368a6ecae473aacc282379369",
         "idea-write/SKILL.md": "d91731a22b43b2f6e742ba4ece739c6838d77aea408e31b83d41f12b49ebf61d",
         "pre-pr-review/SKILL.md": "aa43d020310c9c684720c58ec9e0efbeca4abf78fcce23b7dc2ec78544a0ce4f",
         "product-write/SKILL.md": "221180c78a05056e2faf4a0105e51fb06f452632c945c022a7cd26c65d2fee1b",
@@ -576,6 +576,16 @@
       "since": "0.9.8",
       "rule": "R15",
       "sha256": "891caf5004808962039441c07118478f23de97ffb64ab9d74e1d87e46c8b9692"
+    },
+    {
+      "path": "scripts/discovery-outcome-check.mjs",
+      "purpose": "every discovery entry names an open backlog row that triages it, or what it became - an idea, intent, spec or record - so a dossier never collects material nobody owns (standard ADR-066)",
+      "adapt": "copy",
+      "required": true,
+      "profile": "core",
+      "since": "unreleased",
+      "rule": "R5",
+      "sha256": "a50cadf21be5b4e3bd166012a9c5fada66b8294aa72dd4f4849e93828e85459f"
     },
     {
       "path": "scripts/generate-dashboard",
@@ -951,6 +961,16 @@
       "profile": "core",
       "since": "0.9.23",
       "rule": "R28"
+    },
+    {
+      "id": "discovery-outcome-check",
+      "run": "node scripts/discovery-outcome-check.mjs --block",
+      "kind": "static",
+      "blocks": true,
+      "purpose": "every discovery entry's Outcome names an open backlog row that triages it or what it became; `none yet`, a dangling id and a closed row with no answer all fail (skips itself where there is no docs/discovery)",
+      "profile": "core",
+      "since": "unreleased",
+      "rule": "R5"
     }
   ],
   "decisions": [

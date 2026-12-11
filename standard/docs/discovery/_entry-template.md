@@ -13,7 +13,7 @@
 | **Purpose** | why this happened - the question it was called to answer |
 | **Touches** | `<topic>`, `<other-topic>` |
 | **Raw** | link to the recording, thread or mail |
-| **Outcome** | `none yet` |
+| **Outcome** | `<DISC-topic>` - the backlog row that triages this entry |
 
 <!-- Kind is one of: meeting, call, mail, thread, ticket, document, note. It is a fixed
      vocabulary rather than free text so that "was that decided in a meeting or in a mail
@@ -27,8 +27,10 @@
      invoicing and touches pricing, tax and refunds. This is the axis you search when you
      remember a conversation happened but not what it was filed under.
 
-     Outcome is what this entry produced, filled in when it produces it: the record, spec
-     or backlog row it became. `none yet` is an honest and common value. -->
+     Outcome is where this entry goes. On arrival: the id of the backlog row that triages it
+     (keep and catalogue it, delete it, or ask the owner). Once that is decided: what it became
+     - an idea, a backlog intent, a spec or a record. `none yet` is not a value: material that
+     feeds nothing is litter, and scripts/discovery-outcome-check.mjs fails it. -->
 
 ## What was said
 
