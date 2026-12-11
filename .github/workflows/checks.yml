@@ -97,6 +97,10 @@ jobs:
             node standard/scripts/backlog-archive-check.mjs --block
           fi
           node tools/backlog-archive-check-test.mjs
+      - name: discovery-outcome-check (every discovery entry is triaged or routed) + its test
+        run: |
+          node standard/scripts/discovery-outcome-check.mjs --block
+          node tools/discovery-outcome-check-test.mjs
       - name: dashboard ideas test (an idea reaches the pool as a file or as a row, once either way)
         run: node tools/dashboard-ideas-test.mjs
       - name: dashboard discovery test (an entry is summarised by what it says, not by its template)

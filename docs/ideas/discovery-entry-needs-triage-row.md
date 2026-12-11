@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | idea |
+| **Status** | graduated - [ADR-066](../decision-records/ADR-066-every-discovery-entry-has-a-route.md) |
 | **Date** | 2026-12-11 |
 | **Owner** | bodurkalukasz |
 

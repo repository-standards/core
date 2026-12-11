@@ -30,7 +30,7 @@ de-duplicating against existing items first.
 ## Steps
 
 1. **Check it is a real item.** It must trace to a source, and the ledger declares which
-   ones: `onboarding`, `spec-delta`, `drift`, `decision`, `asked`. A vague wish with no
+   ones: `onboarding`, `spec-delta`, `drift`, `decision`, `discovery`, `asked`. A vague wish with no
    source is not a backlog item - drop it.
 
 2. **De-duplicate.** Scan the ledger; if the item (or a superset of it) is already

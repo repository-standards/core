@@ -53,7 +53,7 @@ reconstructs later:
 | **Purpose** | can guests move their own dates, and what does it cost us  |
 | **Touches** | pricing, refunds, availability                             |
 | **Raw**     | <link to the recording>                                    |
-| **Outcome** | none yet                                                   |
+| **Outcome** | DISC-booking-changes                                       |
 ```
 
 **Kind** comes from a closed vocabulary (`meeting`, `call`, `mail`, `thread`,
@@ -64,7 +64,8 @@ question is exactly what is missing from them six months on. **Touches** names
 the subjects the material bears on beyond this dossier: filing stays per topic,
 but one session is rarely one topic, and this is the axis somebody searches when
 they remember a conversation happened but not where it went. **Outcome** starts
-at `none yet` and later names what came out of *this* entry.
+at the backlog row that triages the entry (`DISC-booking-changes`) and later
+names what came out of *this* entry - never `none yet` (rule 9).
 
 Then the body: the **essence, not the transcript** (raw recordings stay in the
 meeting tool, linked). It records who said what mattered: "guests change dates
@@ -229,3 +230,14 @@ diligence the whole time it is happening.
    a dossier is a materials-bearing topic in active discovery; the spec is the
    specification. Approval moves an idea forward; drafting moves a dossier's
    essence into a spec; neither ever moves backward.
+9. **No entry without a route** (ADR-066): every entry's `Outcome` names an open
+   backlog row that triages it, or what it became - an idea, a backlog intent, a
+   spec or a record. The triage row (`DISC-<topic>`, source `discovery`, one per
+   topic, joined by every later entry) is the evaluation the material is owed:
+   is it worth keeping, and for what. Its definition of done has three exits per
+   entry - **keep** and catalogue it into an idea, intent, spec or record;
+   **delete** it, since git history keeps the text; or **ask** the owner and stay
+   `blocked` on the written question. Material that feeds nothing is litter, and
+   agents reading a dossier cannot tell it from material still waiting for a
+   call. `scripts/discovery-outcome-check.mjs` fails `none yet`, a dangling id,
+   and a closed row the entry was never updated from.

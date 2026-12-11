@@ -72,7 +72,7 @@ not a comment on this row.
 
 ## What feeds this backlog
 
-Items arrive from five places, and each row **names its own** in the `source` column -
+Items arrive from six places, and each row **names its own** in the `source` column -
 never invent work that has no source:
 
 - **`onboarding`** (the align router's brownfield phase): capabilities to spec, decisions to
@@ -82,11 +82,14 @@ never invent work that has no source:
 - **`drift`** (`spec-reconcile`): the code and the spec disagree and the fix
   is not this PR.
 - **`decision`** (`spec-impact`): a change needs an ADR/BDR that does not exist.
+- **`discovery`** (`discovery-digest`): a dossier entry nobody has judged yet - keep it and
+  catalogue it into an idea, intent, spec or record, delete it, or ask the owner
+  (standard ADR-066). One `DISC-<topic>` row triages every open entry of a topic.
 - **`asked`**: somebody said it out loud - the mid-work "park it" that `/add-to-backlog`
   exists for.
 
 Write the category, then where it came from if there is anywhere to point:
-`drift: spec-reconcile 2026-08-04`, `asked: #212`, `onboarding`. Six months on, that is the
+`drift: spec-reconcile 2026-08-04`, `discovery: docs/discovery/refunds`, `asked: #212`, `onboarding`. Six months on, that is the
 difference between a row that can justify itself and a row nobody dares delete. It is a
 column rather than a habit because "every item has a source" was the claim, and folding
 provenance into `why` made the claim true only for whoever happened to remember.
@@ -138,7 +141,7 @@ under epics; keep the ordering honest (if it is not really next, it is not at th
 One item per row. `cap` links the capability, `role` names the role it serves (from
 `roles.md`; see below), `owner` names **who must act** - `product` (business: `PRODUCT.md`,
 BDRs, roster confirmation), `architect` (ADRs, boundaries), `dev` (specs, code, guards) or `agent` (mechanical work the agent does alone), `why` is one line, `source`
-is where the item came from (the five categories above), `DoD` is the observable finish line.
+is where the item came from (the six categories above), `DoD` is the observable finish line.
 
 ### The id
 

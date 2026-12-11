@@ -77,9 +77,10 @@ puts it in front of them.
      topic. One session is rarely one topic, and this is the axis somebody
      searches when they remember a conversation happened but not where it was
      filed. Prefer existing dossier slugs and capability names over new words;
-   - **Outcome** - `none yet` when nothing has come of it yet, which is the
-     normal state on arrival. Fill it in when it produces something (step 5,
-     or later, whenever a record or spec comes out of this entry).
+   - **Outcome** - never `none yet`. On arrival it names the backlog row that
+     triages the entry (step 5); once the triage is decided, what the entry
+     became. `scripts/discovery-outcome-check.mjs` fails an entry with no route
+     (standard ADR-066).
 
    Then the body: the essence as attributable points - *who* said *what
    mattered* - decisions argued (and whether they were settled), constraints
@@ -131,16 +132,35 @@ puts it in front of them.
    that is true in the world but never gets written down here, or one worded so
    differently from the record that no grep finds it - a tripwire, not a monitor.
 
-5. **Route what is already ripe, and record where it went.** If the material
+5. **Route every entry, and record where it went.** If the material
    contains a *settled* decision (a fork was taken, on the record), offer to
    draft the ADR/BDR now - consent-gated, the user says yes or no. If it
-   contains a clear work item, offer the backlog. Everything else stays in the
-   dossier as material. Whenever something does come out of an entry - here, or
-   on any later pass - write it into that entry's **Outcome** field and the
-   README row (`ADR-012`, `specs/invoicing`, `backlog#41`). The state column
-   already says an entry was consumed; the outcome is the only place that says
-   by what, and "which meeting did this decision come out of" is asked far more
-   often than it is answerable.
+   contains a clear work item, offer the backlog. Whatever this pass routes,
+   write into that entry's **Outcome** field and the README row (`ADR-012`,
+   `specs/invoicing`, `docs/ideas/refund-speed.md`, `INV-4`).
+   The state column says an entry was consumed; the outcome is the only place
+   that says by what, and "which meeting did this decision come out of" is
+   asked far more often than it is answerable.
+
+   **An entry this pass did not route gets a triage row in the backlog** - no
+   entry is left at `none yet` (standard ADR-066). Material that feeds no
+   decision, idea or story is litter, and agents reading a dossier cannot tell
+   it from material still waiting for a decision. Create the row through
+   `/add-to-backlog`, or **join** the open one this dossier already has - one
+   row triages every entry of one pass and of one topic, so a bulk ingest (an
+   old wiki, a quarter of meeting notes) does not flood the pool:
+
+   | field | value |
+   |---|---|
+   | id | `DISC-<topic>` (the capability prefix instead, where one owns the topic) |
+   | title | Triage discovery: `<topic>` |
+   | owner | `product` when the call is about scope or value, else `architect` |
+   | source | `discovery: docs/discovery/<topic>` |
+   | DoD | each listed entry has a verdict and its `Outcome` names it: **keep** - catalogued into an idea, a backlog intent, a spec or a record; or **delete** - nothing in it is worth keeping, the entry and its README row go (git history keeps the text); or **ask** - a scope call only the owner can make, the row goes `blocked` with the question written in it |
+
+   Write the row id into the entry's **Outcome** and the README row. When the
+   row closes, replace the id with what each entry became - a closed row named
+   as the only outcome fails the guard just as `none yet` does.
 
 6. **Report readiness.** End with a one-paragraph status: how many entries are
    `new`/`open` vs consumed, the open contradictions, any `Revisit when` signal
@@ -166,10 +186,11 @@ puts it in front of them.
 
 ## Done When
 
-- [ ] The entry file exists, essence-only, raw linked, and every header field filled - `Kind` from the vocabulary, `Purpose` answered, `Touches` listing the subjects beyond this dossier, `Outcome` at least `none yet`
+- [ ] The entry file exists, essence-only, raw linked, and every header field filled - `Kind` from the vocabulary, `Purpose` answered, `Touches` listing the subjects beyond this dossier, `Outcome` naming the open triage row or what the entry became, never `none yet`
 - [ ] The dossier README lists it (`new`) with kind, touches and outcome mirrored, summary current, contradictions diffed
 - [ ] The new material was checked against every decision record's `Revisit when`; any hit is on the record and in the readiness report
 - [ ] Ripe decisions/work items offered onward (consent-gated), not silently taken, and whatever came of an entry written into its `Outcome`
+- [ ] Every entry not routed this pass is on a triage row (`DISC-<topic>`, created or joined) whose DoD is keep-and-catalogue / delete / ask, and `scripts/discovery-outcome-check.mjs` passes
 - [ ] Readiness verdict reported ("ripe for spec-specify" / "still discovering" / "route via clarify")
 
 

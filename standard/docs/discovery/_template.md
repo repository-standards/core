@@ -19,15 +19,17 @@
 
 | Date | Kind | Source | Touches | State | Outcome |
 |---|---|---|---|---|---|
-| `<YYYY-MM-DD>` | `meeting` | `<file>.md` - one line on what it was | `<other-topic>` | `new` | `none yet` |
+| `<YYYY-MM-DD>` | `meeting` | `<file>.md` - one line on what it was | `<other-topic>` | `new` | `<DISC-topic>` |
 
 <!-- The row mirrors the entry's own header table, so the dossier can be scanned without
      opening every file. Kind and Touches are what make "which of these was a mail" and
      "which of these touched tax" answerable here rather than by reading all of them.
 
      State moves new -> folded-into-spec | superseded-by: <record> | open. Outcome names
-     what the entry actually produced (`ADR-012`, `specs/invoicing`, `backlog#41`) - the
-     state says an entry was consumed, the outcome says by what. -->
+     what the entry actually produced (`ADR-012`, `specs/invoicing`, `docs/ideas/<slug>.md`,
+     `INV-4`) - the state says an entry was consumed, the outcome says by what. Until the
+     entry is triaged it names the open backlog row doing that (`DISC-<topic>`); never
+     `none yet` (standard ADR-066). -->
 
 ## Contradictions to resolve
 
