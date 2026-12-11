@@ -17,6 +17,8 @@ changes, MINOR = new standards/modules, PATCH = fixes/clarifications.
 > reasoning behind them are
 > [`docs/open-questions/genesis-history.md`](docs/open-questions/genesis-history.md).
 
+## 1.0.25 - 2026-12-11
+
 ## 1.0.24 - 2026-11-13
 
 ### A rename confined to a multi-line `**Serves:**` value is still only a rename (2026-11-13)
