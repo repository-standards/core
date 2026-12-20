@@ -97,6 +97,8 @@ jobs:
         run: node tools/dashboard-discovery-test.mjs
       - name: dashboard roles test (a row shows the role it serves, a spec shows its job stories)
         run: node tools/dashboard-roles-test.mjs
+      - name: dashboard needs-review test (the page lists what self-verify counts, and says so when empty or not counted)
+        run: node tools/dashboard-needs-review-test.mjs
       - name: file-map is regenerated from the manifest, not hand-written
         run: node tools/file-map.mjs --check
       - name: skill-map is regenerated from the skills, and every skill is grouped

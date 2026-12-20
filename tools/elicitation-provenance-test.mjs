@@ -172,6 +172,11 @@ const CASES = [
       files: { "docs/decision-records/ADR-904-notes.md":
         "# ADR-904\n\n> [NEEDS REVIEW] drafted by the adoption run on 2026-09-03.\n> Backlog:\n> DOC-3.\n" } },
     FAIL, "which is not in the backlog"],
+  ["a marker quoted inside a fenced block is an example and names nothing",
+    { ledger: FULLY_ANSWERED, backlog: "| SEC-9 | something unrelated |\n",
+      files: { "docs/decision-records/ADR-905-the-marker.md":
+        "# ADR-905\n\nThe marker looks like this:\n\n```markdown\n> [NEEDS REVIEW] drafted by the adoption run. Backlog: SEC-1.\n```\n" } },
+    PASS],
   ["a [NEEDS REVIEW] marker with no backlog row named fails",
     { ledger: FULLY_ANSWERED, backlog: "| SEC-1 | confirm the incident note |\n",
       files: { "docs/decision-records/ADR-902-notes.md":

@@ -95,7 +95,7 @@ aligned to, with no second source of truth:
 
 ## Interface contracts
 
-`node scripts/self-verify.mjs [--version <x.y.z>] [--warn] [--profile core|scale (solo/team as deprecated aliases)] [--skeleton]` - no dependencies (Node built-ins only). Checks, in order:
+`node scripts/self-verify.mjs [--version <x.y.z>] [--warn] [--profile core|scale (solo/team as deprecated aliases)] [--skeleton] [--needs-review]` - no dependencies (Node built-ins only). Checks, in order:
 
 1. **Manifest load.** Parse `standard.manifest.json` if present; a present-but-unparseable manifest is a FAIL. No manifest at all -> a note plus the built-in fallback skeleton: `AGENTS.md`, `specs/`, `docs/decision-records/` must exist; a backlog at `docs/backlog.md` or `backlog.md`; `node scripts/spec-structure.mjs --block` runs if installed (a note if not).
    - **Stack manifests**, when the core manifest loaded: every root file matching the stack-manifest pattern is read in filename order, each producing a note naming the file and its `technology`, and each merged into the same four arrays - so a repo running two stacks permanently registers both and still reports one drift number ([ADR-037](../../docs/decision-records/ADR-037-a-repo-may-register-more-than-one-stack.md)). An unparseable one is a FAIL naming the file, never a silent skip. Two stacks declaring the same `files[].path` produce a WARN naming both files: the entry is checked once per declaration and counts twice, and collapsing them would mean picking a winner between two upstream repos this one does not own.
@@ -146,11 +146,21 @@ aligned to, with no second source of truth:
 8c. **What still waits on a human (ADR-057, revised by ADR-058).** Outside `--skeleton`, the
    union of step 8's fill-from-repo files, every decision record found under
    `docs/decision-records/`, and every capability spec found under `specs/` is scanned for a
-   line matching `/^>\s*\[NEEDS REVIEW\]/m`. Each match adds one to a count reported in the
+   line matching `/^>\s*\[NEEDS REVIEW\]/m` outside a fenced code block - a marker quoted inside
+   a fence is an example of one, which is how the records that define the marker show it. The
+   reading lives in `scripts/lib/needs-review.mjs`, shared with `elicitation-provenance` and the
+   dashboard, so the three cannot disagree on what a marker is. Each match adds one to a count reported in the
    verdict line, next to the adoption percentage, without changing drift, adoption or the
    percentage itself - a marked file is present and counts as adopted exactly as an unmarked
    one does (ADR-038). Never drift, never a WARN per file: the count is a companion number,
    not a check with a pass or fail state.
+
+   With `--needs-review` the run executes no guard and prints only this scan, as JSON on stdout
+   with exit 0: `{ counted, entries: [{ path, title, markers: [{ backlog, note }] }] }`, where
+   `title` is the file's first `#` heading (or null), `backlog` the id the marker block names
+   (or null) and `note` its prose. `counted` is false under `--skeleton` or when the shared
+   reader is missing, so a consumer never reads a scan that did not run as an empty list. This
+   is the dashboard's source for its Needs review section.
 
 9. **Decisions.** A non-empty `decisions[]` produces one note (judgment tier, confirmed recorded at review) - never checked mechanically. The note carries **no count**: R7 "names no subset and asserts no count", so a summary line printing the catalog's length reads as a quota the standard explicitly refuses to set, in a report whose other numbers are drift and adoption. An entry declaring `required` is a FAIL naming R7 - `required` decides drift-vs-note for `files[]` and `sections[]`, nothing reads it here, so on a decision it could only ever assert the subset the rule denies.
 10. **References.** A non-empty `references[]` produces one note naming the count (method docs read in the standards repo at latest - the living standard, ADR-023/025) - never a file check; a `files[]` entry with `adapt: "reference"` is likewise noted and skipped, never existence-checked.
@@ -263,6 +273,8 @@ has no opinion on that.
 - **A marked file is counted, singular wording.** GIVEN one fill-from-repo file opening with a `[NEEDS REVIEW]` marker WHEN self-verify runs THEN the verdict reports one entry still carrying the marker, worded in the singular; GIVEN the same file with the marker removed THEN the count is zero and nothing is said.
 - **Two marked files, plural wording.** GIVEN two files each opening with a marker WHEN self-verify runs THEN the verdict reports two entries, worded in the plural.
 - **A marker in a decision record is counted.** GIVEN an ADR whose body opens with the marker WHEN self-verify runs THEN it adds to the count exactly as a marked fill-from-repo file does.
+- **A fenced marker is an example.** GIVEN a decision record quoting the marker inside a fenced code block WHEN self-verify runs THEN it adds nothing to the count.
+- **The scan alone, as data.** GIVEN marked files WHEN run with `--needs-review` THEN stdout is JSON listing each file with its title and the backlog id its marker names, no guard runs, and the exit is 0 (`tools/dashboard-needs-review-test.mjs`).
 - **A marker in a capability spec is counted.** GIVEN a `specs/<capability>/spec.md` opening with the marker WHEN self-verify runs THEN it adds to the count.
 - **The count never moves the percentage.** GIVEN the same file once unmarked and once carrying the marker WHEN self-verify runs on each THEN the adopted, applicable and percentage figures are identical between the two runs - a marked file is present and counts as adopted exactly as an unmarked one does (ADR-038).
 - **Stray skill.** GIVEN `.claude/skills/align-to-standards/` exists WHEN run THEN a WARN names it and drift is unchanged.

@@ -150,7 +150,7 @@
       "profile": "core",
       "since": "0.4.0",
       "rule": "R16",
-      "sha256": "05d3378971ca8ee8cd753ae280a1588f1e2bccf9250f83405af3ca59589fce42"
+      "sha256": "de1ad23064cc1f3acc64b0240f379ad0c7a1d48d86e315cd949e149c22137de8"
     },
     {
       "path": "scripts/spec-structure.mjs",
@@ -286,14 +286,15 @@
     },
     {
       "path": "scripts/lib",
-      "purpose": "what more than one guard needs - glob matching, so two guards cannot answer the same question differently",
+      "purpose": "what more than one script needs - glob matching and the review-marker reader, so two scripts cannot answer the same question differently",
       "adapt": "copy",
       "required": true,
       "profile": "core",
       "since": "0.9.0",
       "rule": "R16",
       "sha256": {
-        "glob.mjs": "eb9b6075b0cab654039d18b8b643b0b58e7e9a182413434051e82a7ee9eeb3ca"
+        "glob.mjs": "eb9b6075b0cab654039d18b8b643b0b58e7e9a182413434051e82a7ee9eeb3ca",
+        "needs-review.mjs": "908d8e150e5e6a0576f64c0efe52cc4f31b4a0b1fb9b590a9a91d4351966d19f"
       }
     },
     {
@@ -602,11 +603,11 @@
       "since": "0.9.0",
       "rule": "R15",
       "sha256": {
-        "index.mjs": "bb42b942771b8cce10ecf57203f3b33fa8cb838c37b73bdf740f94ff2a0948e8",
+        "index.mjs": "21819fead39faaa14b4aa2c8c95973b5ff48983396a593b23651fa3b5475f172",
         "src/gate.css": "63a0b56a4491c5e3686835e15886d1440be4cc497a306a9caaa2a4678d15f07c",
         "src/gate.js": "741e6d0e9115aff4e44930021875f632044857b9bc3b5fb7522fa79f9b07105e",
-        "src/page.css": "18fd58adbb4fec1f059b934fe9aa52ccfc2c2a304858dc3fde87553f5b0ead0b",
-        "src/page.js": "76acf6677ab0fd10cb2f33009120658c2e0c973a67aa84c9961993958c5008af"
+        "src/page.css": "f6972265affa1773e117cdc7006d761c64a31d1ea217f75eaa145ebe7bf6624d",
+        "src/page.js": "57d33e61c8ad5b3dfc6d0f8c593c91032b62bbfe6e287532a485ee4c2713d7cd"
       }
     },
     {
@@ -661,7 +662,7 @@
       "profile": "core",
       "since": "0.9.23",
       "rule": "R28",
-      "sha256": "7981f1384ab932ec055c1c4974e243eca502ca86c12dbf89a7114aa07bc46955"
+      "sha256": "685a5d10d5bbf3c135d7cc2be4132927e7bfee00d7c999e28b2297534271cd67"
     }
   ],
   "references": [

@@ -83,7 +83,7 @@ copied into your repository as folder READMEs that then age in place.
 | `scripts/decision-records-check.mjs` | the ADR/BDR README index and the files on disk agree - no duplicate id, nothing indexed that is not there, nothing there that is not indexed | **required**, core | `copy` | [R5](../standard/SPEC.md) |
 | `scripts/adoption-gates.mjs` | the Gate 2 and Gate 5 artifacts carry what the gate is for - eight passes rated, the scope block's total equal to the sum of its categories, an owner role on every alignment item | **required**, core | `copy` | [R27](../standard/SPEC.md) |
 | `scripts/spec` | the spec engine runtime the skills invoke (gate, setup, templates, MIT licence) | **required**, core | `copy` | [R22](../standard/SPEC.md) |
-| `scripts/lib` | what more than one guard needs - glob matching, so two guards cannot answer the same question differently | **required**, core | `copy` | [R16](../standard/SPEC.md) |
+| `scripts/lib` | what more than one script needs - glob matching and the review-marker reader, so two scripts cannot answer the same question differently | **required**, core | `copy` | [R16](../standard/SPEC.md) |
 | `scripts/verifyAgentGuards.sh` | drives every guard with real commands - they only emit output on a denial, so a broken guard is otherwise silent | optional, core | `copy` | [R19](../standard/SPEC.md) |
 | `scripts/spec-guard.mjs` | code<->spec coupling guard (+ --audit) - the tool ships at core, the blocking CI gate is scale (R11) | **required**, core | `copy` | [R11](../standard/SPEC.md) |
 | `scripts/sprint-guard.mjs` | proves the one-place invariant the pool and the sprints depend on | optional, scale | `copy` | [R15](../standard/SPEC.md) |

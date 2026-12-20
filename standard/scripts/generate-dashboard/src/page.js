@@ -548,6 +548,47 @@ function progress(items) {
     )
   }
 
+  // What was drafted or stubbed for a person to check, from the scan self-verify counts. The
+  // section stays when the list is empty - an absent section and an empty one would read the
+  // same - and a scan that did not run says so rather than claiming nothing waits.
+  {
+    const review = D.needsReview
+    const rowOf = (id) => D.items.find((i) => i.id === id) || sprintItems.find((i) => i.id === id)
+    const backlogLink = (id) => {
+      const row = rowOf(id)
+      return row
+        ? el('button', { class: 'chip', type: 'button', text: id, title: row.title, on: { click: () => openItem(row) } })
+        : el('span', { class: 'src off', text: id + ' - not in the backlog' })
+    }
+    const entry = (r) => {
+      const ids = [...new Set(r.markers.map((m) => m.backlog).filter(Boolean))]
+      const note = r.markers.map((m) => m.note).find(Boolean) || ''
+      return el('div', { class: 'entry review' }, [
+        el('div', { class: 'top' }, [el('span', { class: 't', text: r.title })]),
+        note ? el('p', { text: note.length > 240 ? note.slice(0, 237) + '...' : note }) : null,
+        el('div', { class: 'links' }, [
+          srcLink(r.path),
+          ...(ids.length ? ids.map(backlogLink) : [el('span', { class: 'src off', text: 'names no backlog row' })]),
+        ]),
+      ])
+    }
+    const SHOWN = 6
+    add(
+      v,
+      el('h2', { class: 'section', text: review && review.length ? `Needs review (${review.length})` : 'Needs review' }),
+      !review
+        ? el('p', { class: 'empty review-end', text: 'Not counted - the scan for review markers did not run for this build, so this says nothing about what waits.' })
+        : !review.length
+          ? el('p', { class: 'empty review-end', text: 'Nothing waits on a human review.' })
+          : el('div', { class: 'list review-end' }, [
+              ...review.slice(0, SHOWN).map(entry),
+              review.length > SHOWN
+                ? el('details', { class: 'more' }, [el('summary', { text: `${review.length - SHOWN} more` }), ...review.slice(SHOWN).map(entry)])
+                : null,
+            ]),
+    )
+  }
+
   // Everything below is the sprint's own screen and lives only where that tab does. Without
   // it the backlog board follows directly, which is what the reader came for anyway.
   if (views.now) {
