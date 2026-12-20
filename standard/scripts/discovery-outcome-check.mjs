@@ -29,7 +29,7 @@
 // No dependencies (Node built-ins only). Place at scripts/discovery-outcome-check.mjs.
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { basename, dirname, join, normalize } from "node:path";
 
 const block = process.argv.slice(2).includes("--block");
 
@@ -121,7 +121,9 @@ const archived = new Set(firstThatExists(ARCHIVES) ? rowsOf(firstThatExists(ARCH
 
 function recordExists(id) {
   if (!existsSync(RECORDS)) return false;
-  return readdirSync(RECORDS).some((f) => f === `${id}.md` || f.startsWith(`${id}-`));
+  return readdirSync(RECORDS, { recursive: true })
+    .map((f) => basename(String(f)))
+    .some((f) => f === `${id}.md` || f.startsWith(`${id}-`));
 }
 
 // A token shaped like a path this repository could hold: has a slash or ends in a file name.
