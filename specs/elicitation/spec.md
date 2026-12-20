@@ -131,6 +131,25 @@ cross-references what a marker names.
   intake answer stands. `recommended: null` is now declared by no point; the R28 rule keeps
   the slot for an identity claim that would earn it.
 
+### Session 2026-12-20
+
+- Q: `green.stack` alone gated `stack.manifest.json`, so on the brownfield route the guard
+  demanded the greenfield point even after `adopt.stack` was answered (repository-standards/core#156).
+  Keep `adopt.stack` globless, or let either route open the path? A: Either route. Both points
+  gate the manifest and name each other in `gate_alternatives`; a point is met when it or an
+  alternative is asked, stubbed or settled, and the provenance check leaves the untaken route's
+  point legally `pending`. This reverses the 2026-09-03 answer above: the cost it accepted -
+  an answer filed under the other route's id passes - is still true, and it is now the
+  declared shape rather than a limitation, because the guard cannot read which route a session
+  is on either way and refusing the right answer was the worse failure.
+- Q: An owner answered the appetite question with "decide the rest yourself, I will review",
+  and the run invented a batched card to record seven points as `provisional`. Is that an
+  answer the intake should hold? A: Yes, as a declared point, `adopt.delegate` (`required:
+  false`, `human` only, recommends asking each one). Its call lists every point it hands over in
+  `metadata.source`, each becomes `provisional` with its own backlog row, and its `delegates`
+  field limits what the card can carry: a point of the same skill that allows `provisional`.
+  A point that must be a person's answer is ignored on a delegation card.
+
 ## Scope
 
 [`standard/.claude/elicitation/points.json`](../../standard/.claude/elicitation/points.json)
@@ -175,7 +194,7 @@ it as the known gap rather than claiming coverage.
 
 | Input | Format | Whose shape it is |
 |---|---|---|
-| `.claude/elicitation/points.json` | JSON | this capability's. `points[]` with `id`, `asks`, `skill`, `required`, `allowed_provenance[]`, `gate_globs[]`, `why`, `evidence`. |
+| `.claude/elicitation/points.json` | JSON | this capability's. `points[]` with `id`, `asks`, `skill`, `required`, `allowed_provenance[]`, `gate_globs[]`, `gate_alternatives[]`, `delegates`, `why`, `evidence`. |
 | the `PreToolUse` payload | JSON on stdin | Claude Code's: `tool_name`, `tool_input.file_path` (or `tool_input.notebook_path` - NotebookEdit's name for its target), `tool_input.content`, `tool_input.new_string`, `tool_input.new_source`, `transcript_path`. No other field is read. |
 | the session transcript | JSONL | Claude Code's. Read structurally: an entry whose `message.role` is `assistant` and whose `content[]` holds a `tool_use` named `AskUserQuestion`. Textual matching is explicitly not used - see Invariants. |
 | `docs/adoption-provenance.md` | markdown table | this capability's: six cells, `point / state / who / when / landed in / backlog row`. Parsed by position. |

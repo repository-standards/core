@@ -408,7 +408,14 @@ for (const p of declared.points || []) {
     continue;
   }
   if (row.state === "pending") {
-    const evidence = p.required ? reached(p) : null;
+    // A point sharing its gate with another route's (`gate_alternatives`, points.json
+    // $gate_globs) stays pending on the route the run did not take: the write it gates was
+    // made under the alternative's answer, and that row is checked on its own.
+    const answeredElsewhere = (p.gate_alternatives || []).some((id) => {
+      const alt = byPoint.get(id);
+      return alt && alt.state !== "pending";
+    });
+    const evidence = p.required && !answeredElsewhere ? reached(p) : null;
     if (evidence) {
       problems.push(`${p.id}: still pending, but this adoption wrote ${at(evidence)} - a path this point gates, so the question was either asked or skipped`);
     }

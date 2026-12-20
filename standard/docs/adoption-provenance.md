@@ -43,6 +43,7 @@ which as `scope`.
 | `adopt.profile` | pending | - | - | - | - |
 | `adopt.stack` | pending | - | - | - | - |
 | `adopt.intent` | pending | - | - | - | - |
+| `adopt.delegate` | pending | - | - | - | - |
 | `adopt.evidence` | pending | - | - | - | - |
 | `adopt.continue` | pending | - | - | - | - |
 | `adopt.existing-material` | pending | - | - | - | - |

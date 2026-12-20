@@ -226,7 +226,9 @@ Before any phase runs, one intake pass:
      highest-payoff items only - or a programme of **waves**: several sessions over days or
      weeks, each closing as its own small PR, until the repo is fully aligned? Say the cost
      out loud; "waves" means coming back, and a user who expected one afternoon should hear
-     that now rather than in week three.
+     that now rather than in week three. An owner who answers "decide the rest yourself, I
+     will review" is answering `[adopt.delegate]` (below) - ask that point rather than
+     inventing a confirmation card of your own.
    - **Profile.** Core or scale (ADR-011)? Solo or small = core (knowledge stays
      alive, guards run locally); a team = scale (CI-enforced gates, tracker
      bridge). The answer is written into the manifest copy at step 5 - it is what
@@ -337,6 +339,42 @@ Options, in order: **migrate** / **selected parts** / **assess only** / **sugges
 Everything downstream is scoped by this answer, so inferring it means inferring the whole run.
 
 Records to `docs/adoption-provenance.md`: the `adopt.intent` row takes the state, who answered, the date, and `docs/adoption-intake.md` as where the answer landed.
+
+### `[adopt.delegate]` Deciding the rest for the owner, to review later
+
+Fires **when the owner asks for it** - an appetite answer like "run every wave, ask only when
+strictly necessary, decide alone and tell me what you decided" - and at any later point where
+they say the same. Never offer it unprompted ahead of `[adopt.intent]` or `[adopt.evidence]`:
+those two have to be a person's answer either way, and a delegation card cannot carry them.
+
+List the points this run has not answered yet by their plain names (layout, records, roles,
+backlog, guards, conventions, commit plan, ...), then call `AskUserQuestion` for point
+`[adopt.delegate]` - header **Delegate**, `metadata.source` `adopt.delegate` followed by the id
+of every point it hands over, space-separated - and the question:
+
+> The remaining adoption questions are <the points, by name>. Ask you each one as it comes up, or decide them yourself as suggestions you review later - each recorded as provisional with its own backlog row?
+
+Options, in order: **ask me each one** (recommended - an answer given now is worth more than one reviewed later) / **decide them for me, I will review** (every point listed becomes `provisional`, plus one backlog row per point)
+
+The ids in `metadata.source` are what the guard reads, so they must be exactly the points named
+in the question - a point the owner did not see named was not delegated. Only points this skill
+owns and that allow `provisional` count (`delegates` in `points.json`); `adopt.intent`,
+`adopt.evidence` and `adopt.continue` are ignored on a delegation card and still have to be
+asked on their own. A point found later that was not in the list, such as
+`[adopt.existing-material]` once the measurement pass finds scratch notes, is asked as usual or
+covered by another delegation card naming it.
+
+Under **decide them for me**, apply each point's recommended answer unless the repository's own
+evidence argues otherwise, and record every one the same way: the point's row in
+`docs/adoption-provenance.md` takes `provisional`, the date, where it landed, and **its own**
+backlog row - one per point, never one row for the batch - whose text says what was decided and
+how to change it. That row is the summary the owner reviews; a decision nobody can find again is
+not one they can change. The [NEEDS REVIEW] marker goes on every markdown artifact the decision
+produced, as for any `provisional` answer.
+
+Records to `docs/adoption-provenance.md`: the `adopt.delegate` row takes `human`, who answered,
+the date, and `docs/adoption-intake.md` as where the answer landed - the **Appetite** line of that
+file says which points were delegated.
 
 ### `[adopt.evidence]` Whether the full anonymised run goes upstream
 
