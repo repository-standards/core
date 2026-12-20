@@ -318,7 +318,7 @@
     },
     {
       "path": ".github/workflows/standards-update-watch.yml",
-      "purpose": "weekly notification that a newer standard exists - opens one issue per release, never edits the recorded state (standard ADR-025)",
+      "purpose": "weekly notification that a newer standard exists - keeps one open issue on the newest version tag, never edits the recorded state (standard ADR-025)",
       "adapt": "merge",
       "required": false,
       "profile": "core",

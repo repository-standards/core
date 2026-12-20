@@ -4,17 +4,21 @@
 [ADR-025](../decision-records/ADR-025-the-standard-is-living-latest-is-the-target.md) named a
 channel - a Renovate custom manager watching `.standards-version`, plus a shipped watch workflow
 for repos without a bot - and the workflow is built and shipped. What was never resolved is that
-**the channel is release-based while the standard is main-based**, and those are different
+**the channel is version-based while the standard is main-based**, and those are different
 things.
+
+**Corrected 2026-12-20.** Until then the watch asked for GitHub releases, which this project
+does not publish, so it could never have spoken. It reads version tags now. That makes the
+channel work; it does not settle the question below.
 
 ## The mismatch, concretely
 
-`standards-update-watch.yml` asks GitHub for `releases/latest` and compares it to the repo's
-recorded state. That is a good, quiet design: it fires rarely and only on a deliberate
-milestone.
+`standards-update-watch.yml` takes the standard's newest version tag and compares it to the
+repo's recorded state. It asks weekly and keeps a single issue open, so it stays quiet however
+often a version is cut.
 
 But ADR-025 also says the target of every align and update is **latest**, that references
-resolve at `main` deliberately, and that `main` *is* the living standard. Between two releases,
+resolve at `main` deliberately, and that `main` *is* the living standard. Between two tags,
 `main` moves - sometimes a great deal, as it did on 2026-08-02 - and no adopter is told
 anything. A repo can be months behind the standard it follows and see a green watch the whole
 time.
@@ -37,8 +41,10 @@ distinction for other purposes - the manifest names what an aligned repo must ha
 
 ## Options, none of them chosen
 
-- **A - Releases only** (what ships today). Quiet and deliberate; goes silent for as long as the
-  maintainer does not cut a tag, which pre-1.0 has been forever.
+- **A - Version tags only** (what ships today). Quiet and deliberate; goes silent for as long as
+  the maintainer does not cut a tag. While every change to the core bumps the version that gap is
+  short, and the cost moves to the other side: the tag does not say whether the change matters to
+  an adopter.
 - **B - Watch `main`.** Always current, unusable in practice, for the reason above.
 - **C - Watch the manifest, not the repo.** Fire when `standard.manifest.json` changes - the
   file that defines what compliant means. Prose changes stay silent, requirement changes speak.
@@ -57,8 +63,7 @@ Not argument. **One adopter running behind for a while, and someone noticing wha
 and how they found out.** That is `FIELD-1` territory, and until a repo that is not ours has
 been out of date for a month or two, every option above is a guess about a cost nobody has paid.
 
-Until then the shipped watch stays as it is - it is honest about having nothing to say when no
-release exists, which is the correct behaviour for a mechanism whose premise is unresolved.
+Until then the shipped watch stays on version tags.
 
 ## Related
 

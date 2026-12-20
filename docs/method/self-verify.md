@@ -259,10 +259,10 @@ notifications, neither of them a gate:
 
 **The shipped watch workflow.** Enable
 `.github/workflows/standards-update-watch.yml`.
-Weekly, it compares `.standards-version` against the standard's newest release and
-opens **one issue per target version** - not one per week - saying what to say to take
-the update. Before the standard publishes its first release the job says so and exits
-green; a watch installed early is not an error. It never edits the recorded state: an alignment
+Weekly, it compares `.standards-version` against the standard's newest version tag and
+keeps **one open issue** pointing at it - retitled when a newer version is tagged, not
+joined by a second - saying what to say to take the update. Closing the issue answers for
+that version; the next one asks again. It never edits the recorded state: an alignment
 that happens while nobody is looking is not an alignment.
 
 **Renovate, if the repo already runs it.** A custom manager treats the recorded state like any
@@ -276,7 +276,7 @@ other dependency, so the proposal arrives in the same place as every other bump:
       "managerFilePatterns": ["/^\\.standards-version$/"],
       "matchStrings": ["^(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "repository-standards/core",
-      "datasourceTemplate": "github-releases",
+      "datasourceTemplate": "github-tags",
       "versioningTemplate": "semver"
     }
   ]
@@ -284,6 +284,11 @@ other dependency, so the proposal arrives in the same place as every other bump:
 ```
 
 (Older Renovate calls `managerFilePatterns` `fileMatch`.)
+
+The datasource is `github-tags` because the standard tags every version and publishes no
+GitHub releases: `github-releases` finds nothing and reports no error. If the repo groups its
+minor and patch updates, give this dependency a group of its own, or the red bump described
+next holds up every package update that shares its PR.
 
 Know what that PR is: **a proposal, and only half the work.** Merging a version bump on its
 own leaves the repo red on purpose - self-verify requires the manifest copy to match
