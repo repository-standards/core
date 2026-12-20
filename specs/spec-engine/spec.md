@@ -51,6 +51,19 @@ what makes it hold is a hook rather than a sentence (ADR-054). The overflow move
 files at the same time, because the skill was already over the format's instruction budget
 and three inline question blocks would have widened the overrun the ratchet is closing.
 
+### Session 2026-12-20
+
+Q: The specify and clarify skills were still over the instruction budget after the question
+blocks moved out - how does the rest come down without losing a step? -> A: by moving text,
+not rewriting it. Each overflow block went word for word into a sibling file beside its
+`SKILL.md` (`dossier`, `register`, `drafting`, `validation` for specify; `dossier`,
+`checklist` for clarify), and the `SKILL.md` names each one with the moment to read it. The
+gate a moved block guards stays stated in `SKILL.md` itself, so skipping a sibling cannot skip
+the gate. No behaviour changed, so no requirement or acceptance criterion below moved (scope and
+acceptance confirmed by the owner). The provenance check still reads only `SKILL.md`; the
+siblings that carry vendored text open with the same provenance line anyway, since they ship
+under the same licence.
+
 ## Scope
 
 The loop, its state file, the clarify gate, the setup scripts, the templates, and the provenance duty.

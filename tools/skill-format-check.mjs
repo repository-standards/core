@@ -8,9 +8,8 @@
 //
 // Two kinds of finding, deliberately not the same severity:
 //   - the spec's REQUIREMENTS (frontmatter shape, name, description) fail outright;
-//   - the spec's RECOMMENDED instruction budget is a ratchet. Three skills are over
-//     it today (SKILL-BUDGET-1). Failing on them would mean either blocking every PR
-//     or waiving the rule, so instead the overrun is recorded below and may only
+//   - the spec's RECOMMENDED instruction budget is a ratchet. No skill is
+//     over it today. One that has to go over is recorded in KNOWN_OVER and may only
 //     shrink: a listed skill that grows fails, an unlisted skill that goes over
 //     fails, and a listed skill that comes back inside the budget fails until its
 //     line is deleted - a stale allowance is how a ratchet slips.
@@ -44,12 +43,10 @@ const MAX_LINES = 500;
 const MAX_TOKENS = 5000;
 const CHARS_PER_TOKEN = 4;
 
-// Measured 2026-08-19. Each entry is a ceiling, not a permission: the value is what the
-// file was when it was granted, and the check fails the moment it is exceeded.
-const KNOWN_OVER = {
-  'standard/.claude/skills/spec-specify': { lines: 364, tokens: 6881 },
-  'standard/.claude/skills/spec-clarify': { lines: 285, tokens: 5397 },
-};
+// Empty since 2026-12-20. An entry is `'<root>/<skill>': { lines, tokens }` and is a ceiling,
+// not a permission: the value is what the file was when it was granted, and the check fails
+// the moment it is exceeded.
+const KNOWN_OVER = {};
 
 function findSkills(repo, roots) {
   const found = [];

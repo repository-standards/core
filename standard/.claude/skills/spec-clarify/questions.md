@@ -1,5 +1,17 @@
 # Questions the clarify loop must ask
 
+<!-- PATCHED(repository-standards): upstream caps the session at five questions and reports
+     whatever is left over as "Deferred" in the completion message. That is wrong here for two
+     reasons. Our default tier is BUILDABLE (R9) - verbatim data contracts, interface contracts,
+     invariants, algorithms, acceptance criteria - and a real capability has far more than five
+     things that decide whether it can be built from the spec alone. Worse, the leftovers went
+     into a chat report rather than into the spec. Gaps that /spec-specify marked are safe - they
+     are in the file and the gate counts them - but the ambiguities THIS skill discovers in its
+     own scan are not markers, so anything past the fifth was reported once and then gone: not in
+     the spec, not blocking the gate, not recoverable. The skill's most valuable output was the
+     part the cap discarded. Coverage replaces the count, and anything unsettled is written into
+     the spec as a marker. -->
+
 Sibling file of `spec-clarify`. Load it at the point where you would otherwise settle an open question yourself.
 
 ## How every call is shaped
