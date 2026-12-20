@@ -288,6 +288,14 @@ function itemRecord(i) {
       ['Done means', i.dod],
       ['Where it stands', i.statusNote],
     ],
+    // The key is what a reply quotes, and every other place it shows is unselectable: the
+    // row is a button, and a double click in the chip stops at the first hyphen.
+    nodes: [
+      el('section', {}, [
+        el('h4', { text: 'Key' }),
+        el('p', {}, [el('code', { class: 'keycopy', text: i.id, title: 'One click selects the whole key' })]),
+      ]),
+    ],
   }
 }
 
