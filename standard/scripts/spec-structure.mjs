@@ -28,6 +28,10 @@
 //      change touches and on any spec that already has the section; a spec predating the
 //      section is warned about in a full-tree run, never failed for history.
 //
+// Warn-only, never a failure: committed plan.md/tasks.md scaffolding, and capability names
+// that do not read on their own - one word, or a first word missing from the `## Clusters`
+// list in specs/README.md when the repo keeps one.
+//
 // This is the "structure lint" half of specs/enforcement.md, made mechanical - the
 // complement to the coupling guard (spec-guard.mjs).
 //
@@ -525,7 +529,53 @@ for (const f of files.filter(isCapSpec)) {
 const REMOVABLE_SCAFFOLDING = /\/(plan|tasks)\.md$/;
 const staleScaffolding = !staged && !base ? files.filter((f) => REMOVABLE_SCAFFOLDING.test(f)) : [];
 
+// --- check 8 (warn only): capability names read without opening the spec -------
+// specs/README.md, Naming: the cluster word first, then as many words as it takes. Warn,
+// never fail - a rename moves the capability-map key and every link to the folder, which is
+// the owner's call, not a gate's. The cluster list is read from `## Clusters` in the repo's
+// specs/README.md: each list item or table row names one cluster as its first `code span`.
+// No such heading means the repo keeps no list yet, and only the one-word check runs.
+const capNames = [...new Set(files.filter(isCapSpec).map((f) => f.split("/")[1]))].sort();
+const oneWord = capNames.filter((n) => !n.includes("-"));
+const readClusters = () => {
+  if (!existsSync("specs/README.md")) return null;
+  const lines = readFileSync("specs/README.md", "utf8").split("\n");
+  const at = lines.findIndex((l) => /^##\s+clusters\s*$/i.test(l.trim()));
+  if (at < 0) return null;
+  const names = [];
+  for (const l of lines.slice(at + 1)) {
+    if (/^#{1,2}\s/.test(l)) break;
+    const m = /^\s*(?:[-*+]|\|)\s*`([^`]+)`/.exec(l);
+    if (m && !isPlaceholder(m[1])) names.push(m[1].trim().toLowerCase());
+  }
+  return names;
+};
+const clusters = readClusters();
+const offCluster = clusters?.length
+  ? capNames.filter((n) => !clusters.some((c) => n.toLowerCase() === c || n.toLowerCase().startsWith(`${c}-`)))
+  : [];
+
 // --- report --------------------------------------------------------------------
+if (oneWord.length) {
+  console.error("\nspec-structure: WARN - one-word capability names (specs/README.md, Naming):");
+  for (const n of oneWord) console.error(`  - specs/${n}/`);
+  console.error("Lead with the cluster, then as many words as it takes to say what the spec covers");
+  console.error("(`booking-room-rates`, not `rates`). Renaming moves the capability-map key with it.");
+  console.error("");
+}
+if (clusters && clusters.length === 0) {
+  console.error("\nspec-structure: WARN - specs/README.md has a `## Clusters` heading but no cluster could be read");
+  console.error("from it, so cluster prefixes are not checked. Each cluster is a list item or table row whose");
+  console.error("first `code span` is its name: `- \\`booking\\` - reservations, rates and availability`.");
+  console.error("");
+}
+if (offCluster.length) {
+  console.error("\nspec-structure: WARN - capabilities whose name does not start with a cluster from specs/README.md:");
+  for (const n of offCluster) console.error(`  - specs/${n}/`);
+  console.error(`The clusters read: ${clusters.join(", ")}. Rename the capability to start with one, or add its`);
+  console.error("cluster to `## Clusters` in the same change as its first spec.");
+  console.error("");
+}
 if (staleScaffolding.length) {
   console.error("\nspec-structure: WARN - engine scaffolding is committed (ephemeral - remove when the work closes):");
   for (const f of staleScaffolding) console.error(`  - ${f}`);

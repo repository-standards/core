@@ -892,6 +892,63 @@ for (const c of SCAFFOLDING_CASES) {
   }
 }
 
+// --- capability names (warn only) ------------------------------------------------------
+// specs/README.md, Naming: the cluster word first, then as many words as it takes. A name
+// that does not read on its own is warned about and never fails the run - a rename moves the
+// capability-map key, which is the owner's call. The fixture's own `specs/payments/` is one
+// word, so the baseline case below asserts the warning, not its absence.
+const CLUSTER_README = (rows) => `# Capability specs\n\n## Clusters\n\n${rows}\n\n## Other\n\n- \`ignored\` - after the section\n`;
+const twoCaps = (readme) => ({
+  "specs/booking-room-rates/spec.md": CLEAN_SPEC,
+  "specs/stay-guest-bill-payments/spec.md": CLEAN_SPEC,
+  ...(readme === null ? {} : { "specs/README.md": readme }),
+});
+const NAMING_CASES = [
+  {
+    name: "a one-word capability name is warned about, without failing the run",
+    files: twoCaps(null),
+    warns: ["one-word capability names", "specs/payments/"],
+    quiet: ["- specs/booking-room-rates/\n", "does not start with a cluster"],
+  },
+  {
+    name: "no `## Clusters` list means no cluster check",
+    files: twoCaps("# Capability specs\n\n- `booking` - not under the heading\n"),
+    warns: [],
+    quiet: ["does not start with a cluster"],
+  },
+  {
+    name: "a capability outside the bullet cluster list is warned about",
+    files: twoCaps(CLUSTER_README("- `booking` - reservations and rates\n- `payments` - money")),
+    warns: ["does not start with a cluster", "specs/stay-guest-bill-payments/"],
+    quiet: ["- specs/booking-room-rates/\n", "ignored"],
+  },
+  {
+    name: "a table cluster list is read, and a capability equal to its cluster passes the prefix check",
+    files: twoCaps(CLUSTER_README("| Cluster | Meaning |\n|---|---|\n| `booking` | reservations |\n| `stay` | the guest's stay |\n| `payments` | money |")),
+    warns: ["one-word capability names"],
+    quiet: ["does not start with a cluster"],
+  },
+  {
+    name: "a cluster list of placeholders only is reported as unreadable, not as a list that forbids everything",
+    files: twoCaps(CLUSTER_README("- `<cluster>` - <what belongs in it>")),
+    warns: ["no cluster could be read"],
+    quiet: ["does not start with a cluster"],
+  },
+];
+
+for (const c of NAMING_CASES) {
+  const { code, out } = structure(CLEAN_SPEC, ROSTER, { extraFiles: c.files });
+  const missing = c.warns.filter((s) => !out.includes(s));
+  const leaked = c.quiet.filter((s) => out.includes(s));
+  if (code !== 0 || missing.length || leaked.length) {
+    failures++;
+    const why = code !== 0 ? `exit ${code}, a naming warning must never fail` : missing.length ? `never says "${missing[0]}"` : `says "${leaked[0]}"`;
+    console.log(`  FAIL  ${c.name} - ${why}\n${out.replace(/^/gm, "        ")}`);
+  } else {
+    console.log(`  ok    ${c.name}`);
+  }
+}
+
 // --- the bridge precondition -----------------------------------------------------------
 // The gate is only as good as what calls it. It was documented as a "MANDATORY PRECHECK"
 // in /spec-plan and /spec-tasks's own prompts, but neither setup-plan.sh nor
@@ -979,6 +1036,8 @@ const total =
   PLAN_STAGE_CASES.length +
   JOB_STORY_CASES.length +
   JOB_STORY_DIFF_CASES.length +
+  SCAFFOLDING_CASES.length +
+  NAMING_CASES.length +
   BRIDGE_CASES.length;
 if (failures) {
   console.log(`\nclarify-gate-test: FAIL - ${failures} of ${total} cases`);

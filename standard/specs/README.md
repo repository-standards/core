@@ -65,7 +65,14 @@ outside its industry, can say what the spec covers from the folder name alone.**
   `domain-primitives` name an architecture, not what the spec specifies.
 - **Kebab-case**, one folder per capability, as above.
 - **This repo's `specs/README.md` keeps the cluster list**, one line per cluster saying what
-  belongs in it. A new cluster is added in the same change as its first spec.
+  belongs in it. A new cluster is added in the same change as its first spec. The list sits
+  under a `## Clusters` heading, one list item or table row per cluster with its name as the
+  first code span: ``- `booking` - reservations, rates and availability``.
+
+`scripts/spec-structure.mjs` warns on a one-word capability name and, once the repo keeps a
+`## Clusters` list, on a capability that does not start with a cluster from it. It warns and
+never fails: renaming moves the folder and its `capability-map.json` key, which is the
+owner's call to schedule.
 
 The cluster is a word in the name today, not a folder: `spec-guard`, `spec-structure`,
 `self-verify` and `capability-map.json` read the first folder under `specs/` as the
