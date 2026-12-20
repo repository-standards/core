@@ -2,11 +2,10 @@
 // dashboard-ideas-test - drive the shipped dashboard generator over real fixture repos and
 // read the data it embedded, which is the only thing the page can possibly render.
 //
-// The invariant under test is one merge, in both directions: an idea reaches the Backlog tab
+// The invariant under test is one merge, in both directions: an idea reaches the embedded data
 // whether the repo writes it as a file under `docs/ideas/` (R14) or as a `type: idea` row in
-// `backlog.md` (ADR-046), and a repo that does both gets it once per tab rather than twice.
-// The merge ran file -> Documents only, so a repo following the standard's own documented
-// convention saw an Ideas chip that filtered to nothing.
+// `backlog.md` (ADR-046), and a repo that does both gets it once rather than twice. The page
+// renders `ideas` on its own Ideas tab and keeps idea rows out of the Backlog pool.
 //
 // Half the cases here assert what must NOT move: the todo/doing/blocked/done tiles count
 // task and bug rows alone, and a wider pool that quietly folded idea vocabulary into them
@@ -275,5 +274,5 @@ if (failures) {
   process.exit(1);
 }
 console.log(
-  "dashboard-ideas-test: OK - an idea reaches the Backlog tab whether the repo writes it as a file or as a row, a repo that writes both gets it once per tab, its own status survives, and the work counts still see task and bug rows alone",
+  "dashboard-ideas-test: OK - an idea reaches the data whether the repo writes it as a file or as a row, a repo that writes both gets it once, its own status survives, and the work counts still see task and bug rows alone",
 );
