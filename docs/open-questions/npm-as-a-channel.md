@@ -66,6 +66,8 @@ before the thing it distributes has one. Whatever the answer, it comes after the
 
 ## Related
 
+- [`npm-package-as-update-channel`](../ideas/npm-package-as-update-channel.md) - re-raises
+  this (2026-12-20) as an update channel rather than a discovery one, now that tags exist.
 - `DISCO-1` in [`backlog.md`](../../backlog.md) - the row this entry corrected.
 - The landscape check that produced the doubt lives in the owner's private research space, not
   here; the finding it carried into the repo is the FAQ's corrected comparison.
