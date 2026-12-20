@@ -421,6 +421,31 @@ check("a front-matter record may call the section `## Compliance`", {
   },
   code: 0,
 });
+check("a bold metadata line is read as the status, so an accepted record still needs Confirmation", {
+  files: {
+    "docs/decision-records/adr/README.md": adrReadme(row("ADR-001", "ADR-001-first.md")),
+    "docs/decision-records/adr/ADR-001-first.md":
+      "# ADR-001\n\n**Status:** Accepted\n\n## Revisit when\n\nThe vendor changes.\n",
+  },
+  code: 1,
+  expect: ["has no `## Confirmation` section"],
+});
+
+check("a record whose status cannot be read is reported, not skipped", {
+  files: {
+    "docs/decision-records/adr/README.md": adrReadme(row("ADR-001", "ADR-001-first.md")),
+    "docs/decision-records/adr/ADR-001-first.md": "# ADR-001\n\nWe chose it.\n\n## Revisit when\n\nThe vendor changes.\n",
+  },
+  code: 1,
+  expect: ["status cannot be read", "ADR-001-first.md"],
+});
+
+check("a log kept in docs/ADR is named instead of skipped in silence", {
+  files: { "docs/ADR/0001-use-postgres.md": "# 1\n" },
+  code: 0,
+  expect: ["docs/ADR looks like a decision log", "--root docs/ADR"],
+});
+
 check("a MADR `### Confirmation` nested under the outcome is the section", {
   files: {
     "docs/decision-records/README.md": adrReadme(row("001", "ADR-001-first.md")),
