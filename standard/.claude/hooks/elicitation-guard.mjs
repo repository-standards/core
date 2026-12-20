@@ -293,9 +293,15 @@ process.stdin.on("end", () => {
       .some((state) => new RegExp(`\\|\\s*\`?${k}\`?\\s*\\|\\s*${state}\\s*\\|`, "m").test(led));
   };
 
+  // A point is met by its own answer or by one of its `gate_alternatives` - points that ask the
+  // same thing on a route this session cannot also be on (points.json, $gate_globs). Without it
+  // the AND below demanded the greenfield stack point on a brownfield run, or the reverse.
+  const byId = new Map((declared.points || []).map((p) => [p.id, p]));
+  const routes = (p) => [p, ...(p.gate_alternatives || []).map((id) => byId.get(id)).filter(Boolean)];
+
   // Ahead of the transcript check on purpose. A stub asserts nothing about a human, so
   // requiring evidence of one would leave a run with no witness no legal move at all.
-  const unmet = gating.filter((p) => !stubbed(p) && !settled(p));
+  const unmet = gating.filter((p) => !routes(p).some((q) => stubbed(q) || settled(q)));
   if (!unmet.length) allow();
 
   const transcript = call.transcript_path;
@@ -316,6 +322,12 @@ process.stdin.on("end", () => {
   // $point_id_contract); one call can put several questions, so the field lists every id asked.
   // The bracketed [id] header is still read: every transcript before 1.0.4 carries it, and so
   // does an adopted repo on an older skill.
+  //
+  // A delegation card ("decide the rest for me, I will review" - a point declaring `delegates`)
+  // lists every point it hands over beside its own id, and each counts as asked. Only a point
+  // the delegation may cover does: owned by the same skill and allowed to be `provisional`. A
+  // point that must be a person's answer cannot ride in on a card that hands the answer away.
+  const ownedBy = (p, skill) => (Array.isArray(p.skill) ? p.skill : [p.skill]).includes(skill);
   const pointIds = (input) => {
     const ids = new Set();
     for (const id of String(input?.metadata?.source || "").split(/[\s,]+/)) if (id) ids.add(id);
@@ -323,7 +335,13 @@ process.stdin.on("end", () => {
       const m = /\[([a-z0-9.\-]+)\]/i.exec(q.header || "");
       if (m) ids.add(m[1]);
     }
-    return ids;
+    const delegation = [...ids].map((id) => byId.get(id)).find((p) => p?.delegates);
+    if (!delegation) return ids;
+    const { skill, provenance } = delegation.delegates;
+    return new Set([...ids].filter((id) => {
+      const p = byId.get(id);
+      return p === delegation || (p && ownedBy(p, skill) && (p.allowed_provenance || []).includes(provenance));
+    }));
   };
   let asked = new Set();
   try {
@@ -342,13 +360,15 @@ process.stdin.on("end", () => {
     deny(`Refused: cannot read the session transcript, so ${target} cannot be shown to have been asked about.`);
   }
 
-  const missing = unmet.filter((p) => !asked.has(p.id));
+  const missing = unmet.filter((p) => !routes(p).some((q) => asked.has(q.id)));
   if (!missing.length) allow();
 
   const p = missing[0];
+  const alternatives = (p.gate_alternatives || []).map((id) => `[${id}]`);
   const stubStates = (p.allowed_provenance || []).filter((s) => s === "absent" || s === "inferred");
   deny(
-    `Refused: ${verb} ${target} needs [${p.id}] answered first.\n\n` +
+    `Refused: ${verb} ${target} needs [${p.id}] answered first` +
+    (alternatives.length ? ` - or ${alternatives.join(", ")}, which asks it on the other route` : "") + `.\n\n` +
     `  ${p.asks}\n\n` +
     `Call AskUserQuestion for "${p.id}" - either metadata.source "${p.id}", or "[${p.id}]" in the\n` +
     `header; either alone is read. Three answers, always:\n` +

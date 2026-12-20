@@ -226,6 +226,27 @@ const CASES = [
   ["provisional naming a row that is really there passes",
     { ledger: baseline({ ...ANSWERED, "adopt.personas": ["provisional", "-", "-", "docs/personas.md", "BL-77"] }), backlog: "| BL-77 | verify the personas with the owner |" }, PASS],
   ["human without who or when fails", { ledger: baseline({ "adopt.personas": ["human"] }) }, FAIL],
+
+  // gate_alternatives: on the brownfield route green.stack stays pending for good, and the
+  // manifest it shares with adopt.stack was written under adopt.stack's answer.
+  ["a brownfield stack manifest under adopt.stack leaves green.stack legally pending",
+    { ledger: baseline({ "adopt.stack": ["human", "owner", "2026-12-20", "stack.manifest.json"] }), files: { "stack.manifest.json": "{}\n" } }, PASS],
+  ["a stack manifest written with neither stack point answered fails",
+    { ledger: baseline(), files: { "stack.manifest.json": "{}\n" } }, FAIL],
+
+  // adopt.delegate: each delegated point is an ordinary provisional row with its own backlog row.
+  ["points delegated as provisional, one backlog row each, pass",
+    { ledger: baseline({ ...ANSWERED, "adopt.delegate": ["human", "owner", "2026-12-20", "docs/adoption-intake.md"],
+      "adopt.personas": ["provisional", "-", "2026-12-20", "docs/personas.md", "DEL-1"],
+      "adopt.records": ["provisional", "-", "2026-12-20", "docs/decision-records/", "DEL-2"] }),
+      backlog: "| DEL-1 | review the roles decided for you |\n| DEL-2 | review how records were handled |\n" }, PASS],
+  ["a delegated point whose backlog row was never written fails",
+    { ledger: baseline({ ...ANSWERED, "adopt.delegate": ["human", "owner", "2026-12-20", "docs/adoption-intake.md"],
+      "adopt.personas": ["provisional", "-", "2026-12-20", "docs/personas.md", "DEL-1"],
+      "adopt.records": ["provisional", "-", "2026-12-20", "docs/decision-records/", "DEL-2"] }),
+      backlog: "| DEL-1 | review the roles decided for you |\n" }, FAIL],
+  ["the delegation itself cannot be provisional - handing decisions away is the owner's call",
+    { ledger: baseline({ "adopt.delegate": ["provisional", "-", "2026-12-20", "docs/adoption-intake.md", "DEL-0"] }), backlog: "| DEL-0 | x |\n" }, FAIL],
   ["human naming who and when passes", { ledger: baseline({ "adopt.personas": ["human", "owner", "2026-08-19", "docs/personas.md"] }) }, PASS],
   ["a row for a point nobody declares fails rather than being ignored", { ledger: baseline().replace(HARVEST, row("adopt.renamed-away", "human", "owner", "2026-08-19") + HARVEST) }, FAIL],
   ["a row with the wrong number of cells is reported, not skipped", { ledger: baseline().replace(HARVEST, "| `adopt.gone` | human | owner |\n" + HARVEST) }, FAIL],

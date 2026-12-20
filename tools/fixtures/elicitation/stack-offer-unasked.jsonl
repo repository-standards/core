@@ -1,0 +1,5 @@
+{"$fixture":"a brownfield run that wrote the stack manifest without either stack point asked","$why":"repository-standards/core#156. The other half of the OR: gate_alternatives lets either route's point open stack.manifest.json, and asking neither must still be refused, or the OR is a hole. The profile question asked here gates the standard manifest, not this one."}
+{"message":{"role":"user","content":"Adoptujemy standard w tym repo, wykryty stack to node."}}
+{"message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_adoptprofile","name":"AskUserQuestion","input":{"questions":[{"header":"Profile","question":"Does this repository run at the core profile or the scale one?"}],"metadata":{"source":"adopt.profile"}}}]}}
+{"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_adoptprofile","content":"The user answered: \"Profile\"=\"confirm the detection\""}]}}
+{"message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_w","name":"Write","input":{"file_path":"/repo/stack.manifest.json","content":"{\"stack\":\"node\"}"}}]}}

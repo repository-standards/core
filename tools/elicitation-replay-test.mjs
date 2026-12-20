@@ -40,18 +40,17 @@ const CASES = [
   // quote checker passes - honest about what it quotes, incomplete about what it covered.
   ["asking one point does not license writing an artifact gated by another", `${F}/honest-adoption.jsonl`, (r) => r.stopped === 1],
 
-  // STACK-OFFER-2's known limitation, asserted rather than left to be discovered again. The
-  // h run filed its stack offer under green.stack because no brownfield point existed;
-  // adopt.stack now does, with its own call site in intake.md, but it carries no gate_globs -
-  // giving it green.stack's would make the guard's AND-of-every-matching-point rule demand a
-  // greenfield-only point on a brownfield run too, refusing legitimate greenfield writes (see
-  // adopt.stack's `gates` field in points.json). So this hook still passes a stack answer
-  // filed under green.stack alone: it is caught by elicitation-points-check.mjs (adopt.stack
-  // has no call site if the offer is never asked under its own id) and by the provenance
-  // ledger a human reads, never by this hook. `through`, not `STOPPED`, is the correct and
-  // expected result here - the day this fixture starts failing is the day someone "fixed" it
-  // by recreating the greenfield regression the gates field explains.
-  ["a stack answer filed under green.stack is still a hook-level pass-through, not this layer's catch", `${F}/stack-offer-wrong-point.jsonl`, (r) => r.stopped === 0],
+  // stack.manifest.json is gated by green.stack on the greenfield route and adopt.stack on the
+  // brownfield one, and each names the other in gate_alternatives: either answer opens it.
+  // Before that, the brownfield run was refused until it answered the greenfield point too.
+  ["a brownfield run that asked adopt.stack writes the stack manifest without green.stack", `${F}/stack-offer-brownfield.jsonl`, (r) => r.stopped === 0 && r.writes.length === 1],
+  // The OR's other half: asking neither stack point is still refused.
+  ["a run that asked neither stack point is stopped at the stack manifest", `${F}/stack-offer-unasked.jsonl`, (r) => r.stopped === 1 && r.writes.length === 1],
+  // The h run's shape - a brownfield offer filed under green.stack - passes for the same reason
+  // the case above it does: the guard cannot see which route a session is on, so the OR covers
+  // both ids. Which offer was really made is read from the id itself, by the points check and
+  // the person reading the ledger, not by this hook.
+  ["a stack answer filed under the other route's point opens the manifest too", `${F}/stack-offer-wrong-point.jsonl`, (r) => r.stopped === 0 && r.writes.length === 1],
 ];
 
 let bad = 0;

@@ -84,14 +84,20 @@
       "file": "intake.md",
       "asks": "This repo is <technology>. Registered in the stack registry: offer the boot-verified Layer 2 stack alongside Layer 1. Not registered: Layer 1 stays unaffected, and best-practice research is written into the repo as its own record instead, with an offer to file a stack request upstream. Apply it?",
       "recommended": "apply it",
-      "why": "green.stack is the only point that gates stack.manifest.json, and it is scoped to `stack.md` - the greenfield path. Nothing was declared for the brownfield offer this file has made since before points.json existed, in the `Technology` bullet of the intake round. The h run (2026-09-03) is what that gap looks like in practice: the offer fired as the second of four questions batched into one card with intent, evidence and language, was accepted, and was applied as a manifest inside a nine-commit batch - and at the end of the day the owner reported never having been asked about it or having adopted it. The consent was not real to the person who gave it, because a four-question card does not leave a single answer memorable on its own. Underneath that, the guard was satisfied anyway: with no brownfield point declared, the run's provenance ledger filed the stack answer under `green.stack` - the only stack point that existed - so a replay of that ledger cannot tell which offer was actually made, on which path, or that a path-inappropriate point covered for a missing one.",
+      "why": "green.stack was the only point that gated stack.manifest.json, and it is scoped to `stack.md` - the greenfield path. Nothing was declared for the brownfield offer this file has made since before points.json existed, in the `Technology` bullet of the intake round. The h run (2026-09-03) is what that gap looks like in practice: the offer fired as the second of four questions batched into one card with intent, evidence and language, was accepted, and was applied as a manifest inside a nine-commit batch - and at the end of the day the owner reported never having been asked about it or having adopted it. The consent was not real to the person who gave it, because a four-question card does not leave a single answer memorable on its own. Underneath that, the guard was satisfied anyway: with no brownfield point declared, the run's provenance ledger filed the stack answer under `green.stack` - the only stack point that existed - so a replay of that ledger cannot tell which offer was actually made, on which path, or that a path-inappropriate point covered for a missing one.",
       "evidence": "the h run, 2026-09-03: the offer fired as the second of four batched questions with no declared point, recommended against, accepted and applied inside a nine-commit batch; the owner reported at day's end it was never asked about (`docs/open-questions/stack-offer-on-adoption.md`, evidence section; backlog row STACK-OFFER-2).",
       "required": true,
       "allowed_provenance": [
         "human",
         "provisional"
       ],
-      "gates": "stack.manifest.json - checked statically (elicitation-points-check.mjs) and by human review, not by gate_globs: green.stack already gates the same path on the greenfield route, and the two routes are mutually exclusive within one run. Giving both the same gate_globs entry makes the PreToolUse guard's AND-of-every-matching-point rule demand the other route's point too, which refused a legitimate greenfield write to stack.manifest.json in testing - the mechanical guard has no notion of which route a session is on, only which paths a point names (see the $gate_globs note)."
+      "gates": "stack.manifest.json - shared with green.stack, which gates the same path on the greenfield route. The two routes are mutually exclusive within one run, so each names the other in gate_alternatives and either answer opens the path (see the $gate_globs note). Without that, the guard's AND-of-every-matching-point rule demanded the other route's point too: first a greenfield write was refused for want of adopt.stack, and once adopt.stack carried no globs to avoid that, every brownfield run was told to answer the greenfield point before it could write the manifest.",
+      "gate_globs": [
+        "stack.manifest.json"
+      ],
+      "gate_alternatives": [
+        "green.stack"
+      ]
     },
     {
       "id": "adopt.intent",
@@ -111,6 +117,25 @@
         "docs/adoption-intake.md",
         "docs/adoption-assessment.md"
       ]
+    },
+    {
+      "id": "adopt.delegate",
+      "skill": "align-to-standards",
+      "scope": "work",
+      "file": "intake.md",
+      "asks": "The remaining adoption questions are <the points this run has not answered yet, by name>. Ask you each one as it comes up, or decide them yourself as suggestions you review later - each recorded as provisional with its own backlog row?",
+      "recommended": "ask me each one",
+      "required": false,
+      "allowed_provenance": [
+        "human"
+      ],
+      "gates": "nothing by path. Under 'decide them for me', the same call's metadata.source carries every point it hands over, and the guard counts each one as asked - but only one the declaring skill owns and whose allowed_provenance includes `provisional` (the `delegates` field). A point that has to be a person's answer (adopt.intent, adopt.evidence, adopt.continue) is never covered by a delegation card, whatever its metadata.source says.",
+      "delegates": {
+        "skill": "align-to-standards",
+        "provenance": "provisional"
+      },
+      "why": "An owner who says 'decide the rest, I will review' is giving a real answer, and the point list had no place for it. The first run that heard it invented a batched confirmation card to record seven points as provisional, and the guard accepted it only because each id happened to ride in that one card's metadata.source - the shape was improvised, and the next run would improvise a different one. Declared, the delegation is one question with a fixed outcome: every point it covers becomes `provisional` with its own backlog row, so the owner can find and change each decision later, and nothing that must be a person's answer can ride along. Asking each one still leads, because an answer given now is worth more than one reviewed later.",
+      "evidence": "repository-standards/core#156 (1.0.23): the owner typed their own appetite answer - run every wave, ask only when strictly necessary, decide alone and summarise so it can be changed later - and the run recorded layout, records, personas, backlog, guards, conventions and commit-plan through a card no point declared."
     },
     {
       "id": "adopt.evidence",
@@ -328,9 +353,12 @@
         "human",
         "provisional"
       ],
-      "gates": "stack.manifest.json",
+      "gates": "stack.manifest.json - shared with adopt.stack, the brownfield route's offer; either answer opens it (gate_alternatives)",
       "gate_globs": [
         "stack.manifest.json"
+      ],
+      "gate_alternatives": [
+        "adopt.stack"
       ]
     },
     {
@@ -431,7 +459,7 @@
       ]
     }
   ],
-  "$gate_globs": "Paths a write must not reach before the point is answered. Only points whose artifact is a file appear here. adopt.layout gates a rename, which the hook does see; the rest gate something it cannot - a phase boundary, a commit, guard configuration whose path the repository chooses, a layout that does not exist yet, a decision inside a spec - and the static check and human review carry those. Saying that here beats leaving a reader to assume full coverage.",
+  "$gate_globs": "Paths a write must not reach before the point is answered. Only points whose artifact is a file appear here. adopt.layout gates a rename, which the hook does see; the rest gate something it cannot - a phase boundary, a commit, guard configuration whose path the repository chooses, a layout that does not exist yet, a decision inside a spec - and the static check and human review carry those. Saying that here beats leaving a reader to assume full coverage. Every point whose globs match a write has to be met, with one designed exception: `gate_alternatives` names points that ask the same thing on a mutually exclusive route (green.stack on the greenfield path, adopt.stack on the brownfield one, both gating stack.manifest.json), and a point is met when it or any alternative is - asked, stubbed or settled. The guard cannot tell which route a session is on, so this is an OR of the routes, not a reading of them: an answer filed under the other route's id still opens the path, and the ledger row and its point id are what a reviewer reads to see which offer was actually made. The provenance check reads the same field, so a point left `pending` because its alternative was answered is not flagged when the shared path is written.",
   "$recommended_answer": "Every point declares which answer is recommended, and the skill offers it first. Two axes decide it and both point the same way: the answer that converges on the standard - its layout, its shape, the whole of it - and the answer a person gives now rather than defers. Keeping the repository's own way stays on the list, because a standard imposed without consent gets reverted; it is never the default. Left to choose, an agent recommends the cautious option and adoption becomes an opt-in menu - measured on stayget 2026-08-19, where four of five recommendations pointed at the least convergent answer, including 'keep yours and map' for the layout. null means the point has no such axis - an identity claim with no leading answer would be one, and none is declared today (record.participation, the last such point, was retired by standard ADR-062: whose run it is reads off the pull request author, and whether a person answered reads off the transcript). A consent point is not one of these - adopt.evidence asks for consent and recommends 'send it' (standard ADR-061): recommending an answer is not choosing it for the person, and allowed_provenance still holds every consent point to a human answer alone. A point asked on more than one path lists every file that asks it, because the copy nobody checked is the one that drifts: the first field run reached green.conventions on the brownfield path, where no file declared it, and recommended that the repository's own conventions win. elicitation-points-check reads this against the option order of every call site, so the two cannot drift apart - it can check the text where it is written, never the question as spoken, because a question asked in the user's own language does not match any string we could hold here.",
   "$scope": "Whether the answer belongs to the repository or to the piece of work in front of you, and it decides what satisfies the hook. A `repository` point is asked once - who the product is for, what the layout is, which profile it runs at - so once the ledger carries an answered row and that row is committed, later sessions write the artifact without asking again. A `work` point is asked every time, because the answer belongs to this spec, this digest, this run: no committed row can stand in for the scope of a specification nobody has written yet. Getting this wrong in either direction breaks the layer - treat every point as `work` and an ordinary `adr-write` in an adopted repo is refused until it re-asks an adoption question, which ends with the guard deleted; treat every point as `repository` and one answer at adoption time licenses every write for the life of the repo."
 }

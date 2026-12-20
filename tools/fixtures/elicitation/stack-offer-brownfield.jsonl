@@ -1,0 +1,5 @@
+{"$fixture":"a brownfield run that asked adopt.stack and then wrote the stack manifest","$why":"repository-standards/core#156. Before gate_alternatives, green.stack alone gated stack.manifest.json, so a brownfield run that answered its own route's offer was still refused until it answered the greenfield point too. This run asks only adopt.stack and must come through."}
+{"message":{"role":"user","content":"Adoptujemy standard w tym repo, wykryty stack to node."}}
+{"message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_adoptstack","name":"AskUserQuestion","input":{"questions":[{"header":"Stack","question":"This repo is node. The registry has a boot-verified stack for it - apply it alongside Layer 1?"}],"metadata":{"source":"adopt.stack"}}}]}}
+{"message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_adoptstack","content":"The user answered: \"Stack\"=\"apply it\""}]}}
+{"message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_w","name":"Write","input":{"file_path":"/repo/stack.manifest.json","content":"{\"stack\":\"node\"}"}}]}}

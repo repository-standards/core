@@ -152,6 +152,20 @@ const CASES = [
   ["a stub for a point that has no stub form is still refused", { tool_name: "Write", tool_input: { file_path: "docs/adoption-intake.md", content: "elicitation:\n  adopt.intent: absent\n" } }, DENY],
   ["a stub declared for some other point does not cover this one", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "elicitation:\n  adopt.backlog: absent\n" } }, DENY],
   ["prose merely mentioning the word does not count as a declaration", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "The owner was absent, so adopt.personas was hard to pin down.\n" } }, DENY],
+
+  // gate_alternatives: stack.manifest.json is gated by green.stack on the greenfield route and
+  // adopt.stack on the brownfield one, and a run is only ever on one of them. Either answer
+  // opens it; neither still refuses, or the OR is just a hole.
+  ["the stack manifest after the brownfield offer alone is allowed - green.stack is not demanded too", { tool_name: "Write", tool_input: { file_path: "stack.manifest.json" }, transcript_path: withAsked("adopt-stack", ["adopt.stack"]) }, ALLOW],
+  ["the stack manifest after the greenfield question alone is allowed", { tool_name: "Write", tool_input: { file_path: "stack.manifest.json" }, transcript_path: withAsked("green-stack", ["green.stack"]) }, ALLOW],
+  ["the stack manifest with neither stack point asked is still refused", { tool_name: "Write", tool_input: { file_path: "stack.manifest.json" }, transcript_path: withAsked("no-stack", ["adopt.profile"]) }, DENY],
+
+  // adopt.delegate: one card hands the remaining points over, and each id it names counts as
+  // asked - except one that must be a person's answer, which no delegation can carry.
+  ["a point named on a delegation card counts as asked", { tool_name: "Write", tool_input: { file_path: "docs/personas.md" }, transcript_path: withOneCall("delegated", ["adopt.delegate", "adopt.personas", "adopt.records"]) }, ALLOW],
+  ["a point left off the delegation card is still refused", { tool_name: "Write", tool_input: { file_path: "docs/personas.md" }, transcript_path: withOneCall("delegated-other", ["adopt.delegate", "adopt.records"]) }, DENY],
+  ["a human-only point riding on a delegation card is not asked", { tool_name: "Write", tool_input: { file_path: "docs/adoption-assessment.md" }, transcript_path: withOneCall("delegated-intent", ["adopt.delegate", "adopt.intent"]) }, DENY],
+  ["another skill's point riding on a delegation card is not asked", { tool_name: "Write", tool_input: { file_path: "specs/billing/spec.md" }, transcript_path: withOneCall("delegated-spec", ["adopt.delegate", "spec.scope", "spec.acceptance"]) }, DENY],
 ];
 
 // The ledger path needs its own working tree: the guard reads docs/adoption-provenance.md
@@ -193,6 +207,7 @@ const LEDGER_CASES = [
 const COMMITTED_CASES = [
   ["a committed answer settles a repository-scoped point for later sessions", "| `adopt.personas` | human | owner | 2026-08-19 | docs/personas.md | - |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, ALLOW],
   ["a committed row still has to say somebody answered", "| `adopt.personas` | pending | - | - | - | - |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, DENY],
+  ["a committed brownfield stack answer settles the manifest without the greenfield point", "| `adopt.stack` | human | owner | 2026-12-20 | stack.manifest.json | - |\n| `green.stack` | pending | - | - | - | - |\n", { tool_name: "Write", tool_input: { file_path: "stack.manifest.json", content: "{}\n" } }, ALLOW],
   ["a committed answer settles nothing work-scoped - this spec is not that spec", "| `spec.scope` | human | owner | 2026-08-19 | specs/billing/spec.md | - |\n| `spec.acceptance` | human | owner | 2026-08-19 | specs/billing/spec.md | - |\n", { tool_name: "Write", tool_input: { file_path: "specs/refunds/spec.md", content: "# Refunds\n" } }, DENY],
 ];
 
