@@ -8,8 +8,10 @@ for repos without a bot - and the workflow is built and shipped. What was never 
 things.
 
 **Corrected 2026-12-20.** Until then the watch asked for GitHub releases, which this project
-does not publish, so it could never have spoken. It reads version tags now. That makes the
-channel work; it does not settle the question below.
+does not publish. It was not silent about that: `gh api` prints the body of a 404, the watch
+took that text for a version, and the node repository collected ten weekly issues announcing
+it. The watch reads version tags now and fails on an API error. That makes the channel work;
+it does not settle the question below.
 
 ## The mismatch, concretely
 
