@@ -273,12 +273,27 @@ h2.section:first-of-type { margin-top: 0; }
 .prow .pt { font-size: 14.5px; line-height: 1.4; }
 .prow .pmeta { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
 .prow .size { font-family: var(--mono); text-align: right; }
+/* A row opened in place. The row stays in sight while its own text scrolls, so what is being
+   read is always named and always one click from closed. */
+.pitem { scroll-margin-top: 108px; min-width: 0; }
+.pitem.open .prow {
+  position: sticky; top: 104px; z-index: 5; transform: none;
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+}
+.pdetail {
+  background: var(--surface); border: 1px solid var(--line); border-top: 0; border-left: 4px solid var(--cat, var(--line));
+  border-radius: 0 0 8px 8px;
+}
+.pdetail .pill { white-space: normal; }
 /* One cell for however many pills a row carries, so a type and a status sit beside each other
    instead of spilling the grid onto a second line. */
 .prow .ptags { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
 @media (max-width: 760px) {
-  .prow { grid-template-columns: calc(var(--idw, 80px) + 4px) minmax(0, 1fr); row-gap: 6px; }
-  .prow .pmeta, .prow .ptags { grid-column: 2; }
+  .prow { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .prow .pmeta { white-space: normal; text-align: left; }
+  .prow .pmeta:empty, .prow .ptags:empty { display: none; }
+  /* Repeated in the detail below, and an open row is sticky: on a phone it has to stay short. */
+  .pitem.open .prow .pmeta { display: none; }
   .prow .ptags { justify-content: flex-start; }
 }
 
@@ -422,12 +437,12 @@ dialog {
   max-width: 640px; width: calc(100% - 40px); padding: 0; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .5);
 }
 dialog::backdrop { background: rgba(8, 12, 11, .42); backdrop-filter: blur(2px); }
-dialog .head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 18px 22px 12px; border-bottom: 1px solid var(--line-soft); }
+:is(dialog, .pdetail) .head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 18px 22px 12px; border-bottom: 1px solid var(--line-soft); }
 dialog h3 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0; padding: 14px 22px 0; letter-spacing: -.01em; }
-dialog .body { padding: 10px 22px 22px; display: grid; gap: 14px; }
-dialog .body section { display: grid; gap: 4px; }
-dialog .body h4 { margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
-dialog .body p { margin: 0; font-size: 14px; color: var(--ink-2); }
+:is(dialog, .pdetail) .body { padding: 10px 22px 22px; display: grid; gap: 14px; }
+:is(dialog, .pdetail) .body section { display: grid; gap: 4px; }
+:is(dialog, .pdetail) .body h4 { margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+:is(dialog, .pdetail) .body p { margin: 0; font-size: 14px; color: var(--ink-2); }
 dialog .close { position: absolute; top: 14px; right: 16px; background: none; border: 0; font-size: 20px; line-height: 1; color: var(--ink-3); cursor: pointer; }
 dialog .close:hover { color: var(--ink); }
 
