@@ -56,6 +56,9 @@ const SPEC_STATE = {
 // type, not a completed state to hide (standard ADR-046). The tab count and the list's own filter read
 // this one set, so the number above the list cannot drift from the list.
 const CLOSED = new Set(['done', 'split', 'graduated', 'dropped'])
+// An idea's status cell may carry a pointer after the word (`graduated - [ADR-066](...)`); the
+// word alone is the state.
+const ideaState = (i) => (/^[a-z]+/.exec((i.status || '').toLowerCase()) || ['idea'])[0]
 
 const DAY = 86400000
 const today = D.timeline?.generated || D.meta.latest
@@ -175,6 +178,8 @@ document.body.append(
 // Reports come from closed sprints and nothing else. A repository without one gets no
 // tab rather than a page of activity charts dressed as reports.
 const reportable = D.sprints.some((c) => c.stats)
+// The pool is what is still owed: closed rows leave it, and so do ideas, which have their own tab.
+const poolItems = D.items.filter((i) => !CLOSED.has(i.status) && i.type !== 'idea')
 const TABS = [
   { id: 'now', label: 'Now', skip: !D.sprints.length },
   { id: 'timeline', label: 'Timeline', skip: !D.sprints.length },
@@ -182,7 +187,11 @@ const TABS = [
   // The number on a tab is how many things that tab holds - the same reading as Changelog and
   // Specifications. It used to be todo+doing+blocked, which is the task vocabulary only, so a
   // repo carrying ideas and standing questions had a tab saying 14 above a list saying 41.
-  { id: 'backlog', label: 'Backlog', n: D.items.filter((i) => !CLOSED.has(i.status)).length },
+  { id: 'backlog', label: 'Backlog', n: poolItems.length },
+  // Ideas are indexed in backlog.md (standard ADR-046) but are not owed work: listed in the pool
+  // they outnumbered the tasks and buried what is next. The index stays one file; only the view
+  // splits, and an idea renders on this tab and nowhere else.
+  { id: 'ideas', label: 'Ideas', n: D.ideas.filter((i) => !CLOSED.has(ideaState(i))).length, skip: !D.ideas.length },
   { id: 'specs', label: 'Specifications', n: D.specs.length, skip: !D.specs.length },
   { id: 'reports', label: 'Reports', skip: !reportable },
   { id: 'changelog', label: 'Changelog', n: D.entries.length, skip: !D.entries.length },
@@ -191,9 +200,9 @@ const TABS = [
   // standing questions or discovery material gets the wider name, because then it is true.
   {
     id: 'docs',
-    label: D.ideas.length || D.questions.length || D.discovery.length ? 'Documents' : 'Decisions',
-    n: D.decisions.length + D.ideas.length + D.questions.length + D.discovery.length,
-    skip: !D.decisions.length && !D.ideas.length && !D.questions.length && !D.discovery.length,
+    label: D.questions.length || D.discovery.length ? 'Documents' : 'Decisions',
+    n: D.decisions.length + D.questions.length + D.discovery.length,
+    skip: !D.decisions.length && !D.questions.length && !D.discovery.length,
   },
 ].filter((t) => !t.skip)
 
@@ -310,6 +319,23 @@ function openSprint(c) {
 }
 
 /* ---------- shared pieces ---------- */
+
+// A card that summarises a document and cannot open it is the problem Documents had. Every
+// card now leads somewhere: a spec to the tab that renders it whole, everything else
+// to the same document in the detail panel.
+function clickable(node, open) {
+  node.setAttribute('tabindex', '0')
+  node.setAttribute('role', 'button')
+  node.classList.add('clickable')
+  node.addEventListener('click', open)
+  node.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      open()
+    }
+  })
+  return node
+}
 
 // One search idiom for every view that can grow long - the pool and the records both do.
 const searches = []
@@ -834,7 +860,7 @@ if (views.sprints) {
   // on a button nobody remembers pressing. Everything on this tab reads from this list rather
   // than from every row ever written - the type chips included, or a type whose rows are all
   // finished would offer a filter that resolves to nothing.
-  const openItems = D.items.filter((i) => !CLOSED.has(i.status))
+  const openItems = poolItems
 
   // Filtering was by epic, which is a heading in one repository's own backlog file: the chips
   // read as a list of that repository's project names, truncated, and told a reader nothing
@@ -845,7 +871,6 @@ if (views.sprints) {
   const TYPES = [
     ['task', 'Tasks'],
     ['bug', 'Bugs'],
-    ['idea', 'Ideas'],
     ['open-question', 'Open questions'],
   ].filter(([t]) => openItems.some((i) => i.type === t))
 
@@ -898,6 +923,100 @@ if (views.sprints) {
     )
   }
   draw()
+}
+
+/* ---------- view: ideas ---------- */
+
+if (views.ideas) {
+  const v = views.ideas
+  const state = { q: '', status: null }
+
+  // Furthest along first, so what is closest to becoming work is at the top. Closed ideas stay
+  // readable - a dropped idea is the record that stops it being argued again - but below the
+  // live ones, under their own heading.
+  const ORDER = ['approved', 'exploring', 'idea', 'parked', 'graduated', 'dropped']
+  const rank = (i) => ORDER.indexOf(ideaState(i)) + 1 || ORDER.length + 1
+  const all = D.ideas.slice().sort((a, b) => rank(a) - rank(b))
+  const STATUSES = ORDER.filter((st) => all.some((i) => ideaState(i) === st))
+
+  const search = searchBox('Search ideas by title or itch…', (q) => {
+    state.q = q
+    draw()
+  })
+
+  const chipRow = el(
+    'div',
+    { class: 'controls' },
+    STATUSES.map((st) =>
+      el('button', {
+        class: 'chip',
+        type: 'button',
+        'aria-pressed': 'false',
+        text: st,
+        title: st,
+        on: {
+          click: () => {
+            state.status = state.status === st ? null : st
+            for (const c of chipRow.children) c.setAttribute('aria-pressed', String(c.title === state.status))
+            draw()
+          },
+        },
+      }),
+    ),
+  )
+
+  const host = el('div')
+  add(
+    v,
+    el('p', { class: 'eyebrow', text: 'Floated, not owed' }),
+    el('p', { class: 'lede', text: 'A feature that may never ship. Written down so the itch behind it survives, and nobody re-argues it from scratch. An idea becomes work only when it graduates into a spec or a backlog task.' }),
+    el('div', { class: 'controls searchrow' }, [search]),
+    STATUSES.length > 1 ? chipRow : null,
+    host,
+  )
+
+  function draw() {
+    const list = all.filter(
+      (i) => (!state.status || ideaState(i) === state.status) && (!state.q || [i.title, i.itch, i.status].filter(Boolean).join(' ').toLowerCase().includes(state.q)),
+    )
+    const live = list.filter((i) => !CLOSED.has(ideaState(i)))
+    const closed = list.filter((i) => CLOSED.has(ideaState(i)))
+    host.replaceChildren(
+      ...[
+        list.length ? null : el('p', { class: 'empty', text: 'Nothing matches.' }),
+        live.length ? el('div', { class: 'grid two' }, live.map(ideaCard)) : null,
+        closed.length ? el('h2', { class: 'section', text: 'Graduated or dropped' }) : null,
+        closed.length ? el('div', { class: 'grid two' }, closed.map(ideaCard)) : null,
+        el('p', { class: 'meta count', text: list.length + ' of ' + all.length + ' ideas shown' }),
+      ].filter(Boolean),
+    )
+  }
+  draw()
+
+  function ideaCard(i) {
+    const dossier = i.discovery && D.discovery.find((t) => t.topic === i.discovery)
+    return clickable(
+      el('div', { class: 'card' }, [
+        el('div', { class: 'toprow' }, [
+          el('span', { class: 'pill ' + ideaState(i), text: ideaState(i) }),
+          el('span', { class: 'meta', text: i.date || '' }),
+        ]),
+        el('h3', { html: i.title }),
+        el('p', { text: i.itch }),
+        // Where an idea came from, when it came from somewhere: an idea that grew out of a
+        // dossier is not the same object as one somebody had in the shower, and the reader
+        // deciding whether to take it seriously is exactly who needs to know which it is.
+        dossier ? el('p', { class: 'go', text: 'From discovery: ' + dossier.topic }) : null,
+      ]),
+      () =>
+        openDetail({
+          title: i.title,
+          meta: [i.status, i.date].filter(Boolean),
+          sections: i.sections,
+          nodes: [dossier ? el('p', { class: 'srcrow' }, [el('span', { class: 'src off', text: 'discovery: ' + dossier.path })]) : null, el('p', { class: 'srcrow' }, [srcLink(i.path)])],
+        }),
+    )
+  }
 }
 
 /* ---------- view: reports ---------- */
@@ -1196,7 +1315,6 @@ if (views.docs) {
   const GROUPS = [
     ['business', 'Business decisions', 'What the product will and will not do, and who it is for. Written by the people who decide that, not translated from an engineering note.'],
     ['technical', 'Technical decisions', 'Every fork the build took, dated, with the context that made it the right call at the time.'],
-    ['idea', 'Ideas', 'A feature that may never ship. Written down so the itch behind it survives, and nobody re-argues it from scratch.'],
     ['question', 'Open questions', 'Each has an answer in force and stays open to a better one. "Unanswered" means no answer is in force yet.'],
     [
       'discovery',
@@ -1204,13 +1322,11 @@ if (views.docs) {
       'The meetings and mails a specification gets written from, kept with the date and the person they came from. Material, never a decision: where a dossier and a specification disagree, the specification has already won.',
     ],
   ].filter(([kind]) =>
-    kind === 'idea'
-      ? D.ideas.length
-      : kind === 'question'
-        ? D.questions.length
-        : kind === 'discovery'
-          ? D.discovery.length
-          : D.decisions.some((a) => a.kind === kind),
+    kind === 'question'
+      ? D.questions.length
+      : kind === 'discovery'
+        ? D.discovery.length
+        : D.decisions.some((a) => a.kind === kind),
   )
 
   const search = searchBox('Search every record by title, id or content…', (q) => {
@@ -1249,7 +1365,7 @@ if (views.docs) {
   )
 
   const hits = (...fields) => !state.q || fields.filter(Boolean).join(' ').toLowerCase().includes(state.q)
-  const total = D.decisions.length + D.ideas.length + D.questions.length + D.discovery.length
+  const total = D.decisions.length + D.questions.length + D.discovery.length
 
   function draw() {
     const parts = []
@@ -1257,11 +1373,7 @@ if (views.docs) {
     for (const [kind, heading, lede] of GROUPS) {
       if (state.kind && state.kind !== kind) continue
       let nodes = []
-      if (kind === 'idea') {
-        const list = D.ideas.filter((i) => hits(i.title, i.itch, i.status))
-        shown += list.length
-        nodes = list.length ? [el('div', { class: 'grid two' }, list.map(ideaCard))] : []
-      } else if (kind === 'question') {
+      if (kind === 'question') {
         const list = D.questions.filter((q) => hits(q.topic, q.decided, q.doubt))
         shown += list.length
         nodes = list.length ? [el('div', { class: 'list' }, list.map(questionRow))] : []
@@ -1282,48 +1394,6 @@ if (views.docs) {
     host.replaceChildren(...parts)
   }
   draw()
-
-  // A card that summarises a document and cannot open it is the problem this tab had. Every
-  // card here now leads somewhere: a spec to the tab that renders it whole, everything else
-  // to the same document in the detail panel.
-  function clickable(node, open) {
-    node.setAttribute('tabindex', '0')
-    node.setAttribute('role', 'button')
-    node.classList.add('clickable')
-    node.addEventListener('click', open)
-    node.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        open()
-      }
-    })
-    return node
-  }
-
-  function ideaCard(i) {
-    const dossier = i.discovery && D.discovery.find((t) => t.topic === i.discovery)
-    return clickable(
-      el('div', { class: 'card' }, [
-        el('div', { class: 'toprow' }, [
-          el('span', { class: 'pill ' + i.status, text: i.status }),
-          el('span', { class: 'meta', text: i.date || '' }),
-        ]),
-        el('h3', { html: i.title }),
-        el('p', { text: i.itch }),
-        // Where an idea came from, when it came from somewhere: an idea that grew out of a
-        // dossier is not the same object as one somebody had in the shower, and the reader
-        // deciding whether to take it seriously is exactly who needs to know which it is.
-        dossier ? el('p', { class: 'go', text: 'From discovery: ' + dossier.topic }) : null,
-      ]),
-      () =>
-        openDetail({
-          title: i.title,
-          meta: [i.status, i.date].filter(Boolean),
-          sections: i.sections,
-          nodes: [dossier ? el('p', { class: 'srcrow' }, [el('span', { class: 'src off', text: 'discovery: ' + dossier.path })]) : null, el('p', { class: 'srcrow' }, [srcLink(i.path)])],
-        }),
-    )
-  }
 
   // A dossier's card carries its state, not its material: how much has been folded into a
   // spec, how much is newer than the stamp, and whether two sources disagree. The material
