@@ -43,6 +43,7 @@ has not passed the clarify gate.
 - The `--lock` build that encrypts the page for publication behind one password.
 - The publication gate in the shipped `dashboard.yml` and core's `pages.yml`.
 - The cross-repo switcher (`--registry`).
+- The Needs review section: the files a human has not yet looked at, taken from the scan `self-verify` counts.
 
 ## Out of scope
 
@@ -57,6 +58,7 @@ has not passed the clarify gate.
   - GIVEN the same commit WHEN the dashboard is built twice THEN the two pages are byte-identical. (AC: Deterministic build)
   - GIVEN a repository with no `docs/sprints/` WHEN the dashboard is built THEN the sprint tabs are absent rather than empty or invented. (AC: An absent source is skipped)
   - GIVEN a build with `--registry` WHEN the page renders THEN a switcher lists every registered dashboard and marks this one as here, so a reader can compare repositories in one family; without `--registry` no switcher renders. (AC: Switcher only when asked)
+  - GIVEN files carrying a review marker WHEN the page renders THEN a Needs review section lists each with a link to the file and to the backlog row it names; with none it says nothing waits, and when the scan could not run it says the list was not counted. (AC: Needs review lists what self-verify counts)
 - **JS-2.** When the page is open while the work moves, I want it to update itself without losing my place, so I never read a state that has already changed.
   - GIVEN an open page served over http and a newer `state.json` WHEN the page next checks THEN it reloads and restores the scroll position, unless the reader is busy, in which case it asks. (AC: A stale page notices)
 - **JS-3.** When the repository is private, I want publishing to need a decision, so the backlog never lands on a public URL by default.
@@ -86,6 +88,7 @@ The dashboard persists nothing between runs. It reads:
 | `VERSION` or `package.json` | no | the version shown in the masthead. |
 | `SPEC.md`, `.claude/skills/`, `CNAME` | no | counts and the public URL. |
 | git (`remote`, `rev-parse`, `branch`) | no | repository name, commit and branch for the masthead and `state.json`. |
+| `scripts/self-verify.mjs --needs-review` | no | the files carrying a review marker, each with its first heading and every marker block's backlog id and prose. Run as a child process beside the generator, so the page and the verdict read one scan; when it is absent or fails, the list is `null`, not empty. |
 | `--registry <path>` | no | `{"stacks": [{"technology", "repo", ...}]}`. |
 
 It writes, and only to the `--out` location (default `_dashboard/index.html`):
@@ -117,6 +120,7 @@ source renders nothing rather than a zero.
 | Reports - Planned against delivered | Did each closed sprint finish what it planned? | the outcome block of each closed sprint file in `docs/sprints/`, written by `sprint-close` |
 | Reports - How fast the team really goes | How much does the team actually finish per sprint? | the same outcome blocks, across closed sprints |
 | Worth a look (landing view) | What needs attention now? | `backlog.md` rows that are blocked or in progress, and specs with open clarify markers |
+| Needs review (landing view) | What was drafted or stubbed for a person to check, and where its backlog row is? | `self-verify --needs-review`; the count is in the section heading, since the page states no adoption percentage to put it beside |
 | Specifications | Which capabilities are specified, and which are still blocked on a question? | `specs/<capability>/spec.md` |
 | Timeline | What happened when? | sprint files and the release headings in `CHANGELOG.md` |
 
@@ -141,6 +145,7 @@ source renders nothing rather than a zero.
 - The same commit MUST produce the same page, byte for byte, including under `--lock`.
 - A source the repository does not have MUST be skipped, never filled with invented or zero content.
 - The page MUST NOT read `docs/backlog-archive.md`.
+- The page MUST NOT scan for review markers itself; it shows what `self-verify --needs-review` reports, and MUST NOT render a scan that did not run as an empty list.
 
 ## Acceptance criteria
 
@@ -150,6 +155,7 @@ source renders nothing rather than a zero.
 - **A private board is not published by default.** GIVEN a private repository and no secret WHEN `dashboard.yml` runs THEN the publish job's condition is false.
 - **Switcher only when asked.** GIVEN no `--registry` WHEN built THEN no switcher renders.
 - **Role vocabulary.** GIVEN backlog rows carrying `persona` and `owner` columns WHEN built THEN each item carries them (`tools/dashboard-roles-test.mjs`).
+- **Needs review lists what self-verify counts.** GIVEN fixture repositories with marked files, with none, and with a marker quoted in a fenced block WHEN built THEN the page lists exactly the files `self-verify --needs-review` reports, each with its backlog id, an empty list when nothing is marked, and `null` when the generator has no `self-verify` beside it (`tools/dashboard-needs-review-test.mjs`).
 
 ## Open questions
 

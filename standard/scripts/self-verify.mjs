@@ -77,6 +77,18 @@ const wantVersion = vIdx >= 0 ? args[vIdx + 1] : null;
 const pIdx = args.indexOf("--profile");
 const profileFlag = pIdx >= 0 ? args[pIdx + 1] : null; // resolved after the manifest loads
 const skeleton = args.includes("--skeleton"); // verifying the shipped tree, not an adopted repo
+// --needs-review prints the files still carrying the review marker (2f) as JSON and exits 0,
+// executing no guard. It is how the dashboard lists them from the same scan that counts them.
+const needsReviewOnly = args.includes("--needs-review");
+
+// Loaded rather than imported: self-verify is sometimes copied into a repo on its own, and a
+// missing lib should cost the review count, not the whole run. 2f says when it happened.
+let reviewMarkers = null;
+try {
+  reviewMarkers = await import("./lib/needs-review.mjs");
+} catch {
+  /* reported in 2f */
+}
 
 // existsSync answers the FILESYSTEM's question about a path, and on macOS and Windows that
 // question is case-insensitive: `readme.md` satisfied `README.md` on a contributor's Mac and
@@ -775,7 +787,7 @@ if (manifest) {
   }
   // static guards (skip self to avoid recursion; diff guards run in CI on the PR diff)
   if (skeleton) note("guard", "guards run in an adopted repo, not on the skeleton - skipped (--skeleton)");
-  for (const g of skeleton ? [] : manifest.guards || []) {
+  for (const g of skeleton || needsReviewOnly ? [] : manifest.guards || []) {
     if (coreOnly && !isCore(g)) { scaleSkipped++; continue; }
     if (g.id === "self-verify") continue;
     if (g.kind === "diff") { note("guard", `${g.id} is diff-based - runs in CI on the PR diff, not here`); continue; }
@@ -852,7 +864,9 @@ if (manifest) {
   if (hasFile("docs/backlog.md", ["backlog.md"])) pass("file", "backlog present");
   else fail("file", "backlog missing (docs/backlog.md) - the work ledger");
   const guard = "scripts/spec-structure.mjs";
-  if (exists(guard)) {
+  if (needsReviewOnly) {
+    // the scan in 2f is all this run reports, so no guard is executed
+  } else if (exists(guard)) {
     try {
       execSync(`node ${guard} --block`, { stdio: "pipe" });
       pass("guard", "spec-structure passed");
@@ -869,6 +883,7 @@ if (manifest) {
 // A warning, never drift: substance stays the judgment tier's call.
 let hollow = false; // no capability spec here - what drift 0 does not say (2e below)
 let needsReviewCount = 0; // files still carrying [NEEDS REVIEW] - what still waits on a human (2f below)
+const needsReview = []; // those files, for --needs-review
 if (!skeleton) {
   // The shapes the shipped templates actually use, and nothing wider:
   //   {{NORTH_STAR}}   mustache, in PRODUCT and SECURITY
@@ -1173,16 +1188,28 @@ if (!skeleton) {
   // above - fill content, decision records, capability specs - are exhaustive, because those
   // are the only places the marker is ever written; this is a count, not a fourth curated
   // list, and it is reported next to the percentage without moving it (standard ADR-038).
-  const NEEDS_REVIEW_RE = /^>\s*\[NEEDS REVIEW\]/m;
-  for (const p of new Set([...fillPaths, ...recordFiles("docs/decision-records"), ...capabilitySpecs])) {
-    let raw;
-    try {
-      raw = readFileSync(p, "utf8");
-    } catch {
-      continue;
+  if (!reviewMarkers) {
+    needsReviewCount = null;
+    warning("needs-review", "scripts/lib/needs-review.mjs is missing, so what still waits on a human was not counted");
+  } else {
+    for (const p of new Set([...fillPaths, ...recordFiles("docs/decision-records"), ...capabilitySpecs])) {
+      let raw;
+      try {
+        raw = readFileSync(p, "utf8");
+      } catch {
+        continue;
+      }
+      if (!reviewMarkers.hasMarker(raw)) continue;
+      const title = (raw.match(/^#\s+(.+)$/m) || [])[1]?.trim() || null;
+      needsReview.push({ path: p, title, markers: reviewMarkers.markers(raw) });
     }
-    if (NEEDS_REVIEW_RE.test(raw)) needsReviewCount++;
+    needsReviewCount = needsReview.length;
   }
+}
+
+if (needsReviewOnly) {
+  console.log(JSON.stringify({ counted: !skeleton && Boolean(reviewMarkers), entries: needsReview }, null, 2));
+  process.exit(0);
 }
 
 // 2c. a committed dependency tree ------------------------------------------------

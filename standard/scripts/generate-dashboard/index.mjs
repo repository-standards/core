@@ -960,6 +960,28 @@ const git = (...args) => {
   }
 }
 
+/* ---------- needs review: the files a human has not looked at yet ---------- */
+
+// Asked of the self-verify that ships beside this generator rather than scanned again here:
+// which files count, and what a marker is, are answered in one place, so the list on the page
+// and the number in the verdict cannot disagree. Null means the scan did not run - the page
+// says so, and never reads that as "nothing waits".
+function scanNeedsReview() {
+  try {
+    const out = execFileSync(process.execPath, [join(here, '..', 'self-verify.mjs'), '--needs-review'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 16 * 1024 * 1024,
+    })
+    const scan = JSON.parse(out)
+    if (!scan.counted || !Array.isArray(scan.entries)) return null
+    return scan.entries.map((e) => ({ path: e.path, title: e.title || basename(e.path, '.md'), markers: e.markers || [] }))
+  } catch {
+    return null
+  }
+}
+
 function collect() {
 const backlog = parseBacklog()
 const { entries, releases } = parseChangelog()
@@ -1140,6 +1162,7 @@ const data = {
   })(),
   specs: parseSpecs(),
   discovery: parseDiscovery(),
+  needsReview: scanNeedsReview(),
 }
 
 // Scoped to task/bug: open-question (open|decided) and idea (idea|exploring|...) items carry
@@ -1164,6 +1187,7 @@ data.counts = {
   specsBlocked: data.specs.filter((s) => s.markers.length).length,
   specsNoStories: data.specs.filter((s) => !/^retired\b/i.test(s.status) && !s.jobStories.length).length,
   discoveryLive: data.discovery.filter((t) => t.live || t.contradictions.length).length,
+  needsReview: data.needsReview ? data.needsReview.length : null,
 }
 
 return data
@@ -1313,6 +1337,9 @@ try {
 if (watching) {
   const sources = ['backlog.md', 'docs/backlog.md', 'CHANGELOG.md', 'docs/CHANGELOG.md', 'PRODUCT.md', 'docs/PRODUCT.md']
     .filter(has)
+    // The files the needs-review scan reads most often; a marker added anywhere else shows up
+    // on the next rebuild another source triggers.
+    .concat(['AGENTS.md', 'README.md', 'SECURITY.md', 'docs/PRINCIPLES.md', 'docs/ARCHITECTURE.md', 'docs/roles.md'].filter(has))
     .concat(['docs/sprints', 'docs/decision-records', 'docs/ideas', 'docs/open-questions', 'docs/discovery', 'specs'].filter(has))
 
   let pending = null

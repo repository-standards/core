@@ -385,6 +385,9 @@ it as the known gap rather than claiming coverage.
 - GIVEN the shipped elicitation README's own two illustrative marker blocks THEN they are not
   read as live markers - scaffolding is skipped, so an adopter who has not touched the file is
   never failed by it.
+- GIVEN a marker quoted inside a fenced code block THEN it is not read as a live marker: the
+  marker is read through the same `scripts/lib/needs-review.mjs` that `self-verify` counts with,
+  and a fence holds an example of one.
 - GIVEN a `provisional` row whose gated file carries no `[NEEDS REVIEW]` marker THEN
   `elicitation-provenance` still exits 0 and prints a warning naming the point; GIVEN the
   gated file carries the marker THEN nothing is printed about it.

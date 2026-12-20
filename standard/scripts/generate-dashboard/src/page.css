@@ -481,6 +481,11 @@ dialog .close:hover { color: var(--ink); }
 .row .who { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); background: var(--raised); border-radius: 4px; padding: 1px 6px; }
 .count { margin-top: 12px; }
 .entry.clickable { cursor: pointer; }
+.review-end { margin-bottom: 36px; }
+.entry.review .links { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+.list details.more { background: var(--surface); }
+.list details.more > .entry { border-top: 1px solid var(--line); }
+.list details.more > summary { cursor: pointer; padding: 10px 18px; font-size: 13px; color: var(--ink-3); }
 
 /* sprint progress ---------------------------------------------------------- */
 

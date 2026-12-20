@@ -57,6 +57,7 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { hasMarker, markers } from "./lib/needs-review.mjs";
 
 const arg = (flag, fallback) => {
   const i = process.argv.indexOf(flag);
@@ -385,18 +386,11 @@ const problems = [...malformed];
 // Scaffolding is skipped: the elicitation README ships two illustrative marker blocks of its
 // own (naming backlog rows no real repo has), and reading those as live markers would fail
 // every adopter who has not touched the file.
-const MARKER_BLOCK_RE = /^>\s*\[NEEDS REVIEW\][^\n]*(?:\n>[^\n]*)*/gm;
-const BACKLOG_ID_RE = /Backlog:\s*([A-Za-z][\w-]*)\s*\./;
-// The block is read as its prose, not as its markup: `\s` spans the newline but stops at the
-// next line's `>`, so a marker whose id wrapped - which any repo that wraps prose at a column
-// will write, and which reads correctly to a person - was reported as naming no row at all.
-const unquote = (block) => block.replace(/^>[ \t]?/gm, "");
 for (const f of FILES) {
   if (!f.endsWith(".md") || scaffolding(f)) continue;
   let raw;
   try { raw = readFileSync(at(f), "utf8"); } catch { continue; }
-  for (const block of raw.match(MARKER_BLOCK_RE) || []) {
-    const id = BACKLOG_ID_RE.exec(unquote(block))?.[1];
+  for (const { backlog: id } of markers(raw)) {
     if (!id) problems.push(`${f}: a [NEEDS REVIEW] marker names no backlog row (expected "Backlog: <ID>.")`);
     else if (!backlogText.includes(id)) problems.push(`${f}: [NEEDS REVIEW] names backlog row "${id}", which is not in the backlog`);
   }
@@ -492,7 +486,7 @@ for (const r of rows) {
     const re = rx(g);
     return FILES.some((f) => {
       if (!re.test(f)) return false;
-      try { return /^>\s*\[NEEDS REVIEW\]/m.test(readFileSync(at(f), "utf8")); } catch { return false; }
+      try { return hasMarker(readFileSync(at(f), "utf8")); } catch { return false; }
     });
   });
   if (!found) unmarked.push(r.point);
