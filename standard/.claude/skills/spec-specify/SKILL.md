@@ -21,12 +21,7 @@ description: Use when someone describes a feature, a behaviour, or something the
 - A record that is `Proposed`, `Rejected` or `Superseded` binds nothing: follow the supersession link and use the record that is current.
 
 <!-- PATCHED(repository-standards): ADR-024 - discovery dossiers feed specify -->
-**Discovery intake (before drafting).** Check `docs/discovery/` for a dossier related to this feature's topic. If one plausibly matches but you are not sure, ask the user which (never guess between dossiers). If a dossier exists:
-
-- Read only what the stamp allows: entries **newer** than the dossier README's `Last reconciled:` stamp, plus any entry still marked `new`/`open`. Entries marked `folded-into-spec` or `superseded-by:` are history - never re-ask about them.
-- **A dossier is never normative.** Where an entry differs from an existing spec or an accepted record, the spec/record has already won - do not surface it as a conflict; only genuinely new material enters the draft.
-- What the dossier settles goes straight into the spec's sections. What it leaves open becomes a **typed open marker** naming what is missing and who brings it: `NEEDS CLARIFICATION` (a question), `NEEDS DECISION` (a missing ADR/BDR + topic + owner), `NEEDS INPUT` (e.g. a UX design + owner), `NEEDS ASSET` (e.g. credentials + owner). The clarify-marker limit below applies to CLARIFICATION questions only - DECISION/INPUT/ASSET markers are the honest gap list and are not capped.
-- After writing the spec, close the loop in the dossier: mark the consumed entries `folded-into-spec`, and update the README stamp to `Last reconciled: <today> (specs/<capability> @ <commit>)`.
+**Discovery intake (before drafting).** Check `docs/discovery/` for a dossier related to this feature's topic. If one plausibly matches but you are not sure, ask the user which (never guess between dossiers). **If a dossier exists, read [`dossier.md`](dossier.md) now, before drafting** - it says which entries may be used, what each becomes in the spec, and what to write back to the dossier once the spec is saved. No dossier: skip it.
 
 ## User Input
 
@@ -127,21 +122,8 @@ Given that feature description, do this:
      Write the actual resolved directory path value (for example, `specs/user-auth`), not the literal string `SPECIFY_FEATURE_DIRECTORY`. <!-- PATCHED(repository-standards): ADR-002 - slug-only example -->
      This allows downstream commands (`/spec-plan`, `/spec-tasks`, etc.) to locate the feature directory without relying on git branch name conventions.
 
-   **Register the capability in `specs/capability-map.json`** when the directory is new
-   <!-- PATCHED(repository-standards): R11 - a spec with no map entry has no coupling -->
-   - Add a key for the capability with the globs its code will occupy, e.g.
-     `"payments": ["packages/payments/**", "apps/*/src/**/payment/**"]`. Propose them from
-     the repo's actual layout (read `specs/capability-map.example.json` for the shape) and
-     say what you added, so the user can correct a wrong guess now rather than after the
-     guard fires.
-   - This is the step that owns it: minting the directory is the moment the map goes stale,
-     and `spec-guard --audit` fails a capability spec with no entry (R11) - which lands as a
-     failed pull request on whoever opens one next. Where the code has no home yet, add the
-     key with the globs it is going to have; a glob matching nothing is reported by the
-     audit, which is the correct, visible state for a capability nobody has built yet.
-   - `/spec-reconcile` reconciles the map against the code that actually landed before the
-     pull request. Both writers exist on purpose: this one keeps a new capability from being
-     unmapped by construction, that one catches a refactor moving code out from under a glob.
+   **Register the capability in `specs/capability-map.json`** when the directory is new:
+   read [`register.md`](register.md) then, and add the entry before going on.
 
    **IMPORTANT**:
    - You must only create one feature per `/spec-specify` invocation - a request that spans two capabilities is handled by step 1b (write one, mark the boundary), never by folding the second one in unnamed
@@ -151,7 +133,9 @@ Given that feature description, do this:
 
 4. **IF EXISTS**: Load `specs/constitution.md` for project principles and governance constraints.
 
-5. Follow this execution flow:
+5. Read [`drafting.md`](drafting.md) before filling the first section - how a default is
+   recorded, which defaults need no question, and where a measurable target goes. Then follow
+   this execution flow:
     1. Parse user description from arguments
        If empty: ERROR "No feature description provided"
     2. Extract key concepts from description
@@ -197,81 +181,13 @@ Given that feature description, do this:
        each scenario's `(AC: ...)` names a step-7 criterion
     10. Return: SUCCESS (spec ready for the clarify loop)
 
-6. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
+6. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings. If a dossier fed this spec, close the loop in it now - the last bullet of [`dossier.md`](dossier.md).
 
-7. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
-
-   a. **Create Spec Quality Checklist**: Generate a checklist file at `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md` using the checklist template structure with these validation items:
-
-      ```markdown
-      # Specification Quality Checklist: [FEATURE NAME]
-
-      **Purpose**: Validate specification completeness and quality before proceeding to planning
-      **Created**: [DATE]
-      **Feature**: [Link to spec.md]
-
-      <!-- PATCHED(repository-standards): upstream gates on "no implementation details",
-           the opposite of a buildable spec (R9: verbatim contracts). The
-           checklist now gates on the tier the spec declares. -->
-      ## Content Quality
-
-      - [ ] Spec tier is declared, and the spec meets it: buildable means an agent could
-            rebuild and verify this capability from the spec alone; behavioral says why not
-      - [ ] Contracts quote real identifiers verbatim, never paraphrase (buildable tier)
-      - [ ] Serves names a role from `docs/roles.md`; job-story scenarios cite `(AC: ...)`
-      - [ ] Nothing here contradicts an Accepted decision record, and what a record
-            settles is written as settled, citing it
-      - [ ] Success metric names the KPI this capability moves, or says why "n/a"
-      - [ ] All applicable template sections completed, section order preserved
-
-      ## Requirement Completeness
-
-      - [ ] No `[NEEDS ...]` markers of any type remain unrecorded - a deferral is an
-            answer written down, never a dropped question
-      - [ ] Requirements are testable and unambiguous
-      - [ ] Every Invariant is covered by at least one acceptance criterion
-      - [ ] Acceptance criteria cover the happy path, every error path, every edge case
-            and every state transition
-      - [ ] Edge cases are identified
-      - [ ] Scope and Out of scope are bounded, and Out of scope names the owning capability
-      - [ ] Open questions records what is genuinely unresolved, or says "None known."
-
-      ## Feature Readiness
-
-      - [ ] Every requirement traces to an acceptance criterion
-      - [ ] Cross-capability interactions name and link the other spec
-      - [ ] Trust boundaries filled where the capability touches money, auth or personal data
-
-      ## Notes
-
-      - Items marked incomplete require spec updates before `/spec-clarify` or `/spec-plan`
-      ```
-
-   b. **Run Validation Check**: Review the spec against each checklist item:
-      - For each item, determine if it passes or fails
-      - Document specific issues found (quote relevant spec sections)
-
-   c. **Handle Validation Results**:
-
-      - **If all items pass**: Mark checklist complete and proceed to the Completion Report
-
-      - **If items fail (excluding [NEEDS CLARIFICATION])**:
-        1. List the failing items and specific issues
-        2. Update the spec to address each issue
-        3. Re-run validation until all items pass (max 3 iterations)
-        4. If still failing after 3 iterations, document remaining issues in checklist notes and warn user
-
-      <!-- PATCHED(repository-standards): specify does not ask - it hands off. Upstream asks
-           up to three questions presented together; clarify asks up to five, one at a time,
-           each with a recommended answer. Running both meant the same gaps were raised twice
-           under two protocols, and answers given here landed outside the `## Clarifications`
-           section the gate actually reads. -->
-      - **If `[NEEDS ...]` markers remain**: leave them exactly where they are and finish.
-        Clarify runs next in the same session and owns the question protocol end to end -
-        it is what writes answers into `## Clarifications`, and that section plus zero open
-        markers is what earns `Status: ready-to-develop`. Do not ask the user here.
-
-   d. **Update Checklist**: After each validation iteration, update the checklist file with current pass/fail status
+7. **Specification Quality Validation**: once `SPEC_FILE` is written, read
+   [`validation.md`](validation.md) and run it. It creates
+   `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md`, checks the spec against every item,
+   and fixes what fails (max 3 iterations). `[NEEDS ...]` markers stay where they are: clarify
+   owns the questions, so do not ask the user here.
 
 ## Questions this skill must ask
 
@@ -305,57 +221,6 @@ Report completion to the user with:
 - DO NOT create any checklists that are embedded in the spec.
 - Mandatory sections are completed for every capability; optional ones only where they apply,
   and a section that does not apply is removed rather than left as "N/A".
-
-### For AI Generation
-
-When creating this spec from a user prompt:
-
-1. **Ask first, then guess** <!-- PATCHED(repository-standards) -->: `[spec.unknowns]` is what
-   you do with a gap; context, industry standards and common patterns are what you do with the
-   ones handed back to you
-2. **Document assumptions**: record each reasonable default under `## Clarifications`, as
-   `- Q: <what was unspecified> -> A: <the default taken> (assumed)` - an undocumented default
-   is the drift a later reader mistakes for a decision. Never under `## Open questions`: the
-   clarify gate reads that section and passes only on "None known.", because it answers one
-   question - is anything still outstanding. A default worth confirming is a
-   `[NEEDS CLARIFICATION: ...]` marker instead <!-- PATCHED(repository-standards) -->
-3. **Think like a tester**: Every vague requirement should fail the "testable and unambiguous" checklist item
-<!-- PATCHED(repository-standards): the marker cap and priority order stood here word for word
-     from step 5.3, and the areas worth a marker restated its tests. One copy, in the flow. -->
-
-**Examples of reasonable defaults** (don't ask about these):
-
-- Data retention: Industry-standard practices for the domain
-- Performance targets: Standard web/mobile app expectations unless specified
-- Error handling: User-friendly messages with appropriate fallbacks
-<!-- PATCHED(repository-standards): the authentication method was on this list upstream. It is
-     a foundation fork that must be decided and recorded (R7) - "retro-fitting authz is a
-     security minefield" - so a default nobody chose is exactly the failure this stops. Now a
-     question. -->
-- Integration patterns: Use project-appropriate patterns (REST/GraphQL for web services, function calls for libraries, CLI args for tools, etc.)
-
-### Success metric, and where measurable targets go
-
-<!-- PATCHED(repository-standards): the template has no "Success Criteria" section. It has a
-     `Success metric` front-matter field (the product KPI) and an Acceptance criteria section
-     (Given/When/Then). Upstream's rule that a measurable target is "too technical" would
-     strip exactly the numbers a buildable spec exists to carry. -->
-
-**`Success metric`** is a front-matter field, not a section: the one KPI from the product's
-KPI tree this capability moves. A capability that moves none needs a stated why, not an
-invented metric.
-
-**Measurable targets belong in Requirements** and are verified in **Acceptance criteria**.
-They are allowed - required, where the number is load-bearing - to be technical:
-
-- "The endpoint responds within 200 ms at p95" is a requirement, and an acceptance criterion
-  can assert it. It is not "too technical"; it is the kind of thing a spec is for.
-- "Users see results instantly" is not a requirement. Nothing can pass or fail it.
-
-What to keep out is the *implementation*: which cache, which framework, which library. The
-threshold stays, the vendor goes. "Cache hit rate above 80%" names a design choice, so it
-belongs in the plan or an ADR; "a repeated lookup within the same request MUST NOT re-query"
-is the invariant that survives whichever cache is chosen.
 
 ## Done When
 

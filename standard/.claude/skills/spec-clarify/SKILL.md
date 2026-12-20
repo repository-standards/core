@@ -14,7 +14,7 @@ description: Use right after a spec is drafted, or whenever one still has open q
 **Records first, then discovery, then the user.** Before the dossier and before any question, read `docs/decision-records/`'s index and open in full only the records whose subject overlaps this spec - and where `decision-records-check` is not running to prove the index lists everything on disk, list the directory too. An **Accepted** record in scope has already answered: write its answer into the spec citing it (`per ADR-0NN`), and do not ask. `Proposed` / `Rejected` / `Superseded` bind nothing - follow the supersession link to the record that is current.
 
 <!-- PATCHED(repository-standards): ADR-024 - the dossier answers before the user does -->
-**Discovery second.** Before asking the user anything, check `docs/discovery/` for the topic's dossier. Answers may already be there: use entries **newer** than the dossier README's `Last reconciled:` stamp (plus entries still `new`/`open`) as an answer source, and record their provenance in `## Clarifications` ("per discovery/<topic>/<entry>"). Never re-ask what an entry marked `folded-into-spec` or `superseded-by:` already settled, and never treat a dossier-vs-spec difference as a question - a dossier is not normative; the spec has already won. The marker family is wider than questions: `NEEDS DECISION` / `NEEDS INPUT` / `NEEDS ASSET` markers are not clarify questions - report them as the outstanding gap list (what is missing, who brings it) and leave them open until the decision/input/asset lands. When this loop folds dossier material into the spec, mark those entries and update the stamp.
+**Discovery second.** Before asking the user anything, check `docs/discovery/` for the topic's dossier. **If there is one, read [`dossier.md`](dossier.md) now** - it says which entries may answer, what must not be re-asked, and what to write back to the dossier. No dossier: skip it. The marker family is wider than questions: `NEEDS DECISION` / `NEEDS INPUT` / `NEEDS ASSET` markers are not clarify questions - report them as the outstanding gap list (what is missing, who brings it) and leave them open until the decision/input/asset lands.
 
 ## User Input
 
@@ -106,17 +106,6 @@ Execution steps:
    - Clarification would not materially change implementation or validation strategy
    - Information is better deferred to planning phase (note internally)
 
-<!-- PATCHED(repository-standards): upstream caps the session at five questions and reports
-     whatever is left over as "Deferred" in the completion message. That is wrong here for two
-     reasons. Our default tier is BUILDABLE (R9) - verbatim data contracts, interface contracts,
-     invariants, algorithms, acceptance criteria - and a real capability has far more than five
-     things that decide whether it can be built from the spec alone. Worse, the leftovers went
-     into a chat report rather than into the spec. Gaps that /spec-specify marked are safe - they
-     are in the file and the gate counts them - but the ambiguities THIS skill discovers in its
-     own scan are not markers, so anything past the fifth was reported once and then gone: not in
-     the spec, not blocking the gate, not recoverable. The skill's most valuable output was the
-     part the cap discarded. Coverage replaces the count, and anything unsettled is written into
-     the spec as a marker. -->
 4. Build a prioritized queue. **There is no question limit** - the loop is bounded by *coverage*,
    not by a count.
     - **What must be asked:** anything whose absence means the capability cannot be built or
@@ -232,21 +221,9 @@ Execution steps:
 9. **Re-validate Spec Quality Checklist** (if it exists):
    - Check if `FEATURE_DIR/checklists/requirements.md` exists.
    - If it does NOT exist, skip this step silently.
-   - If it exists:
-     1. Read the checklist file.
-     2. Identify all GitHub task-list checkbox lines - lines matching `- [ ]`, `- [x]`, or `- [X]` (case-insensitive, tolerant of leading whitespace for nested items) outside of code fences. Ignore all other content (headings, notes, non-checkbox bullets, metadata).
-     3. For each checkbox line, record its current marker state (checked or unchecked) and item text into a before-snapshot list.
-     4. Re-evaluate each checkbox item against the **updated** spec (the version just saved in step 7).
-     5. For each checkbox item, update only if the checked/unchecked state actually changes:
-        - If the item now passes and was unchecked: change `[ ]` to `[x]`.
-        - If the item now fails and was checked: change `[x]`/`[X]` to `[ ]`.
-        - If the state is unchanged: leave the marker as-is (preserve existing case to avoid cosmetic diffs).
-     6. Save the updated checklist file. **Only toggle the `[ ]`/`[x]` marker portion of checkbox lines whose state changed.** All other file content - headings, metadata, notes, line ordering, whitespace - must remain unchanged to avoid noisy diffs.
-     7. Compare the before-snapshot with the current state to compute three lists for the Completion Report:
-        - **Newly passing**: items that changed from unchecked to checked.
-        - **Regressions**: items that changed from checked to unchecked.
-        - **Still unchecked**: items that remain unchecked.
-     8. Record the before/after pass counts as checked/total checkbox items (e.g., "12/16 → 15/16 items passing").
+   - If it exists, read [`checklist.md`](checklist.md) now and run it: it toggles only the
+     checkboxes whose state changed, and computes the lists and pass counts the Completion
+     Report needs.
 
 Behavior rules:
 

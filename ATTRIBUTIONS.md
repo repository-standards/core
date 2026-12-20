@@ -40,13 +40,11 @@ its own `scripts/`. The spec loop's skills share one engine, so it lives once in
 `standard/scripts/spec/` and each skill calls it by relative path - the same idea with one copy
 instead of one per caller.
 
-**Where it does not meet the recommendation.** The spec asks for a `SKILL.md` under 500 lines
-and roughly 5,000 tokens of instructions, because everything past that is context paid on every
-activation. On 2026-08-19 the `align-to-standards` router and the two longest spec-loop skills
-are over it. The router already splits its phases into sibling files, which is the spec's own
-remedy applied halfway. Tracked in [the backlog](backlog.md) as `SKILL-BUDGET-1` - named here
-rather than waived, because a conformance claim that quietly excludes its worst case is worth
-less than no claim.
+**The instruction budget.** The spec asks for a `SKILL.md` under 500 lines and roughly 5,000
+tokens of instructions, because everything past that is context paid on every activation. Every
+skill in this repo is inside it, measured 2026-12-20 at four characters per token. The overflow
+sits in sibling files the `SKILL.md` names with the condition for reading them, which is the
+spec's own remedy, and `tools/skill-format-check.mjs` fails a skill that goes back over.
 
 **Where the practice comes from.** The skill-creation guides on that site are the reference this
 project writes its own procedures against, and they are the thing to read before writing a skill
