@@ -57,6 +57,9 @@
 //                                                 # without the flag, the repo's manifest
 //                                                 # copy's top-level "profile" field is the
 //                                                 # default, then scale (= everything)
+//   node scripts/self-verify.mjs --manifest <path> # read the manifest from <path> instead of
+//                                                 # ./standard.manifest.json - measures an
+//                                                 # unpinned repo without writing into it
 //   node scripts/self-verify.mjs --skeleton       # verify the shipped tree itself: skip the
 //                                                 # version pin, guards, and fill-from-repo
 //                                                 # files a client authors at adoption
@@ -76,6 +79,8 @@ const vIdx = args.indexOf("--version");
 const wantVersion = vIdx >= 0 ? args[vIdx + 1] : null;
 const pIdx = args.indexOf("--profile");
 const profileFlag = pIdx >= 0 ? args[pIdx + 1] : null; // resolved after the manifest loads
+const mIdx = args.indexOf("--manifest");
+const manifestFlag = mIdx >= 0 ? args[mIdx + 1] : null;
 const skeleton = args.includes("--skeleton"); // verifying the shipped tree, not an adopted repo
 // --needs-review prints the files still carrying the review marker (2f) as JSON and exits 0,
 // executing no guard. It is how the dashboard lists them from the same scan that counts them.
@@ -150,11 +155,16 @@ const unrun = (id, msg) => results.push({ ok: true, name: "guard", msg, dim: tru
 
 // 0. load the manifest (standard ADR-005) ------------------------------------------------
 let manifest = null;
-if (exists("standard.manifest.json")) {
+if (manifestFlag && !existsSync(manifestFlag)) {
+  console.error(`self-verify: --manifest ${manifestFlag} does not exist`);
+  process.exit(2);
+}
+const manifestPath = manifestFlag ?? (exists("standard.manifest.json") ? "standard.manifest.json" : null);
+if (manifestPath) {
   try {
-    manifest = JSON.parse(readFileSync("standard.manifest.json", "utf8"));
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   } catch (e) {
-    fail("manifest", `standard.manifest.json is present but unparseable: ${e.message}`);
+    fail("manifest", `${manifestPath} is present but unparseable: ${e.message}`);
   }
 }
 

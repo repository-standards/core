@@ -1146,6 +1146,20 @@ check(
   },
 );
 
+// An assessment measures a repo that is not pinned yet, so the manifest is read from the
+// checkout rather than copied into the repo being measured.
+const OUTSIDE_MANIFEST = join(tmpdir(), `self-verify-manifest-${process.pid}.json`);
+check(
+  "--manifest reads the manifest from a path outside the repo",
+  (dir) => renameSync(join(dir, "standard.manifest.json"), OUTSIDE_MANIFEST),
+  (r, expect) => {
+    expect(says(r, `compliance with manifest ${VERSION}`), "the run did not read the manifest named by --manifest");
+    expect(!says(r, "BUILT-IN SKELETON"), "the run fell back to the built-in skeleton despite --manifest");
+  },
+  ["--warn", "--manifest", OUTSIDE_MANIFEST],
+);
+rmSync(OUTSIDE_MANIFEST, { force: true });
+
 console.log();
 if (failures) {
   console.error(`self-verify-drift-test: ${failures} case(s) failed`);

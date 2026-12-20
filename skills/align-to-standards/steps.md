@@ -142,7 +142,10 @@ it says.
 5. **Pin the aligned version, carry the manifest.** Write the standard's version to
    `.standards-version`, and copy that version's `standard.manifest.json` into the repo
    (ADR-005) - it is the checklist the align was measured against, and what `self-verify`
-   reads. Write the intake's profile answer into the copy as a top-level
+   reads. Where the repo already scans staged files for secrets (a `gitleaks protect
+   --staged` pre-commit, say), merge the standard's `.gitleaks.toml` allowlist for the
+   manifest's hashes into the repo's config first, or in the same commit: the sha256 values
+   in the manifest match generic secret rules, and the commit that lands it fails. Write the intake's profile answer into the copy as a top-level
    `"profile"` field - `self-verify` uses it as the default, and the shipped CI
    gate blocks or advises by it. Use the manifest's `files` / `sections` / `guards` / `decisions` as the coverage
    list, and each entry's `adapt` rule (copy / merge / fill-from-repo / reference) to
