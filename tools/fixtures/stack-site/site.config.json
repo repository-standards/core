@@ -1,0 +1,15 @@
+{
+  "brand": "repository-standards / fixture",
+  "wordmark_suffix": "fixture",
+  "site_url": "https://example.test",
+  "site_root": "/fixture/",
+  "base_path": "/docs/fixture/",
+  "repo_url": "https://github.com/repository-standards/core",
+  "out_dir": "site/docs",
+  "core_url": "/",
+  "node_url": "/fixture/",
+  "pages": [
+    { "src": "QUICKSTART.md", "out": "index.html", "nav": "Quick start", "group": null },
+    { "src": "WHAT-THIS-IS.md", "out": "what-this-is.html", "nav": "What this is", "group": "The stack" }
+  ]
+}

@@ -109,12 +109,16 @@ jobs:
         run: |
           node tools/human-prompting.mjs --check
           node tools/human-prompting-test.mjs
-      - name: site (generate + check landing and docs) + the landing gate's test
+      # The generator builds every registered stack too, from the stack's own page map, and
+      # only at deploy. The stack fixture is where an assumption that holds only here shows up
+      # before that.
+      - name: site (generate + check landing and docs, and a stack's site) + the landing gate's test
         run: |
           node tools/docsite.mjs
           node tools/site-check.mjs
           node tools/site-behaviour.mjs
           node tools/site-check-test.mjs
+          node tools/stack-site-test.mjs
       # `tools/gates.mjs` reads the list from here, so the way it fails is by reading fewer
       # steps than are written - a green subset, reported as a full pass. This is what counts
       # them, and what holds checks.yml to running the whole list.
