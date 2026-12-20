@@ -55,16 +55,17 @@ took from where, and where it deliberately differs, is
 ## Working here
 
 - **Checks before any PR:** `node tools/gates.mjs` - one command, and it is the whole set.
-  It reads the steps out of [`.github/workflows/checks.yml`](.github/workflows/checks.yml)
-  and hands each script to bash the way CI does, so the set that runs here cannot be a
-  shorter version of the remote one. It runs every step even after one fails and prints the failures at the
+  It reads the steps out of [`tools/gates.yml`](tools/gates.yml), and
+  [`.github/workflows/checks.yml`](.github/workflows/checks.yml) runs this same command, so
+  the set that runs here cannot be a shorter version of the remote one. A new gate is a step
+  in `tools/gates.yml`, never in the workflow. It runs every step even after one fails and prints the failures at the
   end; `--list` shows the commands without running them, and `--base <branch>` sets what
   the diff-gated guards compare against (default `main`, so the coupling and archive checks
   see the same diff the PR will). Run it **after committing** - those two guards diff
   commits, so against an uncommitted change they compare the base against itself and pass
   on nothing. No second copy of the list is kept here or anywhere else:
   two lists means one stale list, and it goes stale in the direction of reporting a pass.
-  What each gate proves is written beside it in the workflow.
+  What each gate proves is written beside it in that file.
 - **Changed anything under `standard/`?** Run `node tools/manifest-hashes.mjs` and
   commit the manifest: every `copy` entry records the hash of what it ships, and that
   is what lets an adopted repo notice a file whose content stopped being the

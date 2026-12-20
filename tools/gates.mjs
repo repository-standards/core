@@ -1,22 +1,23 @@
 #!/usr/bin/env node
-// Runs this repo's whole gate set locally, before a push.
+// Runs this repo's whole gate set - in CI, and locally before a push.
 //
 // Usage:
 //   node tools/gates.mjs                     # run every gate, stop-free, report at the end
 //   node tools/gates.mjs --base <branch>     # the branch a PR would target (default: main)
+//   node tools/gates.mjs --base ""           # a push: no base, so no diff-gated checks
 //   node tools/gates.mjs --list              # print the commands without running them
-//   node tools/gates.mjs --workflow <path>   # read a different workflow (its test uses this)
+//   node tools/gates.mjs --workflow <path>   # read a different list (its test uses this)
 //
-// The list is NOT written here. It is read out of .github/workflows/checks.yml and each
-// step's script is handed to bash exactly as CI hands it - because the only failure this
-// tool exists to prevent is a local run that is a subset of the remote one. A hand-kept
-// copy of the list would drift the day a gate is added, and it would drift silently, in
-// the direction of passing.
+// The list is NOT written here. It is read out of tools/gates.yml, and
+// .github/workflows/checks.yml runs this file rather than a list of its own - because the
+// failure this tool exists to prevent is a local run that is a subset of the remote one, and
+// a second list drifts silently, in the direction of passing. Running the runner in CI also
+// means one failing gate cannot hide the verdict of the gates after it.
 //
 // `${{ github.base_ref }}` is the one workflow expression these steps use; it is
-// substituted with --base so the PR-only branches execute here too. It holds a bare branch
-// name on GitHub, not a ref - the steps build `origin/<it>` themselves - so --base takes
-// the same. Any other expression is refused rather than guessed at.
+// substituted with --base. It holds a bare branch name on GitHub, not a ref - the steps
+// build `origin/<it>` themselves - so --base takes the same. Any other expression is refused
+// rather than guessed at.
 //
 // Run this AFTER committing. Two of the gates diff against the base branch, and a diff
 // reads commits, not the working tree - run with the change still uncommitted and those
@@ -25,7 +26,7 @@
 //
 // Zone 1 tooling - never shipped. Dependency-free (Node built-ins only).
 
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,10 +38,10 @@ const listOnly = args.includes("--list");
 const baseIdx = args.indexOf("--base");
 const base = baseIdx === -1 ? "main" : args[baseIdx + 1];
 const workflowIdx = args.indexOf("--workflow");
-const WORKFLOW = workflowIdx === -1 ? ".github/workflows/checks.yml" : args[workflowIdx + 1];
+const WORKFLOW = workflowIdx === -1 ? "tools/gates.yml" : args[workflowIdx + 1];
 
-if (baseIdx !== -1 && (!base || base.startsWith("--"))) {
-  console.error("gates: --base needs a branch name");
+if (base === undefined || base.startsWith("--")) {
+  console.error('gates: --base needs a branch name, or "" for a push');
   process.exit(2);
 }
 if (workflowIdx !== -1 && (!WORKFLOW || WORKFLOW.startsWith("--"))) {
@@ -48,7 +49,7 @@ if (workflowIdx !== -1 && (!WORKFLOW || WORKFLOW.startsWith("--"))) {
   process.exit(2);
 }
 
-// The workflow is plain enough to read line by line, and a dependency for this would be a
+// The list is plain enough to read line by line, and a dependency for this would be a
 // dependency in the one tool whose job is to need nothing. What is parsed is narrow: the
 // steps of a job, each step's `name:` and its `run:`, inline or as a block scalar. Anything
 // the parser does not recognise raises rather than gets skipped - a silently dropped step
@@ -113,6 +114,9 @@ function steps(yaml) {
   flush();
 
   if (out.length === 0) throw new Error(`parsed no runnable steps out of ${WORKFLOW}`);
+  // CI runs this parser too, so nothing downstream would notice a step it dropped.
+  const written = lines.filter((l) => /^ {6}(- | {2})run:/.test(l)).length;
+  if (written !== out.length) throw new Error(`${WORKFLOW} writes ${written} run: step(s) and ${out.length} were read`);
   return out;
 }
 
@@ -151,25 +155,43 @@ if (listOnly) {
   process.exit(0);
 }
 
-console.log(`gates: ${parsed.length} step(s) from ${WORKFLOW}, diff-gated guards against origin/${base}\n`);
+console.log(
+  `gates: ${parsed.length} step(s) from ${WORKFLOW}, ${base ? `diff-gated guards against origin/${base}` : "no base - diff-gated guards have nothing to compare"}\n`,
+);
+
+// On GitHub each gate's output is streamed whole into a collapsible group: nobody can re-run
+// a step there to see what a trimmed tail left out.
+const onGitHub = process.env.GITHUB_ACTIONS === "true";
 
 const failed = [];
 for (const { name, script } of parsed) {
-  try {
-    execFileSync("bash", ["-e", "-c", script], { cwd: ROOT, stdio: "pipe" });
+  if (onGitHub) console.log(`::group::${name}`);
+  const run = spawnSync("bash", ["-e", "-c", script], {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: onGitHub ? "inherit" : "pipe",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (onGitHub) console.log("::endgroup::");
+  if (run.status === 0) {
     console.log(`  PASS  ${name}`);
-  } catch (err) {
-    failed.push({ name, output: `${err.stdout ?? ""}${err.stderr ?? ""}`.trimEnd() });
+  } else {
+    const output = `${run.stdout ?? ""}${run.stderr ?? ""}${run.error ? `\n${run.error.message}` : ""}`.trimEnd();
+    failed.push({ name, output });
     console.log(`  FAIL  ${name}`);
   }
 }
 
 if (failed.length === 0) {
-  console.log(`\ngates: OK - ${parsed.length} step(s), the same set CI runs`);
+  console.log(`\ngates: OK - all ${parsed.length} step(s)`);
   process.exit(0);
 }
 
 for (const { name, output } of failed) {
+  if (onGitHub) {
+    console.log(`::error title=gate failed::${name}`);
+    continue;
+  }
   console.log(`\n--- ${name}`);
   console.log(
     output

@@ -7,8 +7,9 @@ Maintainer machinery for the standard repo itself; a consuming repo gets `script
 
 | Tool | What it does |
 |---|---|
-| [gates.mjs](gates.mjs) | runs the whole gate set locally before a push, reading the steps out of `.github/workflows/checks.yml` rather than keeping a list of its own. The failure it exists to stop is a local run that is a shorter version of the remote one, so it never stops at the first failure and never reports a pass it did not earn |
-| [gates-test.mjs](gates-test.mjs) | that the runner reads every step in the real workflow, counted against the file itself, and refuses rather than skips when it meets something it cannot execute - a parser that silently reads fewer steps recreates exactly the subset the runner exists to prevent, and it does so while printing OK |
+| [gates.mjs](gates.mjs) | runs the whole gate set, in CI and locally before a push, reading the steps out of `gates.yml` rather than keeping a list of its own. The failures it exists to stop are a local run that is a shorter version of the remote one and a failing gate that hides the ones after it, so it never stops at the first failure and never reports a pass it did not earn |
+| [gates.yml](gates.yml) | the gate list itself, in workflow step shape, with what each gate proves beside it. Not a workflow: GitHub runs `checks.yml`, which runs the runner, which reads this |
+| [gates-test.mjs](gates-test.mjs) | that the runner reads every step in the real list, counted against the file itself, that a failing gate leaves the rest reported and the run red, that CI runs the runner and nothing beside it, and that it refuses rather than skips when it meets something it cannot execute - a parser that silently reads fewer steps recreates exactly the subset the runner exists to prevent, and it does so while printing OK |
 | [tree-check.mjs](tree-check.mjs) | guards the single shipped tree (`standard/`): no repo-own leaks, every manifest promise present, and the tree passes its own `self-verify --skeleton` |
 | [link-check.mjs](link-check.mjs) | every relative markdown link in the repo resolves; template placeholder lines are skipped |
 | [prose-check.mjs](prose-check.mjs) | markdown that renders as something other than what it says, or breaks a writing rule this project publishes. Two rules: a hyphen wrapping to the start of a line and becoming an orphan bullet, which had already shipped on two pages before the check existed; and the em/en dash the shipped conventions forbid, which was enforced only on the generated site HTML while six of them sat in two shipped skills, going out with every adoption. A dash inside a code span passes, because that is how the rule names the character it bans |
@@ -39,7 +40,7 @@ Maintainer machinery for the standard repo itself; a consuming repo gets `script
 Dependency-free (Node built-ins only), zone 1 only. These run in this repo's own CI
 (`.github/workflows/checks.yml`).
 
-**The pre-PR command list lives in `checks.yml` and only there**, and `gates.mjs` is how
+**The pre-PR command list lives in `gates.yml` and only there**, and `gates.mjs` is how
 you run it. It is longer than this folder - it also runs the shipped guards
 (`spec-structure`, both `spec-guard` invocations, `facts-check`) against this repo. Written
 out a second time it goes stale, in the direction of a shorter run that passes: this file
