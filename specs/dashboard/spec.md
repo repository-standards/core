@@ -43,6 +43,7 @@ has not passed the clarify gate.
 - The `--lock` build that encrypts the page for publication behind one password.
 - The publication gate in the shipped `dashboard.yml` and core's `pages.yml`.
 - The cross-repo switcher (`--registry`).
+- Reading a backlog item: the closed row, the detail under it, the full-screen sheet on a phone, and the address of one item.
 - The Needs review section: the files a human has not yet looked at, taken from the scan `self-verify` counts.
 
 ## Out of scope
@@ -59,6 +60,8 @@ has not passed the clarify gate.
   - GIVEN a repository with no `docs/sprints/` WHEN the dashboard is built THEN the sprint tabs are absent rather than empty or invented. (AC: An absent source is skipped)
   - GIVEN a build with `--registry` WHEN the page renders THEN a switcher lists every registered dashboard and marks this one as here, so a reader can compare repositories in one family; without `--registry` no switcher renders. (AC: Switcher only when asked)
   - GIVEN files carrying a review marker WHEN the page renders THEN a Needs review section lists each with a link to the file and to the backlog row it names; with none it says nothing waits, and when the scan could not run it says the list was not counted. (AC: Needs review lists what self-verify counts)
+  - GIVEN a blocked backlog item WHEN the list renders THEN its closed row shows the status and what it waits on, or that no reason was written. (AC: A row states its status)
+  - GIVEN the backlog list WHEN the reader opens an item THEN its detail appears under its row and the rest of the list stays readable; on a phone it fills the screen instead and going back returns to the list. (AC: An item opens where it stands)
 - **JS-2.** When the page is open while the work moves, I want it to update itself without losing my place, so I never read a state that has already changed.
   - GIVEN an open page served over http and a newer `state.json` WHEN the page next checks THEN it reloads and restores the scroll position, unless the reader is busy, in which case it asks. (AC: A stale page notices)
 - **JS-3.** When the repository is private, I want publishing to need a decision, so the backlog never lands on a public URL by default.
@@ -124,10 +127,18 @@ source renders nothing rather than a zero.
 | Specifications | Which capabilities are specified, and which are still blocked on a question? | `specs/<capability>/spec.md` |
 | Timeline | What happened when? | sprint files and the release headings in `CHANGELOG.md` |
 
+## Reading a backlog item
+
+- A closed row states the item's status first, then its id, title, type (unless it is a task), epic or capability, owner and size. A `blocked` row also says what it waits on: the id and title from `blocked:<id>`, and the first two lines of the note. With neither, it says that no reason was written.
+- Opening a row shows the rest of the record under it. The row is a button carrying `aria-expanded`; focus stays on it, it stays in view while its detail scrolls, and any number of rows may be open at once. Filtering the list does not close them.
+- At 760px wide or less the record opens as a full-screen sheet, because an expanded row would leave nothing of the list in view. Going back, Escape and the close button all close the sheet and return to the same place in the list.
+- `#backlog/<id>` is the address of one item, in both forms. Opening it clears a filter that hides the row. An id the list does not hold opens the Backlog tab.
+- A record with no row in the list - a sprint card, a closed item, an idea - opens in a dialog.
+
 ## Freshness contract
 
 - The page carries its own FINGERPRINT and names the commit it was built from in the masthead, so a copy opened anywhere says which state it shows.
-- Served over http, an open page fetches `state.json` every 45 seconds and whenever the tab becomes visible. A different fingerprint means a newer build: the page reloads and restores the scroll position. When the reader is busy - a record open, the search focused, text selected - it shows a banner and waits for the reader to choose.
+- Served over http, an open page fetches `state.json` every 45 seconds and whenever the tab becomes visible. A different fingerprint means a newer build: the page reloads and restores the scroll position and the open backlog rows, staying on the tab being read. When the reader is busy - a record open in the view being read, the search focused, text selected - it shows a banner and waits for the reader to choose.
 - Opened as a file, or with no `state.json` beside it, the page does not poll and is a snapshot.
 - `--watch` watches the sources listed under Data contracts and rebuilds on change. It never runs a git command that changes anything: a stale page is a display problem, not a reason to move somebody's branch.
 
@@ -151,6 +162,8 @@ source renders nothing rather than a zero.
 
 - **Deterministic build.** GIVEN a fixture repository WHEN the generator runs twice into two locations THEN the two `index.html` files are identical.
 - **An absent source is skipped.** GIVEN a repository with a backlog and no `docs/sprints/` WHEN built THEN the data object has no sprints and the page shows no sprint tabs.
+- **A row states its status.** GIVEN items that are in progress, blocked by another item, and blocked with no reason WHEN the list renders THEN each closed row names its status, the second names what it waits on and why, and the third says no reason was written (`tools/dashboard-backlog-rows-test.mjs`).
+- **An item opens where it stands.** GIVEN the list WHEN two rows are opened THEN both details show under their rows and the address names the last; GIVEN a phone WHEN a row is opened THEN a sheet opens, and going back or closing it returns to `#backlog` (`tools/dashboard-backlog-rows-test.mjs`).
 - **A stale page notices.** GIVEN an open page whose fingerprint differs from the served `state.json` WHEN the check runs and the reader is not busy THEN the page reloads; if busy THEN a banner offers Refresh and Later.
 - **A private board is not published by default.** GIVEN a private repository and no secret WHEN `dashboard.yml` runs THEN the publish job's condition is false.
 - **Switcher only when asked.** GIVEN no `--registry` WHEN built THEN no switcher renders.
