@@ -62,7 +62,15 @@ const rootIdx = args.indexOf("--root");
 const ROOT = rootIdx >= 0 ? args[rootIdx + 1] : "docs/decision-records";
 
 if (!existsSync(ROOT)) {
-  console.log(`decision-records-check: no ${ROOT}/ - skipping (nothing recorded yet)`);
+  // A brownfield repo often keeps its log somewhere else until the layout move; skipping in
+  // silence there reads as a pass on records nobody looked at.
+  const elsewhere = ["docs/ADR", "docs/adr", "docs/adrs", "docs/decisions", "doc/adr", "adr"].filter((d) => existsSync(d))
+    .filter((d, i, all) => all.findIndex((o) => o.toLowerCase() === d.toLowerCase()) === i); // case-insensitive file systems
+  if (rootIdx < 0 && elsewhere.length) {
+    console.log(
+      `decision-records-check: no ${ROOT}/, but ${elsewhere.join(", ")} ${elsewhere.length === 1 ? "looks" : "look"} like a decision log - nothing was checked; pass --root ${elsewhere[0]} to check it`,
+    );
+  } else console.log(`decision-records-check: no ${ROOT}/ - skipping (nothing recorded yet)`);
   process.exit(0);
 }
 
@@ -168,6 +176,7 @@ const fileNoRow = [];
 const rowNoFile = [];
 const noSignal = [];
 const noConfirmation = [];
+const noStatus = [];
 
 // A record that no longer binds has nothing to reopen. Anchored at the start of the status
 // value: `Accepted (2026-07-22) - supersedes ADR-013` is an ACCEPTED record that supersedes
@@ -289,19 +298,25 @@ for (const { dir, prefixes } of streams) {
   for (const names of byKey.values()) {
     for (const name of names) {
       const text = readFileSync(join(dir, name), "utf8");
-      // The shipped templates put Status in a table; MADR-style records put it in front matter.
+      // The shipped templates put Status in a table; MADR-style records put it in front matter;
+      // older logs write a bold metadata line or a `## Status` section.
       const status =
         /^\|\s*\*\*Status\*\*\s*\|([^|]*)\|/m.exec(text)?.[1] ??
         /^status:\s*["']?(.+?)["']?\s*$/m.exec(/^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "")?.[1] ??
-        "";
-      if (EXEMPT_STATUS.test(status)) continue;
+        /^[*_]{0,2}Status[*_]{0,2}\s*:\s*[*_]{0,2}\s*(.+?)\s*$/m.exec(text)?.[1] ??
+        firstSection(text, ["Status"], "##")?.split("\n").find((l) => l.trim()) ??
+        null;
+      // Unreadable is reported, never read as "not accepted": that would skip the Confirmation
+      // check on exactly the records nobody has looked at.
+      if (status === null) noStatus.push({ dir, name });
+      if (EXEMPT_STATUS.test(status ?? "")) continue;
       const signal = firstSection(text, revisitTitles, "##");
       if (signal === null) noSignal.push({ dir, name, why: `has no ${named(revisitTitles)} section` });
       else if (!signal) noSignal.push({ dir, name, why: "has an empty `## Revisit when` section" });
       else if (revisitPrompts.some((prompt) => signal.includes(prompt)))
         noSignal.push({ dir, name, why: "still carries the template's prompt text under `## Revisit when`" });
 
-      if (!BINDING_STATUS.test(unemphasised(status))) continue;
+      if (!BINDING_STATUS.test(unemphasised(status ?? ""))) continue;
       // `Compliance` is the same section under the name some MADR-derived logs use.
       const confirmation = firstSection(text, confirmationTitles, "###?");
       const answer = unemphasised(confirmation ?? "");
@@ -367,7 +382,16 @@ if (noConfirmation.length) {
   console.error("     folder's _template.md: `## <your heading> <!-- standard: Confirmation -->`.)");
 }
 
-problems += dupFiles.length + dupRows.length + fileNoRow.length + rowNoFile.length + noSignal.length + noConfirmation.length;
+if (noStatus.length) {
+  console.error("\ndecision-records-check: record whose status cannot be read:");
+  for (const { dir, name } of noStatus) console.error(`  - ${dir}/${name}`);
+  console.error(
+    "    (write it as `| **Status** | Accepted |`, `status: accepted` in front matter, `**Status:** Accepted` or a `## Status` section.",
+  );
+  console.error("     Until it is readable the checks that depend on it - Confirmation on accepted records - cannot run.)");
+}
+
+problems += noStatus.length + dupFiles.length + dupRows.length + fileNoRow.length + rowNoFile.length + noSignal.length + noConfirmation.length;
 
 if (!problems) {
   console.log(`decision-records-check: OK (${checked} record(s), index and directory agree)`);

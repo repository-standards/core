@@ -209,7 +209,7 @@
       "profile": "core",
       "since": "0.9.0",
       "rule": "R5",
-      "sha256": "d8acb052c720ff14dfeb32cc475e30e7993a7c3b91e324e9cbeed4ea07a3a0a6"
+      "sha256": "3c79f20dbcdcedfde20200ef2c4ea3f513516a8d9b56346475aa0952b518de30"
     },
     {
       "path": "scripts/adoption-gates.mjs",
