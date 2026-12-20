@@ -180,9 +180,21 @@ if (!backlogPath) {
     // into a repo's product backlog and demands roles the standard never asked it to carry.
     const after = backlog.slice(backlog.indexOf(scope) + scope.length);
     const section = after.split(/\n## /)[0];
-    const tableRows = section
-      .split("\n")
-      .filter((l) => l.startsWith("|") && /^\|\s*\d+\s*\|/.test(l));
+    // Every data row counts, whatever its id looks like: the backlog's id convention is a
+    // prefix plus a number or slug (`INV-3`, `ADR-auth`), so matching numeric ids only
+    // checked nothing on a backlog written to the standard's own convention.
+    const tableRows = [];
+    let inTable = false;
+    for (const l of section.split("\n")) {
+      if (!l.startsWith("|")) {
+        inTable = false;
+        continue;
+      }
+      const isHeader = !inTable;
+      inTable = true;
+      if (isHeader || cells(l).every((c) => /^:?-+:?$/.test(c))) continue;
+      tableRows.push(l);
+    }
 
     const ownerless = tableRows.filter((l) => !cells(l).some((c) => ROLES.has(plain(c))));
     if (tableRows.length && ownerless.length) {

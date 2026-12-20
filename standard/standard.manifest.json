@@ -219,7 +219,7 @@
       "profile": "core",
       "since": "0.9.6",
       "rule": "R27",
-      "sha256": "79952c7ed20d8842dd47fd8f02cffae5644bb1c6e52f09da1b71a42a685f7572"
+      "sha256": "44bd184d39ca8299c027b5e22bcb1ce1e91a086d955fdce78bbac1d8cd622cd0"
     },
     {
       "path": ".claude/skills",
