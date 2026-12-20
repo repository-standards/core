@@ -92,6 +92,7 @@ const backlog = ({
   total = 14,
   block = true,
   ownerless = false,
+  ids = ["1", "2"],
   title = "Alignment scope for demo -> standard@0.9.0",
   totalLine = null,
 } = {}) => {
@@ -114,8 +115,8 @@ const backlog = ({
     ...(block ? [scope, ""] : []),
     "| # | Item | Owner | Notes |",
     "| --- | --- | --- | --- |",
-    `| 1 | write the specs | ${ownerless ? "" : "dev"} | some note |`,
-    "| 2 | confirm personas | product | some note |",
+    `| ${ids[0]} | write the specs | ${ownerless ? "" : "dev"} | some note |`,
+    `| ${ids[1]} | confirm personas | product | some note |`,
     "",
   ].join("\n");
 };
@@ -184,6 +185,18 @@ check("an alignment item with no owner role is caught", {
   files: { ...good, "backlog.md": backlog({ ownerless: true }) },
   code: 1,
   expect: ["name no owner role"],
+});
+
+check("an ownerless item with a prefixed id is caught", {
+  files: { ...good, "backlog.md": backlog({ ownerless: true, ids: ["INV-3", "ADR-auth"] }) },
+  code: 1,
+  expect: ["1 of 2 alignment item(s) name no owner role"],
+});
+
+check("owned items with prefixed ids pass", {
+  files: { ...good, "backlog.md": backlog({ ids: ["INV-3", "ADR-auth"] }) },
+  code: 0,
+  expect: ["OK"],
 });
 
 check("the backlog is also read at docs/backlog.md", {
