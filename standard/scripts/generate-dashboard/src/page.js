@@ -244,10 +244,10 @@ dialog.addEventListener('click', (e) => {
   if (e.target === dialog) dialog.close()
 })
 
-function openDetail({ id, title, status, statusLabel, meta, sections, nodes }) {
-  dialog.replaceChildren(
-    el('button', { class: 'close', type: 'button', text: '×', 'aria-label': 'Close', on: { click: () => dialog.close() } }),
-    el('h3', { html: title }),
+// The head and body of a record, shared by the dialog and by a backlog row expanded in place,
+// so the two cannot come to show different things.
+function detailParts({ id, status, statusLabel, meta, sections, nodes }) {
+  return [
     el('div', { class: 'head' }, [
       id ? el('span', { class: 'id', text: id }) : null,
       status ? pill(status, statusLabel) : null,
@@ -260,12 +260,20 @@ function openDetail({ id, title, status, statusLabel, meta, sections, nodes }) {
       ...(sections || []).filter((s) => s && s[1]).map((s) => el('section', {}, [el('h4', { text: s[0] }), el('div', { class: 'prose', html: s[1] })])),
       ...(nodes || []).filter(Boolean),
     ]),
+  ]
+}
+
+function openDetail(record) {
+  dialog.replaceChildren(
+    el('button', { class: 'close', type: 'button', text: '×', 'aria-label': 'Close', on: { click: () => dialog.close() } }),
+    el('h3', { html: record.title }),
+    ...detailParts(record),
   )
   dialog.showModal()
 }
 
-function openItem(i) {
-  openDetail({
+function itemRecord(i) {
+  return {
     id: i.id,
     title: i.title,
     status: i.status,
@@ -276,7 +284,62 @@ function openItem(i) {
       ['Done means', i.dod],
       ['Where it stands', i.statusNote],
     ],
-  })
+  }
+}
+
+// A row the pool lists opens where it stands. Everything else that names an item - a sprint
+// card, a closed row or an idea linked from Needs review - has no row to expand, so it keeps
+// the dialog.
+const openItem = (i) => (poolItems.includes(i) ? revealRow(i) : openDetail(itemRecord(i)))
+
+/* ---------- backlog rows, expanded in place ---------- */
+
+// Which rows are open outlives the list: every filter keystroke redraws it.
+const expanded = new Set()
+const rowId = (id) => 'row-' + id
+const rowHash = (id) => '#backlog/' + encodeURIComponent(id)
+// Set by the Backlog view: redraws the list, without its filters when they hide the row asked for.
+let showRow = () => {}
+
+function setExpanded(i, open) {
+  if (open) expanded.add(i.id)
+  else expanded.delete(i.id)
+  const row = document.getElementById(rowId(i.id))
+  if (row) {
+    row.setAttribute('aria-expanded', String(open))
+    row.parentElement.classList.toggle('open', open)
+    row.nextElementSibling.hidden = !open
+    // The row is sticky while open, so closing it from deep in a long text would otherwise
+    // leave the reader several rows further down than the one they closed.
+    if (!open) row.parentElement.scrollIntoView({ block: 'nearest' })
+  }
+  // The address names the row opened last that is still open, so copying it shares that row.
+  const last = [...expanded].pop()
+  history.replaceState(null, '', last ? rowHash(last) : '#backlog')
+}
+
+function revealRow(i) {
+  select('backlog')
+  showRow(i)
+  setExpanded(i, true)
+  const row = document.getElementById(rowId(i.id))
+  row.focus({ preventScroll: true })
+  row.parentElement.scrollIntoView({ block: 'start' })
+}
+
+// '#backlog/<id>' names a row, '#<tab>' a tab. False when the address names neither.
+function openFromHash() {
+  const [tab, id] = location.hash.slice(1).split('/')
+  if (!TABS.some((t) => t.id === tab)) return false
+  let item = null
+  try {
+    item = tab === 'backlog' && id ? poolItems.find((i) => i.id === decodeURIComponent(id)) : null
+  } catch {
+    /* a malformed escape names no row - the tab still opens */
+  }
+  if (item) revealRow(item)
+  else select(tab)
+  return true
 }
 
 function openSprint(c) {
@@ -419,10 +482,19 @@ function poolList(items) {
   return el(
     'div',
     { class: 'pool', style: '--idw:' + idw + 'ch' },
-    items.map((i) =>
-      el(
+    items.map((i) => {
+      const open = expanded.has(i.id)
+      const { id, ...record } = itemRecord(i)
+      const row = el(
         'button',
-        { class: 'prow', type: 'button', style: '--cat:' + catVar(i.cap || i.epic), on: { click: () => openItem(i) } },
+        {
+          class: 'prow',
+          type: 'button',
+          id: rowId(id),
+          'aria-expanded': String(open),
+          'aria-controls': rowId(id) + '-detail',
+          on: { click: () => setExpanded(i, !expanded.has(id)) },
+        },
         [
           el('span', { class: 'pid', text: i.id, title: i.id }),
           el('span', { class: 'pt', html: i.title }),
@@ -438,15 +510,19 @@ function poolList(items) {
           // - a `decided` open question stands answered and stays open to a better answer, but
           // beside a title the chip reads as finished and unimportant, and an idea row renders
           // `idea idea`, its type and its status saying the same word twice. The status is in
-          // the detail dialog, which is where the row's own vocabulary is spelled out and
+          // the detail under the row, which is where the row's own vocabulary is spelled out and
           // qualified.
           el('span', { class: 'ptags' }, [
             i.type && i.type !== 'task' ? el('span', { class: 'pill plain', text: i.type }) : null,
             i.status === 'blocked' ? pill('blocked') : null,
           ]),
         ],
-      ),
-    ),
+      )
+      return el('div', { class: 'pitem' + (open ? ' open' : ''), style: '--cat:' + catVar(i.cap || i.epic) }, [
+        row,
+        el('div', { class: 'pdetail', id: rowId(id) + '-detail', hidden: !open }, detailParts(record)),
+      ])
+    }),
   )
 }
 
@@ -951,6 +1027,16 @@ if (views.sprints) {
     TYPES.length > 1 ? chipRow : null,
     host,
   )
+
+  showRow = (i) => {
+    if (!document.getElementById(rowId(i.id))) {
+      state.q = ''
+      state.type = null
+      search.value = ''
+      for (const c of chipRow.children) c.setAttribute('aria-pressed', 'false')
+      draw()
+    }
+  }
 
   function draw() {
     const items = openItems.filter((i) => {
@@ -1594,7 +1680,8 @@ document.body.append(
 
 // Whatever the first tab turns out to be for this repository - Now where sprints are run,
 // the Backlog where they are not.
-select(TABS.some((t) => t.id === location.hash.slice(1)) ? location.hash.slice(1) : TABS[0].id)
+if (!openFromHash()) select(TABS[0].id)
+window.addEventListener('hashchange', openFromHash)
 
 /* ---------- staleness: update itself, and only ask when asking is the polite thing ---------- */
 
@@ -1611,7 +1698,8 @@ try {
   const saved = sessionStorage.getItem(RESUME)
   if (saved) {
     sessionStorage.removeItem(RESUME)
-    const { y } = JSON.parse(saved)
+    const { y, rows } = JSON.parse(saved)
+    for (const i of poolItems) if (rows?.includes(i.id) && !expanded.has(i.id)) setExpanded(i, true)
     requestAnimationFrame(() => window.scrollTo({ top: y }))
   }
 } catch {
@@ -1624,12 +1712,14 @@ if (location.protocol !== 'file:' && D.meta.fingerprint) {
 
   const busy = () =>
     dialog.open ||
+    // Only a row being looked at: one left open on another tab is carried over the refresh.
+    (expanded.size > 0 && !views.backlog.hidden) ||
     document.activeElement?.classList.contains('search') ||
     String(getSelection() || '').length > 0
 
   const refresh = () => {
     try {
-      sessionStorage.setItem(RESUME, JSON.stringify({ y: window.scrollY }))
+      sessionStorage.setItem(RESUME, JSON.stringify({ y: window.scrollY, rows: [...expanded] }))
     } catch {
       /* the scroll position is a nicety, not a reason to skip the refresh */
     }
