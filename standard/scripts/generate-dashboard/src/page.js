@@ -241,8 +241,12 @@ function select(id) {
 const dialog = el('dialog')
 document.body.append(dialog)
 dialog.addEventListener('click', (e) => {
-  if (e.target === dialog) dialog.close()
+  if (e.target === dialog) closeDialog()
 })
+function closeDialog() {
+  dialog.close()
+  leaveSheet()
+}
 
 // The head and body of a record, shared by the dialog and by a backlog row expanded in place,
 // so the two cannot come to show different things.
@@ -265,7 +269,7 @@ function detailParts({ id, status, statusLabel, meta, sections, nodes }) {
 
 function openDetail(record) {
   dialog.replaceChildren(
-    el('button', { class: 'close', type: 'button', text: '×', 'aria-label': 'Close', on: { click: () => dialog.close() } }),
+    el('button', { class: 'close', type: 'button', text: '×', 'aria-label': 'Close', on: { click: closeDialog } }),
     el('h3', { html: record.title }),
     ...detailParts(record),
   )
@@ -298,8 +302,49 @@ const openItem = (i) => (poolItems.includes(i) ? revealRow(i) : openDetail(itemR
 const expanded = new Set()
 const rowId = (id) => 'row-' + id
 const rowHash = (id) => '#backlog/' + encodeURIComponent(id)
-// Set by the Backlog view: redraws the list, without its filters when they hide the row asked for.
+// Set by the Backlog view: showRow drops the filters when they hide the row asked for.
 let showRow = () => {}
+let redrawPool = () => {}
+
+// On a phone an expanded row fills the screen several times over, so nothing of the list stays
+// in view to justify expanding it there. The same record opens as a full-screen sheet instead.
+const phone = window.matchMedia('(max-width: 760px)')
+
+// The sheet looks like a page, so the phone's back gesture has to close it. It gets a history
+// entry of its own, and every way of closing it goes back over that entry.
+let leavingSheet = false
+function openSheet(i) {
+  dialog.classList.add('sheet')
+  openDetail(itemRecord(i))
+  history.pushState({ sheet: true }, '', rowHash(i.id))
+}
+function leaveSheet() {
+  if (!dialog.classList.contains('sheet')) return
+  dialog.classList.remove('sheet')
+  if (!history.state?.sheet) return
+  leavingSheet = true
+  history.back()
+}
+// The browser's own ways of closing a dialog, Escape among them.
+dialog.addEventListener('close', () => {
+  if (!dialog.open) leaveSheet()
+})
+phone.addEventListener('change', () => {
+  if (dialog.classList.contains('sheet')) closeDialog()
+  redrawPool()
+})
+
+function onHashChange() {
+  if (leavingSheet) {
+    leavingSheet = false
+    return
+  }
+  if (dialog.open && dialog.classList.contains('sheet')) {
+    closeDialog()
+    if (location.hash === '#backlog') return
+  }
+  openFromHash()
+}
 
 function setExpanded(i, open) {
   if (open) expanded.add(i.id)
@@ -313,6 +358,8 @@ function setExpanded(i, open) {
     // leave the reader several rows further down than the one they closed.
     if (!open) row.parentElement.scrollIntoView({ block: 'nearest' })
   }
+  // Rows restored after a refresh may belong to a tab that is not the one being read.
+  if (views.backlog.hidden) return
   // The address names the row opened last that is still open, so copying it shares that row.
   const last = [...expanded].pop()
   history.replaceState(null, '', last ? rowHash(last) : '#backlog')
@@ -321,10 +368,11 @@ function setExpanded(i, open) {
 function revealRow(i) {
   select('backlog')
   showRow(i)
-  setExpanded(i, true)
+  if (!phone.matches) setExpanded(i, true)
   const row = document.getElementById(rowId(i.id))
   row.focus({ preventScroll: true })
   row.parentElement.scrollIntoView({ block: 'start' })
+  if (phone.matches) openSheet(i)
 }
 
 // '#backlog/<id>' names a row, '#<tab>' a tab. False when the address names neither.
@@ -472,55 +520,66 @@ function kanban(items) {
 }
 
 /* the pool - a ranked list, because the order is the decision */
+// What a blocked row waits on, short enough for the list. The note in full is in the detail.
+function blockReason(i) {
+  const by = i.blockedBy && D.items.find((x) => x.id === i.blockedBy)
+  return [
+    el('span', {}, [
+      el('b', { text: i.blockedBy ? 'Waits on ' + i.blockedBy : i.statusNote ? 'Blocked' : 'Blocked, with no reason written' }),
+      by ? el('span', { html: ' ' + by.title }) : null,
+    ]),
+    // The row is a button, and a button cannot hold a link.
+    i.statusNote ? el('span', { class: 'pnote', html: i.statusNote.replace(/<\/?a\b[^>]*>/g, '') }) : null,
+  ]
+}
+
 function poolList(items) {
-  // The id column was 92px, which is a guess about how long an id is. `STACK-LIFE-1` did not
-  // fit and wrapped, and a wrapped id makes its row twice as tall as its neighbours for no
-  // reason a reader can see. Measured from the ids instead - in a mono font one character is
-  // one ch, so the widest fits exactly and every row still lines up. Measured over the whole
+  // Measured from the ids, so the widest fits on one line and every title starts at the same
+  // place: 8px is one character of the 12.5px mono the ids are set in. Measured over the whole
   // pool rather than the list being drawn, so filtering does not shunt every title sideways.
-  const idw = Math.min(Math.max(6, ...(D.items.length ? D.items : items).map((i) => i.id.length)), 24)
+  const idw = Math.min(Math.max(6, ...poolItems.map((i) => i.id.length)), 24) * 8
   return el(
     'div',
-    { class: 'pool', style: '--idw:' + idw + 'ch' },
+    { class: 'pool', style: '--idw:' + idw + 'px' },
     items.map((i) => {
-      const open = expanded.has(i.id)
-      const { id, ...record } = itemRecord(i)
+      const inline = !phone.matches
+      const open = inline && expanded.has(i.id)
+      const id = i.id
       const row = el(
         'button',
         {
           class: 'prow',
           type: 'button',
           id: rowId(id),
-          'aria-expanded': String(open),
-          'aria-controls': rowId(id) + '-detail',
-          on: { click: () => setExpanded(i, !expanded.has(id)) },
+          'aria-expanded': inline && String(open),
+          'aria-controls': inline && rowId(id) + '-detail',
+          'aria-haspopup': !inline && 'dialog',
+          on: { click: () => (inline ? setExpanded(i, !expanded.has(id)) : openSheet(i)) },
         },
         [
+          // First, in a column of its own: whether a row can be picked up is what the list is
+          // read for, and the column can be scanned without reading a title.
+          el('span', { class: 'pstate' }, pill(i.status)),
           el('span', { class: 'pid', text: i.id, title: i.id }),
-          el('span', { class: 'pt', html: i.title }),
-          el('span', { class: 'pmeta cap', text: i.cap || i.epic || '' }),
-          el('span', { class: 'pmeta owner', text: i.owner || '' }),
-          el('span', { class: 'pmeta size', text: i.size || '' }),
-          // Both pills in one cell. The row is a fixed six-column grid, so a row carrying a
-          // type and a status hands it a seventh child, which the grid puts on a line of its
-          // own.
-          //
-          // Only `blocked` earns the status pill: it is the one status that changes what the
-          // reader should do with the row. Progress states do not survive contact with a list
-          // - a `decided` open question stands answered and stays open to a better answer, but
-          // beside a title the chip reads as finished and unimportant, and an idea row renders
-          // `idea idea`, its type and its status saying the same word twice. The status is in
-          // the detail under the row, which is where the row's own vocabulary is spelled out and
-          // qualified.
-          el('span', { class: 'ptags' }, [
-            i.type && i.type !== 'task' ? el('span', { class: 'pill plain', text: i.type }) : null,
-            i.status === 'blocked' ? pill('blocked') : null,
+          // The epic sits under the title, not in a column beside it: an epic name is as long
+          // as a title, and a column sized to it squeezed the titles to a few words a line.
+          el('span', { class: 'pmain' }, [
+            el('span', { class: 'pt', html: i.title }),
+            el('span', { class: 'pmeta', text: [i.type !== 'task' && i.type, i.cap || i.epic, i.owner, i.size].filter(Boolean).join(' · ') }),
+            i.status === 'blocked' ? el('span', { class: 'pwhy' }, blockReason(i)) : null,
           ]),
         ],
       )
       return el('div', { class: 'pitem' + (open ? ' open' : ''), style: '--cat:' + catVar(i.cap || i.epic) }, [
         row,
-        el('div', { class: 'pdetail', id: rowId(id) + '-detail', hidden: !open }, detailParts(record)),
+        inline
+          ? el(
+              'div',
+              { class: 'pdetail', id: rowId(id) + '-detail', hidden: !open },
+              // Less what the row above already says: state, id, title, epic, owner and size.
+              detailParts({ ...itemRecord(i), id: null, status: null, meta: [i.role && 'for ' + i.role, i.assignee && 'with ' + i.assignee, i.statusDate] }),
+            )
+          : null,
       ])
     }),
   )
@@ -1028,6 +1087,7 @@ if (views.sprints) {
     host,
   )
 
+  redrawPool = () => draw()
   showRow = (i) => {
     if (!document.getElementById(rowId(i.id))) {
       state.q = ''
@@ -1681,7 +1741,7 @@ document.body.append(
 // Whatever the first tab turns out to be for this repository - Now where sprints are run,
 // the Backlog where they are not.
 if (!openFromHash()) select(TABS[0].id)
-window.addEventListener('hashchange', openFromHash)
+window.addEventListener('hashchange', onHashChange)
 
 /* ---------- staleness: update itself, and only ask when asking is the polite thing ---------- */
 
@@ -1699,7 +1759,7 @@ try {
   if (saved) {
     sessionStorage.removeItem(RESUME)
     const { y, rows } = JSON.parse(saved)
-    for (const i of poolItems) if (rows?.includes(i.id) && !expanded.has(i.id)) setExpanded(i, true)
+    if (!phone.matches) for (const i of poolItems) if (rows?.includes(i.id) && !expanded.has(i.id)) setExpanded(i, true)
     requestAnimationFrame(() => window.scrollTo({ top: y }))
   }
 } catch {
@@ -1713,7 +1773,7 @@ if (location.protocol !== 'file:' && D.meta.fingerprint) {
   const busy = () =>
     dialog.open ||
     // Only a row being looked at: one left open on another tab is carried over the refresh.
-    (expanded.size > 0 && !views.backlog.hidden) ||
+    (expanded.size > 0 && !phone.matches && !views.backlog.hidden) ||
     document.activeElement?.classList.contains('search') ||
     String(getSelection() || '').length > 0
 
