@@ -40,6 +40,11 @@
     "tools/elicitation-*.mjs",
     "tools/validation-claims-check.mjs"
   ],
+  "dashboard": [
+    "standard/scripts/generate-dashboard/**",
+    "standard/.github/workflows/dashboard.yml",
+    "tools/dashboard-*-test.mjs"
+  ],
   "$unclaimed": [
     "*",
     ".claude/**",
@@ -62,7 +67,6 @@
     "standard/scripts/backlog-archive-check.mjs",
     "standard/scripts/discovery-outcome-check.mjs",
     "standard/scripts/adoption-gates.mjs",
-    "standard/scripts/generate-dashboard/**",
     "standard/scripts/lib/**"
   ]
 }

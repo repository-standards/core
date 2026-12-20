@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | approved |
+| **Status** | graduated - [dashboard spec](../../specs/dashboard/spec.md) |
 | **Date** | 2026-09-03 |
 | **Owner** | bodurkalukasz |
 
@@ -27,8 +27,8 @@ cross-repo dashboard - just a link between each repository's own.
 
 ## Open questions
 
-Both were real unknowns when this idea was filed; the first is resolved by the
-implementation below, the second is a conscious, tracked gap rather than a blocker:
+Both were real unknowns when this idea was filed; the first was resolved by the
+implementation, the second by the capability spec that followed it:
 
 - ~~The dashboard has no cross-repo notion today.~~ **Resolved.** `pages.yml` now builds
   every registered stack's dashboard into the same aggregate deployment it already builds
@@ -39,14 +39,13 @@ implementation below, the second is a conscious, tracked gap rather than a block
   uses for the landing/docs switcher, not a second list or a cross-repo fetch. A standalone
   build (no `--registry` - every existing `dashboard.yml`, including the node stack's own)
   renders no switcher, so no adopter's output changes.
-- **The dashboard still has no capability spec.** `standard/scripts/generate-dashboard/**`
-  remains `$unclaimed` in `specs/capability-map.json`. This change went in directly - the
-  coupling guard does not block an unclaimed path, and the owner asked for the feature built
-  rather than gated on process - so the debt is real, not closed: a future pass should run
-  `spec-specify` for this capability and only then flip this row to `graduated`.
+- ~~The dashboard still has no capability spec.~~ **Resolved.** The `dashboard` capability
+  spec ([`specs/dashboard/spec.md`](../../specs/dashboard/spec.md)) now covers the generator,
+  the switcher included (in its first job story), and `standard/scripts/generate-dashboard/**` moved out of
+  `$unclaimed` in `specs/capability-map.json` to that capability. The feature went in before
+  the spec, at the owner's request; the spec was read off the shipped code afterwards.
 
 ## Graduation (fill when approved)
 
-Backlog intent: `DASHBOARD-SWITCHER-1` (this same row) - spec: none yet, capability remains
-`$unclaimed` (see open question above) - records: none new, extends the pattern already
+Backlog intent: `DASHBOARD-SWITCHER-1` (this same row) - spec: [`specs/dashboard/spec.md`](../../specs/dashboard/spec.md) - records: none new, extends the pattern already
 decided in ADR-031 rather than making a new decision.
