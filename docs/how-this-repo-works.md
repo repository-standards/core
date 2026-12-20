@@ -81,8 +81,8 @@ The backlog, the sprints and the changelog are the same story in files rather th
 
 It does not run the shipped workflows. The `.github/` files under `standard/` are inert
 here on purpose: a workflow running in the repository that publishes it would be testing the
-wrong tree. This project's own checks live in its own `.github/workflows/checks.yml`, and
-`tree-check` enforces the separation.
+wrong tree. This project's own checks are listed in `tools/gates.yml` and run by its own
+`.github/workflows/checks.yml`, and `tree-check` enforces the separation.
 
 It does not carry a technology opinion. Layer 1 is stack-agnostic by rule, so anything about
 TypeScript, Node or any other ecosystem belongs to a stack repository and genuinely cannot

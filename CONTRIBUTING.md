@@ -16,8 +16,8 @@ contribution this repo takes.
   when the base is rebase-merged - if you must stack, merge the parent PR first.
 - **Commits:** Conventional Commits. No AI/tool attribution trailers. ASCII
   hyphen only (no em/en dash).
-- **Before a PR:** run `node tools/gates.mjs` - it is the whole gate set, read out of the
-  CI workflow so it cannot be a shorter version of it - and self-review your diff (the
+- **Before a PR:** run `node tools/gates.mjs` - it is the whole gate set, and
+  the same command CI runs, so it cannot be a shorter version of it - and self-review your diff (the
   `pre-pr-review` skill).
 - **Changelog:** draft your change under `CHANGELOG.md`'s `## Unreleased` heading,
   then **promote that section into a `## x.y.z - <date>` heading and bump `VERSION`
