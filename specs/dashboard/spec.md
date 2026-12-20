@@ -131,6 +131,7 @@ source renders nothing rather than a zero.
 
 - A closed row states the item's status first, then its id, title, type (unless it is a task), epic or capability, owner and size. A `blocked` row also says what it waits on: the id and title from `blocked:<id>`, and the first two lines of the note. With neither, it says that no reason was written.
 - Opening a row shows the rest of the record under it. The row is a button carrying `aria-expanded`; focus stays on it, it stays in view while its detail scrolls, and any number of rows may be open at once. Filtering the list does not close them.
+- Every opened backlog item - the expanded row, the sheet and the dialog - ends with its key as plain text that one click selects whole. The key is what a reply quotes, and the row that also shows it is a button, whose text cannot be selected.
 - At 760px wide or less the record opens as a full-screen sheet, because an expanded row would leave nothing of the list in view. Going back, Escape and the close button all close the sheet and return to the same place in the list.
 - `#backlog/<id>` is the address of one item, in both forms. Opening it clears a filter that hides the row. An id the list does not hold opens the Backlog tab.
 - A record with no row in the list - a sprint card, a closed item, an idea - opens in a dialog.

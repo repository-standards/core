@@ -298,6 +298,7 @@ h2.section:first-of-type { margin-top: 0; }
   border-left: 4px solid var(--cat, var(--line)); border-radius: 0 0 8px 8px;
 }
 .pdetail[hidden] { display: none; }
+.keycopy { font-family: var(--mono); font-size: 13px; user-select: all; -webkit-user-select: all; cursor: text; }
 .pdetail .head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .pdetail .pill { white-space: normal; }
 @media (max-width: 760px) {

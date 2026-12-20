@@ -159,6 +159,7 @@ const CASES = [
     p.row("REFUND-4").click();
     eq([p.isOpen("PRICE-1"), p.isOpen("REFUND-4"), !!p.dialog.open], [true, true, false], "both open, no dialog");
     has(p.panel("PRICE-1").textContent, "money path", "the detail");
+    eq(p.panel("PRICE-1").all((n) => n.className === "keycopy").map((n) => n.textContent), ["PRICE-1"], "the key, selectable, under the row");
     eq(p.location.hash, "#backlog/REFUND-4", "the address names the last one opened");
     p.row("REFUND-4").click();
     p.row("PRICE-1").click();
