@@ -95,7 +95,7 @@ aligned to, with no second source of truth:
 
 ## Interface contracts
 
-`node scripts/self-verify.mjs [--version <x.y.z>] [--warn] [--profile core|scale (solo/team as deprecated aliases)] [--skeleton] [--needs-review] [--manifest <path>]` - no dependencies (Node built-ins only). Checks, in order:
+`node scripts/self-verify.mjs [--version <x.y.z>] [--warn] [--profile core|scale (solo/team as deprecated aliases)] [--skeleton] [--needs-review] [--manifest <path>] [--json]` - no dependencies (Node built-ins only). Checks, in order:
 
 1. **Manifest load.** Parse `standard.manifest.json` if present - or the file `--manifest <path>` names, so an assessment can measure a repo that is not pinned yet against the checkout's manifest without writing into it (a path that does not exist exits 2); a present-but-unparseable manifest is a FAIL. No manifest at all -> a note plus the built-in fallback skeleton: `AGENTS.md`, `specs/`, `docs/decision-records/` must exist; a backlog at `docs/backlog.md` or `backlog.md`; `node scripts/spec-structure.mjs --block` runs if installed (a note if not).
    - **Stack manifests**, whether or not the core manifest loaded: every root file matching the stack-manifest pattern is read in filename order, each producing a note naming the file and its `technology`, and each merged into the same four arrays - so a repo running two stacks permanently registers both and still reports one drift number ([ADR-037](../../docs/decision-records/ADR-037-a-repo-may-register-more-than-one-stack.md)). An unparseable one is a FAIL naming the file, never a silent skip. Two stacks declaring the same `files[].path` produce a WARN naming both files: the entry is checked once per declaration and counts twice, and collapsing them would mean picking a winner between two upstream repos this one does not own.
@@ -175,6 +175,8 @@ Drift arithmetic: one point per unmet required check. That is one point per mani
 
 Adoption arithmetic: `applicable` counts every non-warning result that is either a real check or an excepted one; `adopted = applicable - drift - excepted`. **An excepted entry stays in the denominator and is not adopted**, so excepting can only lower the percentage. It used to leave the denominator entirely, which made the percentage rise as the standard was discarded: 13 `file` exceptions reported `100% adopted (32/32)` on a tree whose intact form counted 49. Counting an exception as adopted would encode the same claim the other way - a decision not to carry something is not carrying it. The exception count is printed in the summary line always, including zero. **The percentage is coverage of the manifest in this repository, never an assessment of the repository**, and every verdict says so in the same breath as the number: an external adopter read `93% adopted (74/80)` as a grade and titled their pull request "assessment to 93%", on a run that raised no fill warning and so carried no clarifier at all. Absent a manifest, the verdict names the built-in skeleton as the yardstick, because the same output format with a much smaller denominator otherwise reads as a manifest measurement (three real unaligned repos reported drift 4-5 where the manifest gives 13-15).
 
+**Machine-readable verdict (standard ADR-071).** With `--json` the run performs every check as usual and prints, instead of the report, one object: `drift`, `adopted`, `applicable`, `excepted`, `percent`, `notRun` (guard ids), `needsReview` (`null` when not counted), `yardstick` (`manifest`, `stack+skeleton` or `skeleton`), `manifestVersion` (`null` without a manifest) and `findings` (each `{ status, name, message }`, status one of `PASS`, `FAIL`, `WARN`, `SKIP`, `EXCEPTED`, `NOTE`). The numbers MUST equal the human verdict's and the exit code MUST be the same. Keys may be added; renaming or removing one needs a superseding record.
+
 ### Exit codes and verdicts
 
 | Condition | Verdict | Stream | Exit |
@@ -183,6 +185,7 @@ Adoption arithmetic: `applicable` counts every non-warning result that is either
 | drift > 0 | `self-verify: drift <n> - <pct>% adopted (<a>/<n>), <e> excepted - <n> required entr(y/ies) unmet - the percentage is how much of the standard's manifest is present here, not a grade of this repository` | stderr | 1 |
 | drift > 0, `--warn` | same drift line | stderr | 0 |
 | `--version X` and pin != X | counted as a version FAIL, drifts as above | stderr | 1 |
+| `--json` | one JSON object on stdout instead of the report and verdict line (keys below) | stdout | as without `--json` |
 
 Two clauses append to the verdict when they apply, and neither changes the exit code, because
 neither is a statement about whether the repo complies:
@@ -234,6 +237,7 @@ has no opinion on that.
 - **Pin mismatch.** GIVEN `.standards-version` is `0.7.1` WHEN run with `--version 0.7.2` THEN a version FAIL is reported and exit is 1.
 - **Manifest/pin split.** GIVEN manifest `version: 0.8.0` and pin `0.7.2` WHEN run THEN a FAIL says the manifest must match the pin.
 - **Warn mode.** GIVEN drift 3 WHEN run with `--warn` THEN the drift line still prints and exit is 0.
+- **JSON verdict.** GIVEN any repo WHEN run with `--json` THEN stdout is one JSON object whose `drift`, `adopted` and `applicable` equal the human run's, the `FAIL` findings number `drift`, and the exit code equals the human run's (`tools/self-verify-drift-test.mjs`).
 - **Skeleton.** GIVEN the pristine shipped tree WHEN run with `--skeleton` THEN the pin is a note, fill-from-repo files are notes, no guard executes, no placeholder scan runs, and exit is 0.
 - **Placeholder still in the entry file.** GIVEN an adopted repo whose `AGENTS.md` still opens `# AGENTS.md - <repo> agent and contributor guide` WHEN self-verify runs without `--skeleton` THEN a WARN names the file, and drift is unchanged - lower case must be caught exactly like `<Repo>`.
 - **Autolink is not a placeholder.** GIVEN a scanned file containing `<https://example.com>` and no template token WHEN self-verify runs THEN no placeholder WARN is raised for it.
