@@ -290,7 +290,26 @@ function hasHeading(body, heading) {
   }
   return false;
 }
-const hasFile = (p, alts = []) => [p, ...alts].some((x) => exists(x));
+// An altPath segment that is exactly `*` matches any one directory name, so a monorepo can say
+// "this file, or one in each workspace package" (`packages/*/vitest.config.ts`). Expanded to
+// the paths that exist; dot-directories and node_modules never match, a vendored copy is not
+// the repo's own. Only whole segments: `*.ts` is not a pattern here.
+const expandAlt = (p) => {
+  const parts = String(p).split("/").filter((s) => s && s !== ".");
+  if (!parts.includes("*")) return [p];
+  let dirs = ["."];
+  for (const part of parts) {
+    const next = [];
+    for (const dir of dirs) {
+      const names = part === "*" ? [...listing(dir)].filter((n) => !n.startsWith(".") && n !== "node_modules") : [part];
+      for (const n of names) if (listing(dir).has(n)) next.push(dir === "." ? n : `${dir}/${n}`);
+    }
+    dirs = next.sort();
+  }
+  return dirs;
+};
+const altsOf = (alts) => (alts || []).flatMap(expandAlt);
+const hasFile = (p, alts = []) => [p, ...altsOf(alts)].some((x) => exists(x));
 const isCore = (entry) => !entry.profile || entry.profile === "core"; // no profile = core (pre-ADR-011)
 
 // Present on disk is not present in the repository. A required entry sitting under an
@@ -468,7 +487,7 @@ const verifyContent = (f) => {
   if (f.sha256 === undefined) return; // not copy-class, or a manifest from before hashes shipped
   if (exceptionFor("file", f.path)) return; // the whole entry is already a recorded deviation
   if (!exists(f.path)) {
-    const alt = (f.altPaths || []).find((x) => exists(x));
+    const alt = altsOf(f.altPaths).find((x) => exists(x));
     // Unreachable through the files loop, which only calls this once a path resolved -
     // said out loud rather than returned silently, because a content check that quietly
     // examines nothing is the failure this whole section is about.
@@ -564,7 +583,7 @@ const yamlKeyPaths = (body) => {
 const verifyKeys = (f) => {
   if (!(f.requiredKeys || []).length) return;
   if (exceptionFor("file", f.path)) return; // the whole entry is already a recorded deviation
-  const p = [f.path, ...(f.altPaths || [])].find((x) => exists(x));
+  const p = [f.path, ...altsOf(f.altPaths)].find((x) => exists(x));
   if (!p) return; // absence is the files check's business, reported there
   const body = readFileSync(p, "utf8");
   let has;
@@ -727,7 +746,7 @@ const checkWorkflowBranches = (m) => {
   if (!branch) return;
   for (const f of m.files || []) {
     if (!/^\.github\/workflows\/.*\.ya?ml$/.test(f.path)) continue;
-    const at = [f.path, ...(f.altPaths || [])].find((x) => exists(x));
+    const at = [f.path, ...altsOf(f.altPaths)].find((x) => exists(x));
     if (!at) continue;
     const named = [...readFileSync(at, "utf8").matchAll(/^\s*branches:\s*\[([^\]]*)\]/gm)]
       .flatMap((m) => m[1].split(",").map((b) => b.trim().replace(/^['"]|['"]$/g, "")))
@@ -748,7 +767,7 @@ const checkEntries = (m) => {
     if (coreOnly && !isCore(f)) { scaleSkipped++; continue; }
     if (f.adapt === "reference") { note("file", `${f.path} is reference-class - adopted by link to the living standard, no file expected here`); continue; }
     if (hasFile(f.path, f.altPaths)) {
-      const ignored = ignoredPath([f.path, ...(f.altPaths || [])].find((x) => exists(x)));
+      const ignored = ignoredPath([f.path, ...altsOf(f.altPaths)].find((x) => exists(x)));
       if (ignored) {
         failOrExcept("file", f.path, "file", `${f.path} exists on this disk but is git-ignored and untracked (${ignored}) - it is not in the repository, so a fresh clone does not have it`);
         continue;
@@ -778,10 +797,10 @@ const checkEntries = (m) => {
   // missing" - about a file that was not missing, and with no way to close the drift
   // except moving the file to the path the altPath exists to avoid. The exception key
   // stays on s.file so a recorded deviation keeps working wherever the file resolves.
-  const altsOf = new Map((m.files || []).map((f) => [f.path, f.altPaths || []]));
+  const sectionAlts = new Map((m.files || []).map((f) => [f.path, altsOf(f.altPaths)]));
   for (const s of m.sections || []) {
     if (coreOnly && !isCore(s)) { scaleSkipped++; continue; }
-    const at = [s.file, ...(altsOf.get(s.file) || [])].find((x) => exists(x));
+    const at = [s.file, ...(sectionAlts.get(s.file) || [])].find((x) => exists(x));
     if (!at) {
       if (s.required) failOrExcept("section", `${s.file}#${s.heading}`, "section", `${s.file} missing, so "${s.heading}" cannot be checked`);
       continue;
@@ -1081,7 +1100,7 @@ if (!skeleton) {
   };
   const fillFiles = (manifest?.files || [])
     .filter((f) => f.adapt === "fill-from-repo")
-    .map((f) => [f.path, ...(f.altPaths || [])].find((x) => exists(x) && !isDir(x)))
+    .map((f) => [f.path, ...altsOf(f.altPaths)].find((x) => exists(x) && !isDir(x)))
     .filter(Boolean);
   // The original eight stay as a floor rather than being replaced by the derived set. Without
   // a manifest there is nothing to derive from - the skeleton fallback - and dropping to the
