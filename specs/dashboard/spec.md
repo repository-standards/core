@@ -49,7 +49,7 @@ has not passed the clarify gate.
 ## Out of scope
 
 - Editing work. The page has no write path; changing state means changing the files.
-- Per-person access control. `--lock` is one shared secret; identity gates are the host's job (`docs/method/tracking-work.md`).
+- Per-person access control. `--lock` is one shared secret; identity gates are the host's job (`docs/method/dashboard.md`).
 - Aggregating several repositories into one view.
 - Deciding what a backlog row or a sprint file must contain - that is the shipped `backlog.md` format and the sprint skills' contract; the dashboard reads them and skips what is absent.
 
