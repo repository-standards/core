@@ -203,6 +203,30 @@ check(
   },
 );
 
+// A monorepo satisfies some entries once per workspace package, not once at the root. A `*`
+// segment in an altPath says so; before it existed the entry had to go optional, which also
+// passed a repo that carried the file nowhere.
+const perPackageFixture = (dir, where) => {
+  patchManifest(dir, (m) => {
+    m.files.find((f) => f.path === "docs/adoption-intake.md").altPaths = ["packages/*/intake.md"];
+  });
+  unlinkSync(join(dir, "docs/adoption-intake.md"));
+  if (where) {
+    mkdirSync(join(dir, where), { recursive: true });
+    writeFileSync(join(dir, where, "intake.md"), "# intake\n");
+  }
+};
+check(
+  "a `*` altPath segment is satisfied by one workspace package carrying the file",
+  (dir) => perPackageFixture(dir, "packages/api"),
+  (r, expect) => expect(r.drift === base.drift, `expected drift ${base.drift}, got ${r.drift}`),
+);
+check(
+  "a `*` altPath segment matches no package under node_modules, and none at all is drift",
+  (dir) => perPackageFixture(dir, "packages/node_modules"),
+  (r, expect) => expect(r.drift === base.drift + 1, `expected drift ${base.drift + 1}, got ${r.drift}`),
+);
+
 // The same hole one entry-shape over. A directory at an alternate path may be a genuine
 // port - a different format, checked by name above - but a FILE cannot: an altPath says the
 // standard's file lives elsewhere here, not that something else lives there instead. The
