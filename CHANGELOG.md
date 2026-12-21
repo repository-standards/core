@@ -17,6 +17,8 @@ changes, MINOR = new standards/modules, PATCH = fixes/clarifications.
 > reasoning behind them are
 > [`docs/open-questions/genesis-history.md`](docs/open-questions/genesis-history.md).
 
+## 1.0.45 - 2026-12-21
+
 ## 1.0.44 - 2026-12-21
 
 ## 1.0.43 - 2026-12-21
