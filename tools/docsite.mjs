@@ -286,6 +286,10 @@ function renderInline(rawText, ctx) {
     return `@@CS@@${i}@@CS@@`;
   });
 
+  // Only site-absolute images: a picture must be served by the site, not borrowed from a path
+  // that exists in the repository and nowhere on the web.
+  s = s.replace(/!\[([^\]]*)\]\((\/[^)\s]+)\)/g, (_, alt, src) => `<img class="shot" src="${escapeAttr(src)}" alt="${alt}" loading="lazy">`);
+
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => {
     const resolved = resolveHref(href.trim(), ctx);
     const ext = /^[a-z][a-z0-9+.-]*:\/\//i.test(resolved) ? ' target="_blank" rel="noopener noreferrer"' : "";
@@ -867,6 +871,23 @@ a.nav-tree-link:hover { background: var(--active-bg); color: var(--fg); }
 .fm-facts { margin: 0 0 1.25rem; padding-left: 1.1rem; }
 .fm-facts > li { margin: 0 0 0.5rem; max-width: 68ch; }
 .fm-note { font-size: 0.9rem; margin-top: -0.5rem; }
+.fm-n { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: 0.55em;
+  border-radius: 50%; font-size: 0.8em; vertical-align: 0.1em; color: var(--bg);
+  background: linear-gradient(135deg, #ff7a2f, #a884ff); }
+blockquote.fm-example { border-left-color: #ff7a2f; background: rgba(255,122,47,.06); border-radius: 0 8px 8px 0;
+  padding: 0.6rem 1rem; max-width: 68ch; }
+.fm-members { list-style: none; padding: 0; margin: 0 0 1.25rem; max-width: 72ch; }
+.fm-members > li { padding: 0.55rem 0; border-bottom: 1px solid var(--line2); display: grid;
+  grid-template-columns: minmax(9rem, max-content) 1fr; gap: 1rem; align-items: baseline; }
+.fm-members > li > span { color: var(--fg); }
+.shot { display: block; width: 100%; max-width: 72ch; border: 1px solid var(--line2); border-radius: 10px; margin: 0.5rem 0; }
+.fm-say { display: block; font-style: normal; font-size: 0.88rem; opacity: 0.75; margin-top: 0.15rem; }
+.fm-source { display: inline-block; padding: 0.5rem 0.9rem; border: 1px solid var(--line2); border-radius: 8px; }
+.toc { margin: 0.5rem 0 2rem; padding: 0.8rem 1.1rem; border: 1px solid var(--line2); border-radius: 10px; max-width: 60ch; }
+.toc p { margin: 0 0 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+.toc ol { margin: 0; padding-left: 1.2rem; }
+.toc li { margin: 0.15rem 0; }
+@media (max-width: 640px) { .fm-members > li { grid-template-columns: 1fr; gap: 0.2rem; } }
 .nav-foot { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line2); }
 .nav-foot { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--line2); }
 /* A section heading, not a label. Uppercase micro-caps read as chrome and the eye skips
@@ -1218,7 +1239,7 @@ function renderNavTree(node, currentOut, depth = 0) {
       ? `<a class="nav-tree-link${active ? " active" : ""}" href="${escapeAttr(BASE + out)}"${active ? ' aria-current="page"' : ""}>${label}</a>`
       : `<span class="nav-tree-link is-plain">${label}</span>`;
 
-    if (child.children.size) {
+    if (child.children.size && !isMemberFolder(child)) {
       const open = active || containsPage(child, currentOut);
       html += `<details class="nav-tree-node"${open ? " open" : ""}>
 <summary>${link}</summary>
@@ -1233,7 +1254,7 @@ function renderNavTree(node, currentOut, depth = 0) {
 
 function containsPage(node, currentOut) {
   for (const child of node.children.values()) {
-    if (child.entry && treeSlug(child.path) === currentOut) return true;
+    if ((child.entry || existsSync(treeProsePath(child.path))) && treeSlug(child.path) === currentOut) return true;
     if (containsPage(child, currentOut)) return true;
   }
   return false;
@@ -1349,7 +1370,7 @@ function renderPage(page, contentHtml) {
   // means the two cannot disagree.
   const h1 = contentHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
   const title = escapeHtml(page.nav ?? (h1 ? h1[1].replace(/<[^>]+>/g, "").trim() : page.out));
-  const sourceUrl = `${GITHUB_REPO_URL}/blob/main/${page.src}`;
+  const sourceUrl = page.render === "file" ? sourceUrlFor(page.node) : `${GITHUB_REPO_URL}/blob/main/${page.src}`;
   const firstPara = contentHtml.match(/<p>([\s\S]*?)<\/p>/);
   // Cut on a word, not on a character: a preview card ending mid-word reads as broken
   // rather than as truncated, and the reader blames the site instead of the length.
@@ -1408,7 +1429,7 @@ ${
   page.parent
     ? `<p class="backlink"><a href="${escapeAttr(BASE + page.parent)}">&larr; ${escapeHtml(PAGES.find((p) => p.out === page.parent)?.nav ?? "Back")}</a></p>\n`
     : ""
-}${contentHtml}
+}${withToc(contentHtml)}
 <p class="page-footer">${
   // The markdown twin is only written for a page that has a markdown source. Offering it
   // unconditionally left one page pointing at a file that was never generated - which is
@@ -1612,7 +1633,7 @@ function collectTreePages(node, acc = []) {
         node: child,
       });
     }
-    collectTreePages(child, acc);
+    if (!isMemberFolder(child)) collectTreePages(child, acc);
   }
   return acc;
 }
@@ -1672,68 +1693,148 @@ function treeProsePath(relPath) {
   return `docs/tree/${slugify(relPath.replace(/\//g, " "))}.md`;
 }
 
-// The page a reader wants: what this is, what to put in it, what not to, an example -
-// then, once, at the bottom, the machine facts and the decisions behind them. The facts
-// used to open the page, which meant every path read as a manifest row wearing a heading
-// and nobody learned what to keep in the folder.
+// A folder the manifest ships as one entry with hashed members (`.claude/skills`,
+// `scripts/lib`) is one page: its members are listed on it, never given pages of their own,
+// and a manifest entry nested inside it is folded into that list rather than becoming a
+// sidebar row a reader has to expand to find one file.
+function isMemberFolder(node) {
+  return Boolean(node.entry && node.entry.sha256 && typeof node.entry.sha256 === "object");
+}
+
+// The first comment sentence of a shipped file - what its author says it does.
+function headerLine(file) {
+  if (!existsSync(file)) return "";
+  for (const raw of readFileSync(file, "utf8").split("\n").slice(0, 12)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#!") || line === "//" || line === "#") continue;
+    const m = line.match(/^(?:\/\/|#)\s*(.+)$/);
+    if (!m) return "";
+    return m[1].replace(/^[\w.-]+ - /, "").replace(/\s*\(standard ADR-[^)]*\)/g, "");
+  }
+  return "";
+}
+
+// One plain sentence per shipped skill, kept beside the page prose. The SKILL.md
+// `description` is the trigger the agent matches requests against, so it is written for the
+// agent; the example prompt is lifted from it, since its quoted phrases are what people say.
+const SKILL_SUMMARIES = JSON.parse(readFileSync("docs/tree/claude-skills.summaries.json", "utf8"));
+function skillSummary(dir) {
+  const summary = SKILL_SUMMARIES[dir];
+  if (!summary) throw new Error(`docs/tree/claude-skills.summaries.json has no line for the shipped skill ${dir}`);
+  const p = `standard/.claude/skills/${dir}/SKILL.md`;
+  const fm = existsSync(p) ? /^---\n([\s\S]*?)\n---/.exec(readFileSync(p, "utf8")) : null;
+  const say = fm && /"([^"]{6,60})"/.exec(fm[1]);
+  return say ? `${escapeHtml(summary)} <em class="fm-say">Say: "${escapeHtml(say[1])}"</em>` : escapeHtml(summary);
+}
+
+// What a member-folder holds, one line each. Skills read their own summary; a script reads
+// its header comment; a manifest entry nested in the folder reads its purpose.
+function memberRows(node) {
+  const e = node.entry;
+  const rows = new Map();
+  for (const key of Object.keys(e.sha256)) {
+    const top = key.split("/")[0];
+    if (node.path === ".claude/skills") {
+      if (!rows.has(top)) rows.set(top, skillSummary(top));
+    } else if (!key.includes("/")) {
+      rows.set(key, headerLine(`standard/${node.path}/${key}`));
+    } else if (!rows.has(`${top}/`)) {
+      rows.set(`${top}/`, "");
+    }
+  }
+  for (const c of node.children.values()) if (c.entry) rows.set(c.name, c.entry.purpose);
+  return [...rows].sort(([a], [b]) => a.localeCompare(b));
+}
+
+// Splits authored prose into what comes before the first `##` and the sections after it.
+function splitProse(md) {
+  const parts = md.split(/^## +(.+)$/m);
+  const sections = [];
+  for (let i = 1; i < parts.length; i += 2) sections.push({ title: parts[i].trim(), body: parts[i + 1] ?? "" });
+  return { intro: parts[0], sections };
+}
+
+function sourceUrlFor(node) {
+  const shipped = `standard/${node.path}`;
+  if (existsSync(shipped)) {
+    const kind = isFolder(node.path) ? "tree" : "blob";
+    return `${GITHUB_REPO_URL}/${kind}/main/${shipped}`;
+  }
+  const prose = treeProsePath(node.path);
+  return existsSync(prose) ? `${GITHUB_REPO_URL}/blob/main/${prose}` : `${GITHUB_REPO_URL}/blob/main/standard/standard.manifest.json`;
+}
+
+// One template for every path: what it is (with a real example), then numbered sections -
+// what it is for, what it is not for, the decisions behind it - and last, where its source
+// lives. The numbering is the template; prose supplies the words.
 function renderTreeFilePage(page) {
   const { node } = page;
   const e = node.entry;
   const dir = isFolder(node.path);
-  const adaptRule = e ? (MANIFEST.adaptRules || {})[e.adapt] || "" : "";
-  const shipped = existsSync(`standard/${node.path}`);
-
-  const sections = (MANIFEST.sections || []).filter((s) => s.file === node.path);
-  const guards = (MANIFEST.guards || []).filter((g) => g.run.includes(node.path));
-  const children = [...node.children.values()];
+  const srcDir = dirnamePosix(treeProsePath(node.path));
+  const prosePath = treeProsePath(node.path);
+  const prose = existsSync(prosePath) ? splitProse(readFileSync(prosePath, "utf8")) : { intro: "", sections: [] };
 
   let html = `<h1><code>${escapeHtml(node.path)}${dir ? "/" : ""}</code></h1>`;
-
-  const prosePath = treeProsePath(node.path);
-  if (existsSync(prosePath)) {
-    html += "\n" + mdToHtml(readFileSync(prosePath, "utf8"), { srcDir: dirnamePosix(prosePath) });
+  if (prose.intro.trim()) {
+    html += "\n" + mdToHtml(prose.intro, { srcDir }).replace(/<blockquote>/g, '<blockquote class="fm-example">').replace(/<p>/, '<p class="fm-lead">');
   } else if (e) {
     html += `\n<p class="fm-lead">${escapeHtml(e.purpose)}</p>`;
   }
 
-  if (children.length) {
-    html += `\n<h2>What is inside</h2>\n<ul class="fm-facts">\n${children
+  const sections = prose.sections.map((s) => ({ title: s.title, html: mdToHtml(s.body, { srcDir }) }));
+
+  // A folder lists what is in it, inside the section that says what it is for.
+  let inside = "";
+  if (isMemberFolder(node)) {
+    inside = `<ul class="fm-members">\n${memberRows(node)
+      .map(([name, text]) => `<li><code>${escapeHtml(name)}</code>${text ? `<span>${node.path === ".claude/skills" ? text : renderInline(text, { srcDir: "standard" })}</span>` : ""}</li>`)
+      .join("\n")}\n</ul>`;
+  } else if (node.children.size) {
+    inside = `<ul class="fm-members">\n${[...node.children.values()]
       .map((c) => {
         const label = `<code>${escapeHtml(c.name)}${isFolder(c.path) ? "/" : ""}</code>`;
-        return c.entry
-          ? `<li><a href="${escapeAttr(BASE + treeSlug(c.path))}">${label}</a> - ${escapeHtml(c.entry.purpose)}</li>`
-          : `<li>${label}</li>`;
+        const hasPage = c.entry || existsSync(treeProsePath(c.path));
+        const name = hasPage ? `<a href="${escapeAttr(BASE + treeSlug(c.path))}">${label}</a>` : label;
+        return `<li>${name}${c.entry ? `<span>${escapeHtml(c.entry.purpose)}</span>` : ""}</li>`;
       })
       .join("\n")}\n</ul>`;
   }
-
-  if (sections.length) {
-    html += `\n<h2>The headings it must carry</h2>\n<ul class="fm-facts">\n${sections
+  const headings = (MANIFEST.sections || []).filter((s) => s.file === node.path);
+  if (headings.length) {
+    inside += `<p class="fm-note">The headings it must carry:</p>\n<ul class="fm-facts">\n${headings
       .map((s) => `<li><strong>${escapeHtml(s.heading)}.</strong> ${escapeHtml(s.purpose)}${s.required ? "" : " (optional)"}</li>`)
       .join("\n")}\n</ul>`;
   }
+  if (inside) {
+    const at = sections.findIndex((s) => /^what is (inside|in here)/i.test(s.title));
+    if (at >= 0) sections[at].html = inside + "\n" + sections[at].html;
+    else sections.splice(Math.min(1, sections.length), 0, { title: "What is inside", html: inside });
+  }
 
-  // A node the manifest does not name has no status, no adapt class and no rule - it is a
-  // container the entries below it live in. Printing an empty Reference block for it would
-  // read as "we checked and there is nothing", which is a different claim.
+  const quote = e ? ruleQuote(e.rule) : "";
+  const decisions = sections.find((s) => /^decisions behind it/i.test(s.title));
+  if (quote) {
+    const q = `<p class="fm-note">The rule that requires it:</p>\n${quote}`;
+    if (decisions) decisions.html += "\n" + q;
+    else sections.push({ title: "Decisions behind it", html: q });
+  }
+
+  const guards = (MANIFEST.guards || []).filter((g) => g.run.includes(node.path));
+  const facts = [];
   if (e) {
-    html += `\n<hr class="fm-rule">\n<h2>Reference</h2>
-<ul class="fm-facts">
-<li><strong>Status.</strong> ${statusLine(e)}.</li>
-<li><strong>How it arrives.</strong> <code>${escapeHtml(e.adapt)}</code> - ${escapeHtml(adaptRule)}</li>
-${shipped ? `<li><strong>Shipped form.</strong> <a href="${escapeAttr(GITHUB_REPO_URL)}/blob/main/standard/${escapeAttr(node.path)}" target="_blank" rel="noopener noreferrer">read it in the standard's own tree</a></li>` : `<li><strong>Shipped form.</strong> None - this one is written into your repo during alignment, from your repo's own reality.</li>`}
-</ul>`;
-
-    const quote = ruleQuote(e.rule);
-    if (quote) html += `\n<h3>The rule that requires it</h3>\n${quote}`;
+    facts.push(`<li><strong>Status.</strong> ${statusLine(e)}.</li>`);
+    facts.push(`<li><strong>How it arrives.</strong> <code>${escapeHtml(e.adapt)}</code> - ${escapeHtml((MANIFEST.adaptRules || {})[e.adapt] || "")}</li>`);
   }
+  for (const g of guards) facts.push(`<li><strong>Checked by.</strong> <code>${escapeHtml(g.run)}</code> - ${escapeHtml(g.purpose)}${g.blocks ? ". Blocks the build when it fails." : ""}</li>`);
+  sections.push({
+    title: "Source",
+    html: `<p><a class="fm-source" href="${escapeAttr(sourceUrlFor(node))}" target="_blank" rel="noopener noreferrer">View <code>${escapeHtml(node.path)}</code> on GitHub</a></p>${facts.length ? `\n<ul class="fm-facts">\n${facts.join("\n")}\n</ul>` : ""}`,
+  });
 
-  if (guards.length) {
-    html += `\n<h3>What checks it</h3>\n<ul class="fm-facts">\n${guards
-      .map((g) => `<li><code>${escapeHtml(g.run)}</code> - ${escapeHtml(g.purpose)}${g.blocks ? " Blocks the build when it fails." : ""}</li>`)
-      .join("\n")}\n</ul>`;
-  }
-
+  sections.forEach((s, i) => {
+    html += `\n<h2 id="${slugify(s.title)}"><span class="fm-n">${i + 1}</span>${renderInline(s.title, { srcDir })}</h2>\n${s.html}`;
+  });
   return html;
 }
 
@@ -1786,6 +1887,25 @@ read them at latest, which is why updating the method never touches your tree:</
 <ul class="fm-facts">
 ${refRows}
 </ul>`;
+}
+
+
+// "On this page" for any page with three or more sections, built from its own h2s so it
+// cannot drift from them. Numbers already carried in a heading are not repeated.
+function withToc(html) {
+  const heads = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)];
+  if (heads.length < 3) return html;
+  const items = heads
+    .map(([, id, inner]) => `<li><a href="#${id}">${inner.replace(/<span class="fm-n">[^<]*<\/span>/, "").replace(/<a [^>]*>|<\/a>/g, "")}</a></li>`)
+    .join("\n");
+  const toc = `<nav class="toc" aria-label="On this page"><p>On this page</p><ol>\n${items}\n</ol></nav>`;
+  const end = html.indexOf("</h1>");
+  if (end < 0) return toc + html;
+  // After the h1 and its lead paragraph, so a page still opens on what it is.
+  const after = html.slice(end + 5);
+  const lead = after.match(/^\s*<p[^>]*>[\s\S]*?<\/p>(\s*<blockquote class="fm-example">[\s\S]*?<\/blockquote>)?/);
+  const cut = end + 5 + (lead ? lead[0].length : 0);
+  return html.slice(0, cut) + "\n" + toc + html.slice(cut);
 }
 
 // --- main -----------------------------------------------------------------------

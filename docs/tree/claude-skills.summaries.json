@@ -1,0 +1,23 @@
+{
+  "add-to-backlog": "Parks work that surfaced mid-change as one backlog row, so nothing gets lost.",
+  "adr-write": "Records a technical decision next to the code, so it is not re-argued.",
+  "bdr-write": "Records a product or business call, so the why outlives the meeting.",
+  "discovery-digest": "Files meeting notes and threads into a dossier, with provenance and an owner.",
+  "idea-write": "Captures an idea that might never ship, without it posing as a decision.",
+  "pre-pr-review": "Runs the checks and reviews the diff before anything leaves the machine.",
+  "product-write": "States what the product is and for whom, in PRODUCT.md.",
+  "roles-write": "Names who the product serves - the roster every spec is checked against.",
+  "show-backlog": "Shows the pool, the sprints and what is left - reads, never changes.",
+  "spec-clarify": "Asks the open questions one at a time - nothing gets planned on a maybe.",
+  "spec-impact": "Finds what a change ripples to before anything moves.",
+  "spec-implement": "Builds the tasks in order, tests before the code they cover.",
+  "spec-plan": "Turns a settled spec into an implementation plan.",
+  "spec-reconcile": "Makes spec, code and tests agree before the pull request.",
+  "spec-specify": "Turns a described behaviour into its capability spec.",
+  "spec-tasks": "Breaks a plan into ordered, checkable steps.",
+  "spec-update": "Changes the spec first, so the code follows the spec, not the other way.",
+  "sprint-close": "Closes a sprint: done is checked, the rest returns to the pool.",
+  "sprint-open": "Opens a sprint: goal, end date, and the intents it takes from the pool.",
+  "timeline-update": "Says when work lands, from measured throughput rather than guesses.",
+  "update-to-latest": "Moves the repo to the newest version, applying only what changed."
+}
