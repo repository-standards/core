@@ -177,8 +177,13 @@ if (manifestPath) {
 // migrating to the other - could register one stack and the second was invisible: no entry
 // checked, no drift, and nothing said a manifest had been ignored. Every match is read, in
 // filename order so two runs on one tree report in the same order.
+//
+// Read whether or not a core manifest is here: a repo may carry only the technology layer, and
+// gating the read on the core manifest scored such a repo against the skeleton alone.
 const STACK_MANIFEST = /^stack(?:\.[A-Za-z0-9][A-Za-z0-9._-]*)?\.manifest\.json$/;
-if (manifest) {
+const stackLayer = { files: [], sections: [], guards: [], exceptions: [] };
+let stackManifests = 0;
+{
   const declaredBy = new Map(); // path -> the stack manifest that claimed it first
   for (const file of [...listing(".")].filter((f) => STACK_MANIFEST.test(f)).sort()) {
     let stack;
@@ -204,11 +209,14 @@ if (manifest) {
       if (first) warning("stack", `${f.path} is declared by both ${first} and ${file} - it is checked once per declaration, so it counts twice; the two stacks disagree about who owns the path (report it to them)`);
       else declaredBy.set(f.path, file);
     }
-    for (const k of ["files", "sections", "guards", "exceptions"]) {
-      manifest[k] = [...(manifest[k] || []), ...(stack[k] || [])];
-    }
+    stackManifests++;
+    for (const k of Object.keys(stackLayer)) stackLayer[k].push(...(stack[k] || []));
   }
 }
+if (manifest) {
+  for (const k of Object.keys(stackLayer)) manifest[k] = [...(manifest[k] || []), ...stackLayer[k]];
+}
+const stackOnly = !manifest && stackManifests > 0;
 
 // 0c. profile resolution (standard ADR-011): the CLI flag wins; else the repo's carried
 // manifest copy may declare its chosen profile (written at align time); else
@@ -357,10 +365,10 @@ let scaleSkipped = 0; // entries skipped by --profile core, across files/section
 // only be trusted if a malformed hatch fails loudly.
 const EXCEPTION_KINDS = ["file", "section", "content", "key"];
 const guardScripts = new Set(
-  (manifest?.guards || []).flatMap((g) => String(g.run || "").match(/[\w./-]+\.(?:mjs|cjs|js|sh)/g) || []),
+  ((manifest ?? stackLayer).guards || []).flatMap((g) => String(g.run || "").match(/[\w./-]+\.(?:mjs|cjs|js|sh)/g) || []),
 );
 const exceptions = [];
-for (const e of manifest?.exceptions || []) {
+for (const e of (manifest ?? stackLayer).exceptions || []) {
   const label = `${e?.kind ?? "(no kind)"}:${e?.match ?? "(no match)"}`;
   if (!EXCEPTION_KINDS.includes(e?.kind)) {
     fail("exception", `exceptions entry ${label} is not a valid kind (${EXCEPTION_KINDS.join(", ")}) - a guard cannot be excepted at all: waiving a live check removes it instead of recording a deviation from it (R17)`);
@@ -712,10 +720,10 @@ const defaultBranch = () => {
   }
 };
 
-const checkWorkflowBranches = () => {
+const checkWorkflowBranches = (m) => {
   const branch = defaultBranch();
   if (!branch) return;
-  for (const f of manifest.files || []) {
+  for (const f of m.files || []) {
     if (!/^\.github\/workflows\/.*\.ya?ml$/.test(f.path)) continue;
     const at = [f.path, ...(f.altPaths || [])].find((x) => exists(x));
     if (!at) continue;
@@ -730,14 +738,11 @@ const checkWorkflowBranches = () => {
   }
 };
 
-if (manifest) {
-  checkWorkflowBranches();
-  // method docs adopted by reference (standard ADR-004/023): named, never file-checked
-  if ((manifest.references || []).length) {
-    note("reference", `${manifest.references.length} method docs adopted by reference from the living standard - always latest (ADR-023/025); read them in the standards repo, never copy them here`);
-  }
+// The entry checks, shared by the full manifest and a stack layer standing on its own.
+const checkEntries = (m) => {
+  checkWorkflowBranches(m);
   // files
-  for (const f of manifest.files || []) {
+  for (const f of m.files || []) {
     if (coreOnly && !isCore(f)) { scaleSkipped++; continue; }
     if (f.adapt === "reference") { note("file", `${f.path} is reference-class - adopted by link to the living standard, no file expected here`); continue; }
     if (hasFile(f.path, f.altPaths)) {
@@ -771,8 +776,8 @@ if (manifest) {
   // missing" - about a file that was not missing, and with no way to close the drift
   // except moving the file to the path the altPath exists to avoid. The exception key
   // stays on s.file so a recorded deviation keeps working wherever the file resolves.
-  const altsOf = new Map((manifest.files || []).map((f) => [f.path, f.altPaths || []]));
-  for (const s of manifest.sections || []) {
+  const altsOf = new Map((m.files || []).map((f) => [f.path, f.altPaths || []]));
+  for (const s of m.sections || []) {
     if (coreOnly && !isCore(s)) { scaleSkipped++; continue; }
     const at = [s.file, ...(altsOf.get(s.file) || [])].find((x) => exists(x));
     if (!at) {
@@ -786,7 +791,7 @@ if (manifest) {
   // removed paths (standard ADR-052) - a path the standard has taken away must not still be here.
   // Unconditional existence check: needs no provenance commit, no history, nothing but the
   // manifest this repo already carries, so a repo that never had the path passes for free.
-  for (const r of manifest.removedPaths || []) {
+  for (const r of m.removedPaths || []) {
     if (!exists(r.path)) { pass("removed", `${r.path} is gone (removed since ${r.since})`); continue; }
     failOrExcept(
       "file",
@@ -797,7 +802,7 @@ if (manifest) {
   }
   // static guards (skip self to avoid recursion; diff guards run in CI on the PR diff)
   if (skeleton) note("guard", "guards run in an adopted repo, not on the skeleton - skipped (--skeleton)");
-  for (const g of skeleton || needsReviewOnly ? [] : manifest.guards || []) {
+  for (const g of skeleton || needsReviewOnly ? [] : m.guards || []) {
     if (coreOnly && !isCore(g)) { scaleSkipped++; continue; }
     if (g.id === "self-verify") continue;
     if (g.kind === "diff") { note("guard", `${g.id} is diff-based - runs in CI on the PR diff, not here`); continue; }
@@ -824,6 +829,14 @@ if (manifest) {
   if (coreOnly && scaleSkipped > 0) {
     note("profile", `${scaleSkipped} scale-only entr${scaleSkipped === 1 ? "y" : "ies"} skipped (--profile core)`);
   }
+};
+
+if (manifest) {
+  // method docs adopted by reference (standard ADR-004/023): named, never file-checked
+  if ((manifest.references || []).length) {
+    note("reference", `${manifest.references.length} method docs adopted by reference from the living standard - always latest (ADR-023/025); read them in the standards repo, never copy them here`);
+  }
+  checkEntries(manifest);
   // Decisions are judgment-tier: a human confirms they are actually recorded at review.
   //
   // The catalog is a MENU, and the summary here used to print its length - "8 catalogued
@@ -847,13 +860,6 @@ if (manifest) {
   for (const d of Array.isArray(manifest.decisions) ? manifest.decisions : []) {
     if (d?.required !== undefined) {
       fail("decision", `the decisions entry "${d.id ?? "(no id)"}" declares required:${d.required} - a decision area cannot be required by the manifest (R7 names no subset and asserts no count; which areas apply is a property of what this repo is building). Drop the field: nothing reads it here, and an area that must be enforced is a guard, not a flag`);
-    }
-  }
-  // A recorded deviation that no longer deviates is stale bookkeeping: it reads as "this
-  // repo chose otherwise" long after the repo chose otherwise back.
-  for (const e of exceptions) {
-    if (!usedExceptions.has(e)) {
-      warning("exception", `${e.kind}:${e.match} is excepted but met anyway - delete the exception, it is describing a deviation this repo no longer has`);
     }
   }
 } else {
@@ -886,6 +892,18 @@ if (manifest) {
     }
   } else {
     note("guard", "spec-structure not installed - skipped");
+  }
+  if (stackOnly) {
+    warning("stack", `only the technology layer is declared here (${stackManifests} stack manifest${stackManifests === 1 ? "" : "s"}, no standard.manifest.json): every stack entry is checked and counted below, but the core layer is measured only by the skeleton above, so this drift number covers the stack and a fraction of the core - not both layers`);
+    checkEntries(stackLayer);
+  }
+}
+
+// A recorded deviation that no longer deviates is stale bookkeeping: it reads as "this
+// repo chose otherwise" long after the repo chose otherwise back.
+for (const e of exceptions) {
+  if (!usedExceptions.has(e)) {
+    warning("exception", `${e.kind}:${e.match} is excepted but met anyway - delete the exception, it is describing a deviation this repo no longer has`);
   }
 }
 
@@ -1269,7 +1287,7 @@ for (const name of TRANSITION_SKILLS) {
 // report ------------------------------------------------------------------------
 const failed = results.filter((r) => !r.ok);
 const drift = failed.length; // one unmet required entry = one point of drift
-console.log(`\nself-verify - compliance with ${manifest ? `manifest ${manifest.version}` : "the BUILT-IN SKELETON (no standard.manifest.json here)"}\n`);
+console.log(`\nself-verify - compliance with ${manifest ? `manifest ${manifest.version}` : `the BUILT-IN SKELETON (no standard.manifest.json here)${stackOnly ? " plus the stack layer" : ""}`}\n`);
 for (const r of results) {
   const tag = !r.ok ? "FAIL" : r.isWarning ? "WARN" : r.isUnrun ? "SKIP" : r.dim ? "····" : "PASS";
   // padEnd(9) leaves no gap after a 9-character name, so `reference` ran into its own
@@ -1301,7 +1319,9 @@ const exceptedNote = `${excepted} excepted`;
 // than they look.
 const scope = manifest
   ? ""
-  : ` - AGAINST THE BUILT-IN ${applicable}-CHECK SKELETON, NOT A MANIFEST: this repo carries no standard.manifest.json, so the real distance from the standard is larger and is not measured here`;
+  : stackOnly
+    ? ` - AGAINST THE STACK LAYER PLUS THE BUILT-IN SKELETON (${applicable} checks), NOT THE CORE MANIFEST: every stack entry is counted, but this repo carries no standard.manifest.json, so its distance from the core standard is larger and is not measured here`
+    : ` - AGAINST THE BUILT-IN ${applicable}-CHECK SKELETON, NOT A MANIFEST: this repo carries no standard.manifest.json, so the real distance from the standard is larger and is not measured here`;
 
 // A check that could not run is absent from BOTH numbers - it is not drift and it is not
 // adoption - so the verdict has to carry it or it is absent from the report entirely, which
@@ -1324,7 +1344,7 @@ const hollowNote = hollow
 // every verdict says what the number counts instead, fill warning or not: an adopter whose
 // run printed `93% adopted (74/80)` and no fill warning titled their PR "assessment to 93%",
 // reading the number as a grade of their repository.
-const counts = ` - the percentage is how much of ${manifest ? "the standard's manifest" : "the built-in skeleton"} is present here, not a grade of this repository`;
+const counts = ` - the percentage is how much of ${manifest ? "the standard's manifest" : stackOnly ? "the stack layer and the built-in skeleton" : "the built-in skeleton"} is present here, not a grade of this repository`;
 const fillWarnings = results.filter((r) => r.isWarning && r.name === "fill").length;
 const substance = fillWarnings
   ? ` - ${fillWarnings} authored file${fillWarnings === 1 ? "" : "s"} flagged above as unfilled or empty, counted as present`
@@ -1344,7 +1364,7 @@ const needsReviewNote = needsReviewCount
 // to exit 1, and now does not), so what stops a skipped check reading as a clean bill of
 // health is the wording and the count, not the exit code.
 if (drift === 0) {
-  console.log(`self-verify: ${notRun.length ? "" : "OK - "}drift 0 - ${pct}% adopted (${adopted}/${applicable}), ${exceptedNote} - ${manifest ? "compliant with the standard" : "every skeleton check met"}${counts}${scope}${notRunNote}${substance}${hollowNote}${needsReviewNote}\n`);
+  console.log(`self-verify: ${notRun.length ? "" : "OK - "}drift 0 - ${pct}% adopted (${adopted}/${applicable}), ${exceptedNote} - ${manifest ? "compliant with the standard" : stackOnly ? "every stack and skeleton check met" : "every skeleton check met"}${counts}${scope}${notRunNote}${substance}${hollowNote}${needsReviewNote}\n`);
   process.exit(0);
 }
 console.error(`self-verify: drift ${drift} - ${pct}% adopted (${adopted}/${applicable}), ${exceptedNote} - ${drift} required entr${drift === 1 ? "y is" : "ies are"} unmet${counts}${scope}${notRunNote}${substance}${needsReviewNote}\n`);

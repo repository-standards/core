@@ -79,7 +79,7 @@ reads sits at the root of the repo being verified.
 | Input | Required | Format | Shape |
 |---|---|---|---|
 | `standard.manifest.json` | no (a note plus the fallback skeleton when absent) | JSON | the align-engine manifest (ADR-005). Its entry classes are in Core concepts above and each field's meaning in Interface contracts below; the manifest's own `$about` is the authored description of the schema. |
-| `stack.manifest.json`, and `stack.<technology>.manifest.json` for a repo whose stacks coexist | no | JSON | the same schema at Layer 2 (ADR-016/022/037), plus `technology` - the stack's name, used in the report. Matched by `/^stack(?:\.[A-Za-z0-9][A-Za-z0-9._-]*)?\.manifest\.json$/` at the repo root and read in filename order. Only `files`, `sections`, `guards` and `exceptions` are merged into the core manifest's arrays; every other field is the stack's own. |
+| `stack.manifest.json`, and `stack.<technology>.manifest.json` for a repo whose stacks coexist | no | JSON | the same schema at Layer 2 (ADR-016/022/037), plus `technology` - the stack's name, used in the report. Matched by `/^stack(?:\.[A-Za-z0-9][A-Za-z0-9._-]*)?\.manifest\.json$/` at the repo root and read in filename order. Only `files`, `sections`, `guards` and `exceptions` are merged into the core manifest's arrays (or, with no core manifest, checked on their own beside the skeleton); every other field is the stack's own. |
 | `.standards-version` | yes, outside `--skeleton` | text, one line | `x.y.z` - the version the repo last aligned to, a bookmark rather than a pin (ADR-025). Matched with `/^\d+\.\d+\.\d+/`, so a trailing note on the line is tolerated. |
 | every path a manifest entry names | per entry | any | read as text when the entry records a hash or declares keys; otherwise only its existence, and its case, are read. |
 
@@ -98,7 +98,7 @@ aligned to, with no second source of truth:
 `node scripts/self-verify.mjs [--version <x.y.z>] [--warn] [--profile core|scale (solo/team as deprecated aliases)] [--skeleton] [--needs-review] [--manifest <path>]` - no dependencies (Node built-ins only). Checks, in order:
 
 1. **Manifest load.** Parse `standard.manifest.json` if present - or the file `--manifest <path>` names, so an assessment can measure a repo that is not pinned yet against the checkout's manifest without writing into it (a path that does not exist exits 2); a present-but-unparseable manifest is a FAIL. No manifest at all -> a note plus the built-in fallback skeleton: `AGENTS.md`, `specs/`, `docs/decision-records/` must exist; a backlog at `docs/backlog.md` or `backlog.md`; `node scripts/spec-structure.mjs --block` runs if installed (a note if not).
-   - **Stack manifests**, when the core manifest loaded: every root file matching the stack-manifest pattern is read in filename order, each producing a note naming the file and its `technology`, and each merged into the same four arrays - so a repo running two stacks permanently registers both and still reports one drift number ([ADR-037](../../docs/decision-records/ADR-037-a-repo-may-register-more-than-one-stack.md)). An unparseable one is a FAIL naming the file, never a silent skip. Two stacks declaring the same `files[].path` produce a WARN naming both files: the entry is checked once per declaration and counts twice, and collapsing them would mean picking a winner between two upstream repos this one does not own.
+   - **Stack manifests**, whether or not the core manifest loaded: every root file matching the stack-manifest pattern is read in filename order, each producing a note naming the file and its `technology`, and each merged into the same four arrays - so a repo running two stacks permanently registers both and still reports one drift number ([ADR-037](../../docs/decision-records/ADR-037-a-repo-may-register-more-than-one-stack.md)). An unparseable one is a FAIL naming the file, never a silent skip. Two stacks declaring the same `files[].path` produce a WARN naming both files: the entry is checked once per declaration and counts twice, and collapsing them would mean picking a winner between two upstream repos this one does not own.
 2. **Recorded state.** `.standards-version` must exist and match `/^\d+\.\d+\.\d+/`; with `--version <target>` it must equal the target; when the manifest carries `version`, the two must agree. `--skeleton` skips the check with a note (the file is written at adoption). The check is mechanical and unchanged; the **wording** is not - "pin" was swept out of every live surface on 2026-08-02 because it named the model [ADR-025](../../docs/decision-records/ADR-025-the-standard-is-living-latest-is-the-target.md) removed. This file is a live surface, and the last four occurrences in the tree were hiding in a JSON description field, a script's usage comment, and the two entry files an agent loads first. That usage comment illustrated the flag with the version the standard happened to be on (`--version 1.0.1`), which is a restatement wearing an example's clothes: nothing read it, nothing checked it, and a release had to remember to move it. It reads `--version x.y.z` now, as this line always has ([ADR-056](../../docs/decision-records/ADR-056-the-release-tag-is-made-by-ci-and-the-version-is-stated-once.md)).
 2b. **Workflow branch triggers.** Before the files loop, every shipped `.github/workflows/*.yml`
    or `.yml` entry present on disk (via `path` or an `altPath`) is scanned for `branches: [...]`
@@ -323,10 +323,20 @@ guide tells an adopter to do) is honoured exactly like one recorded in the core
 manifest, bounded by the same rules (11). An unparseable stack manifest is a
 FAIL, like the core one. Absent, nothing changes.
 
+**A stack manifest with no core manifest beside it is still read.** The merge used
+to sit inside the branch guarded by the core manifest, so a repo carrying only the
+technology layer had every stack entry silently skipped and was scored against the
+skeleton alone. Now the stack layer is loaded either way: without a core manifest
+its `files`, `sections`, `guards` and `exceptions` are checked by the same code
+path right after the fallback skeleton, a WARN says only the technology layer is
+declared and the core layer is measured by the skeleton alone, and the verdict
+names the yardstick as the stack layer plus the built-in skeleton.
+
 - GIVEN `stack.manifest.json` declares a required file the repo lacks WHEN self-verify runs THEN the miss counts in the same drift number as core entries.
 - GIVEN `stack.manifest.json` declares an `exceptions` entry waiving one of its own required misses WHEN self-verify runs THEN the miss is excepted, not counted as drift, exactly as a core-manifest exception would be.
 - GIVEN `stack.manifest.json` declares `version: 0.1.0` WHEN self-verify runs THEN the stack note names that version; GIVEN it declares none THEN a WARN says so. Neither is drift.
 - GIVEN no `stack.manifest.json` WHEN self-verify runs THEN output is identical to the pre-stack behavior.
+- GIVEN `stack.manifest.json` and no `standard.manifest.json` WHEN self-verify runs THEN every stack entry is checked and counted on top of the skeleton, stack exceptions are honoured, and both a WARN and the verdict line say the core layer is not measured.
 
 ## Open questions
 
