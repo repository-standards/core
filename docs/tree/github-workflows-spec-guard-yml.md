@@ -1,52 +1,33 @@
-The workflow that runs the compliance set on every pull request **and on every push to the
-default branch**: `self-verify` plus both coupling guards. This is how R16's gate actually
-fires.
+The workflow that runs the standard's checks on every pull request and every push to
+`main`. This is where "we follow the standard" gets proven on each change.
+
+> **Example.** You push the very first commit straight to `main`. There is no pull request
+> and no earlier commit to compare against. The workflow still runs: `self-verify` and the
+> full-tree coupling audit read the whole repository, so even that first push is checked.
 
 ## What it is for
 
-**So the drift number is produced by something nobody can forget to run.** A guard that only
-runs locally is a guard that runs when somebody remembers, which is not a gate.
+A check nobody can forget to run. In order, it runs:
 
-## What it does
+- `self-verify` - is everything the standard requires still here?
+- the spec structure guard - is every spec shaped like one?
+- the coupling guard - did code change without its spec? It advises on the core profile and
+  blocks on scale.
+- the backlog archive guard - was a closed backlog row archived, not deleted?
+- the full-tree coupling audit, on every run.
+- the agent guards self-test, when the repo carries hooks.
 
-Checks out the branch, installs the exact Node version from `.nvmrc`, and runs the guards
-the manifest declares. The coupling guard runs twice: once against the pull request's base
-to catch this change, once as a full audit to catch a capability that has no map entry at
-all - which the diff run structurally cannot see.
+It needs no secrets and only read access, so it runs the same on a pull request from a fork.
 
-**On a push there is no base branch**, so the checks that need two sides adapt rather than
-break: the structure guard reads the whole tree instead of a diff, and the coupling guard
-diffs against the commit the branch was at - unless there is none (the first push) or it no
-longer exists (after a force-push), in which case it says so and the full-tree audit is the
-gate. `self-verify` and the audit need no diff at all, which is why a first push is checked
-rather than waved through. The push trigger is what makes "gated from the first push" a true
-statement: a `pull_request`-only workflow never runs on a direct push to the default branch,
-including the very first one, when a repository has no pull requests and every file in it is
-arriving unchecked.
+## What it is not for
 
-## What does not go in here
-
-**Your build and tests.** They belong in their own workflow. Merging them means a compliance
-failure and a test failure look the same in the checks list.
-
-**Anything needing a secret.** These checks must run on a fork's pull request, or an outside
-contributor cannot satisfy them.
-
-## The thing to know before your first pull request
-
-It runs from the moment the tree lands. If alignment is unfinished, the next pull request
-goes red on the leftovers rather than on its own change. That is the intended pressure, but
-it should not arrive as a surprise on somebody's unrelated commit: finish the alignment
-list first, or delete the workflow until you are ready for it.
+Your build and tests. Give them their own workflow, so a compliance failure and a test
+failure are easy to tell apart.
 
 ## Decisions behind it
 
-- **`merge`, not `copy`.** Most repositories have workflows already, and this one has to
-  join them rather than replace what is there.
-- **Required at core.** Everything else about profiles scales with team size; the gate that
-  makes the claim checkable does not, because a claim nobody checks is the thing this
-  standard exists to stop.
-- **`on.push` is a declared key**, so a merge that keeps the repo's own `pull_request`-only
-  trigger is drift rather than a file that is present and asleep. A repo that genuinely
-  cannot run it on pushes records that as an exception, which is a decision somebody made
-  rather than a gap nobody sees.
+- One workflow, two profiles: it reads `profile` from `standard.manifest.json` -
+  [ADR-011](../decision-records/ADR-011-one-standard-two-profiles.md).
+- A closed backlog row moves to the archive instead of vanishing -
+  [ADR-051](../decision-records/ADR-051-closing-a-backlog-row-is-a-relocation-not-a-deletion.md).
+- What `self-verify` proves is specified in [Verify engine](../../specs/verify-engine/spec.md).

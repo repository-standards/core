@@ -1,39 +1,30 @@
-The questions a pull request has to answer before a reviewer reads a line of the diff: what
-changed, why, what it makes untrue elsewhere, and how it was verified.
+The questions every pull request answers before review: what changed, why, which decisions
+it touches, and how it was tested.
+
+> **Example.** You open a pull request that swaps the payment provider. The template asks
+> you to tick one line under "Decision-record impact". None of the boxes is honestly "None",
+> so you write the record and link it - the choice is on file before the merge, not
+> reconstructed months later.
 
 ## What it is for
 
-**So the reviewer spends their attention on the change rather than on reconstructing it.**
-Most review time goes to working out what the author was trying to do. A template that
-answers that up front converts it into review of the actual work.
+Catching the decision that was made but never written down. A change that forces a choice
+usually makes it silently; the template asks at the one moment the answer is still fresh.
+It asks about both streams - technical records and business ones - and reminds the author
+that an accepted record is superseded by a new one, never contradicted quietly.
 
-It also makes the two easiest omissions visible: a decision that got made and not recorded,
-and a spec that should have moved and did not.
+The other sections are short: What, Why, Test plan, and a four-line checklist (local checks,
+self-review, no secrets, rebased onto `main`).
 
-## What goes in here
+## What it is not for
 
-What and why. Which decision records this touches or creates. The test plan. The checklist
-of gates that must be green.
-
-The ADR line is the one that earns its place. A change forcing a contestable choice usually
-makes it silently - the template asks in the one moment when the answer is still fresh and
-the cost of writing it is a paragraph.
-
-## What does not go in here
-
-**A ceremony nobody reads.** A twenty-line checklist gets ticked wholesale. Each item should
-be one somebody would actually stop for.
-
-**Anything a guard already checks.** If CI proves it, the template asking about it is
-theatre that trains people to tick without reading.
-
-**A description of the diff.** The diff describes itself. The template is for what the diff
-cannot say.
+- A description of the diff. The diff describes itself.
+- A long ceremony. Delete sections that do not apply; a list ticked wholesale protects
+  nothing.
 
 ## Decisions behind it
 
-- **`merge`, not `copy`.** Most repositories already have a template with things this
-  standard has no opinion about; it contributes its questions rather than replacing yours.
-- **Scale profile.** A solo repository reviewing its own pull requests gets the same value
-  from `pre-pr-review`, which reads the diff with fresh context, without filling a form for
-  an audience of one.
+- It lands as `merge`, not `copy`: your existing template keeps its own questions and gains
+  these.
+- It belongs to the `scale` profile. A solo repo gets the same value from the
+  `pre-pr-review` skill.

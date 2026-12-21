@@ -1,41 +1,29 @@
-How somebody outside your team gets a change in: where to raise it, how to open a pull
-request, and what you expect before they do.
+How someone outside your team gets a change in. It is short on purpose: it says where to
+look and points at the rules instead of copying them.
 
-It is deliberately thin, and it defers rather than restates: the conventions live in
-`AGENTS.md`, so this file says where to put things and points at the rules rather than
-carrying a second copy of them.
+> **Example.** A new contributor wants to fix a typo in your API docs and opens this file
+> first. It sends them to `AGENTS.md` for branch and commit conventions, tells them to run
+> the local checks and the `pre-pr-review` skill, and to fill in the pull request template.
+> They get it right the first time, without asking anyone.
 
 ## What it is for
 
-**So a first contribution does not require guessing.** Which branch, based on what, run
-what before pushing, and where a disagreement goes when it is not a bug. Every project has
-answers to these; most keep them in the maintainer's head, where they are enforced only
-after the contributor has already got them wrong.
+So a first contribution does not require guessing. Which branch to start from, what to run
+before pushing, what stops a change cold - every project has answers, and most keep them in
+the maintainer's head.
 
-## What goes in here
+Because the file only points, there is one copy of each rule to keep true. When a convention
+changes in `AGENTS.md`, this page is still right.
 
-**Where to put a thing.** A discussion, an issue and a pull request are three different
-shapes and picking wrong wastes everyone's time. The useful line: an issue says something
-is wrong, a discussion works out whether it is.
+## What it is not for
 
-**The pull request path**, in steps. Branch, change, update what the change makes untrue,
-run the local gate set, read your own diff, open it.
+- The conventions themselves. Commit format, branch model, red flags - all in `AGENTS.md`.
+- Onboarding to the product. That is the README and `docs/`.
 
-**What you are looking for**, specifically. "Contributions welcome" is not an invitation
-anyone can act on.
-
-## What does not go in here
-
-**The conventions themselves.** Commit format, branch model, comment style - `AGENTS.md`.
-Restating them here means two files to keep true and one that quietly is not.
-
-**Anything that assumes familiarity.** A contributor who gets the reasoning right and the
-conventions wrong is easy to land; the reverse is not, and the file should read that way.
+It is expected at the `scale` profile and optional below it: a solo repo has nobody to
+address yet.
 
 ## Decisions behind it
 
-- **It defers to `AGENTS.md` rather than duplicating it.** Contribution mechanics and repo
-  conventions overlap heavily, and the copy is what rots.
-- **Optional at core, expected at scale.** A solo repository with no outside contributors
-  has nobody to address. The moment a second person appears, its absence is the first thing
-  they hit.
+- Project knowledge has one home, and other files reference it instead of restating it -
+  [R3](../../standard/SPEC.md).

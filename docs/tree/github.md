@@ -1,53 +1,31 @@
-The workflows that turn compliance into a number a reviewer can see, plus the pull request
-template that puts them in front of one.
+The CI workflows that run the standard's checks on every pull request, and the pull request
+template that goes with them.
 
-**These arrive live.** Not dormant, not examples. `spec-guard.yml` runs on every pull
-request, the secret scan on every push to the mainline, the update watch on a weekly cron.
-The first pull request after adoption goes red until the alignment checklist is finished -
-that is the intended pressure, but it should not arrive as a surprise on somebody's
-unrelated change. Do the list first, or delete these files until you are ready for them.
+> **Example.** A pull request changes payment code and forgets the spec. `spec-guard.yml`
+> runs on it, the coupling check fails, and the reviewer sees a red check before reading a
+> line. On the same pull request `gitleaks.yml` scans for committed secrets.
 
-## What goes in here
+## What it is for
 
-CI that asserts something the standard requires: the guards, the secret scan, the
-spec-to-code coupling check. Plus the pull request template.
+Making the rules hold when nobody is watching. A check that runs only on a laptop is a habit;
+a check in CI is a gate. These workflows run `self-verify` and the guards on pull requests
+and on pushes to `main`, so drift between specs, decisions and code is refused at the door.
 
-Every `uses:` names a **full 40-character commit SHA**, every runner a fixed version, every
-Node version exact:
+They arrive live, not as commented-out examples. Finish the adoption checklist first, or the
+first unrelated pull request goes red.
 
-```yaml
-- uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-- uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-  with:
-    node-version: "24.18.0"
-```
+Every action is pinned to a full commit SHA, so the pipeline guarding the repo cannot change
+without a diff.
 
-Not a floating tag, not `-latest`. This is R21 and it is not a style preference: a mutable
-reference means the pipeline guarding your repository can change under you without a diff,
-which is exactly the supply-chain problem the rule exists to prevent. `tree-check` fails on
-a loose pin.
+## What is inside
 
-## What does not go in here
+## What it is not for
 
-**Your product's build and test pipeline.** That is yours. It belongs beside these, not
-inside them, and the standard has no opinion about it beyond asking that the guards run
-too.
-
-**Anything that needs a secret to decide whether the repo complies.** A gate a fork cannot
-run is a gate contributors cannot satisfy, so it becomes a gate only maintainers can clear.
-
-## When you add a workflow
-
-Pin it, and say in the pull request why the check earns its runtime. A job nobody can
-explain is one somebody eventually skips, and the skip is permanent.
+- Your product's build and test pipeline. That is yours and lives beside these files.
+- Publishing by surprise. `dashboard.yml` runs only when started by hand.
 
 ## Decisions behind it
 
-- **The workflows ship live rather than as examples.** Shipping them commented out was the
-  friendlier option and it produces repos that have the files and none of the enforcement,
-  which reads as compliance from the outside.
-- **Exact pins everywhere, no exceptions for trusted publishers.** "Trusted" is a property
-  of an account, not of a future commit.
-- **In this repository they are deliberately inert.** A workflow that ran in the repo that
-  publishes it would be testing the wrong tree - the standard's own checks live outside the
-  shipped tree, and `tree-check` enforces the separation.
+- The workflows ship live: files without enforcement look like compliance from the outside
+  and are not.
+- Exact pins everywhere, with no exception for trusted publishers.

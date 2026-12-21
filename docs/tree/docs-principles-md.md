@@ -1,53 +1,32 @@
 The engineering principles: the handful of things this repository refuses to trade away.
-The top of the altitude hierarchy, which means everything below answers to it - decisions,
-specs, conventions, code.
+Everything else - decisions, specs, conventions, code - answers to this file.
+
+> **Example.** A pull request adds a shiny new queue library. The file says "Boring, proven
+> tech" and that a new library needs an ADR, so the agent stops and proposes a record
+> instead of quietly installing it. The argument happens once, in writing, and not again in
+> every review.
 
 ## What it is for
 
-**So that a trade-off has something to be wrong against.** Most engineering arguments are
-between two reasonable positions, and they are settled by whoever cares most that day unless
-something above them says which way this project leans.
+Giving a trade-off something to be wrong against. Most engineering arguments are between
+two reasonable positions, and without a stated lean they are settled by whoever cares most
+that day.
 
-A principle earns its place by making at least one attractive option unavailable. If it
-forbids nothing, it is a value statement, and value statements do not settle arguments.
+The file ships with the standard's own defaults - boring tech, small pull requests, exact
+versions, a seven-day cooldown on new package versions, no writes to remote databases, no
+secrets in the repo. They are marked as a template: keep, cut or rewrite each one, then
+delete the note. Shipping them unread means adopting commitments nobody on your team
+agreed to.
 
-## What goes in here
+## What it is not for
 
-Few, short, and each one costly. "Prefer boring technology" is a principle when it means you
-will accept a worse fit rather than a novel dependency. "Write good code" is not a principle,
-because nobody was going to argue for the opposite.
-
-Each should be recognisable in a decision record that cites it. A principle nothing has ever
-been decided against is untested.
-
-## What does not go in here
-
-**Decisions.** A principle is a standing preference; a decision applies it to one case. The
-record cites the principle, not the other way round.
-
-**Rules.** How commits are formatted is a convention. Principles do not reach that far down.
-
-**Anything you would abandon under pressure.** A principle you break the first time it costs
-something has taught everyone that the file is decorative, and that lesson generalises to
-the rest of the documents.
-
-## Where it sits
-
-```
-PRINCIPLES.md
-  -> ADR / BDR (decisions)
-    -> specs (behaviour) + ARCHITECTURE.md (structure)
-      -> conventions
-        -> code
-```
-
-Higher wins. Code disagreeing with an accepted decision is a stop-and-propose, and a decision
-disagreeing with a principle needs the principle changed first - openly, because that is a
-larger act than it looks.
+- **Decisions.** A principle is a standing preference; a record applies it to one case.
+- **Rules.** How a commit is formatted is a convention.
+- **Anything you would drop under pressure.** A principle broken the first time it costs
+  something teaches everyone the file is decoration.
 
 ## Decisions behind it
 
-- **Optional in the manifest, named by R1.** A repository can operate without stated
-  principles; it just resolves its trade-offs somewhere less visible.
-- **Short by design.** A long list is a list nobody holds in their head, and a principle
-  nobody remembers cannot be applied at the moment it matters.
+- Exact versions and the cooldown come from
+  [ADR-017](../decision-records/ADR-017-consumed-versions-pinned-exact.md).
+- Short on purpose: a list nobody can hold in their head cannot be applied when it matters.

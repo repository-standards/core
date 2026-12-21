@@ -1,34 +1,25 @@
-The hub for the repository's documentation: one table, one line per document, saying which
-question each one answers.
+The front door to `docs/`: one table, one row per document, and beside each the question it
+answers.
+
+> **Example.** A new teammate wants to know why the service is built the way it is. They
+> open `docs/README.md`, find the row for `decision-records/` - "the *why*" - and go straight
+> there. Nobody had to tell them which file to open.
 
 ## What it is for
 
-**So that finding the right document is not a search.** The value is not the links - a file
-listing gives you those. It is the *question* beside each one, which is what turns "which
-file was it" into "which of these am I asking".
+Making the right document a lookup, not a search. A file listing already gives you names;
+the hub adds what each one is *for*, so a person or an agent arriving with a question lands
+on the single place that answers it - and does not write a second copy somewhere else.
 
-## What goes in here
+The method manual is linked out to the standard and read at latest, never copied in.
 
-One row per document, with what it is **for** rather than what it contains. "The ADR/BDR
-decision log" is a description; "why is it like this" is the question a reader actually
-arrives with.
+## What it is not for
 
-The method documents belong here too, pointing at the standard rather than at a local copy.
-They are read at latest, so the row links out.
-
-## What does not go in here
-
-**Content.** The moment the hub starts explaining, it becomes a document that has to be kept
-true alongside the ones it points at.
-
-**Documents that do not exist yet.** An aspirational row is a dead link with good intentions.
-
-**A second copy of the file listing.** If a row adds nothing the folder name does not already
-say, delete the row rather than padding it.
+- Content. Once the hub starts explaining, it is one more document to keep true.
+- Documents that do not exist yet. A planned row is a dead link.
+- Rows that only repeat the file name. If a row adds nothing, delete it.
 
 ## Decisions behind it
 
-- **`fill-from-repo`.** Which documents you actually keep is yours; the shipped version is a
-  starting shape, not a required set.
-- **The questions are the point.** A hub of bare links was the first version and it was
-  worth nothing over `ls`, which is why every row now carries what it answers.
+- Which documents you keep is yours: the shipped table is a starting shape you fill from
+  your own repo, not a required set.

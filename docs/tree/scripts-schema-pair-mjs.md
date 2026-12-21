@@ -1,32 +1,30 @@
-Keeps a database schema and its typed twin from drifting apart.
+Keeps a database schema and its typed twin - the Zod, Pydantic or similar module your code
+goes through - from drifting apart.
 
-```
-node scripts/schema-pair.mjs --block
-```
+> **Example.** Someone adds a `refund_reason` column to `database/schema/bookings.sql` and
+> forgets the typed module beside it. `node scripts/schema-pair.mjs --block` fails and says
+> which name the twin does not cover, before data arrives in a shape nothing expected.
 
-## What it refuses to let happen
+## What it is for
 
-The executable DDL and the typed definition every read and write path goes through - Zod,
-Pydantic, whatever your stack uses - are meant to be 1:1. They stop being 1:1 the moment
-somebody adds a column on one side only, and nothing about that is visible until data
-arrives in a shape nothing expected.
+The SQL says what exists; the typed module is what every read and write uses. They are meant
+to match, and they stop matching one column at a time.
 
-Each file names its counterpart in a `pair: <path>` comment, and this checks both directions.
+Each `.sql` file names its counterpart in a `pair: <path>` comment, and the counterpart
+names it back. The script checks that link both ways, then checks that every table, column,
+enum type and enum label in the SQL appears in the twin. Names match across styles, so
+`created_at` equals `createdAt`.
 
-With no flag it reads `database/schema/`. A repo whose recorded decision keeps the DDL
-somewhere else points it there: `--dir <path>` for a directory of `.sql`, `--file <path>` for
-a schema kept whole in one file.
+By default it reads `database/schema/`. Use `--dir <path>` for another folder, or
+`--file <path>` for a schema kept in one file. Without `--block` it only warns.
 
-## What it does not do
+## What it is not for
 
-It does not read your database. It compares two files in the repository, which is the only
-thing a dependency-free guard can honestly do - and the two files are what your code
-actually uses.
+It does not connect to your database, and it does not check that the types agree - only that
+every name is covered. An extra field in the typed module is fine; input shapes and derived
+fields belong there.
 
 ## Decisions behind it
 
-- **R24 - the DDL rebuilds the database from a checkout, and the typed definition is what
-  the code goes through.** A migration-only history was the alternative: it means the
-  current schema exists nowhere as a readable artifact and has to be replayed to be known.
-- **The pair is declared in a comment, not inferred from names.** Inference works until the
-  first repository that names things differently, which is every second one.
+- The schema lives in the repository with a typed twin -
+  [ADR-027](../decision-records/ADR-027-the-database-schema-lives-in-the-repo-with-a-typed-twin.md).

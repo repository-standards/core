@@ -1,39 +1,30 @@
-Checks that every declared restatement still agrees with its source, and that every declared
-pattern still matches something.
+Checks that a fact stated in more than one place still says the same thing everywhere.
 
-```
-node scripts/facts-check.mjs
-```
+> **Example.** Your README says "12 skills". Someone adds a thirteenth and the sentence
+> stays. If the fact is declared in `docs/facts.json` - its home is a count of the skill
+> folders, its claim is that README sentence - `node scripts/facts-check.mjs` fails and
+> names the file that now disagrees.
 
-It reads `docs/facts.json`. With no such file it has nothing to check and says so.
+## What it is for
 
-## What it refuses to let happen
+A count, a version, a command: some facts have to appear in several places, and nothing ties
+the sentence to what it describes. So you declare it once. Each fact has a **home** - a
+file to read, a number of files matching a glob, or a pattern matched in another file - and
+a list of **claims**: a file and a pattern whose capture must equal the home.
 
-**A copy that drifted.** The landing says v0.9, `VERSION` says 1.0.0, and both look
-confident.
+A claim whose pattern matches nothing fails too. A sentence reworded past its pattern is no
+longer covered, and silence would look exactly like agreement.
 
-**A pattern that stopped matching.** This is the subtler failure and the one it exists for.
-A surface gets reworded past its declared pattern, so nothing is covering it any more - and
-a check that quietly stops covering something is worse than no check, because the green
-build now means less and nobody was told.
+With no `docs/facts.json` the script has nothing to check and says so.
 
-## How it reads a fact
+## What it is not for
 
-A `home` is a file to `read`, a `count` of a glob, or a `match` that extracts the truth from
-another file. Each claim names a file and a regular expression whose first capture group
-must equal the home's value.
+Facts that live inside a binary file. Everything here reads text; a binary home is refused
+by name, never guessed at. Point the fact at the text the artifact is built from.
 
-**Every mechanism reads UTF-8 text, and anything else is refused rather than guessed at.**
-A repo whose canonical fact lives inside a compiled artifact - a font's version in its TTF
-name table, a version resource inside an executable - cannot declare that artifact as a
-home here. Point the fact at the text the artifact is built from, or leave the restatement
-undeclared and say so where it is restated: a fact known to be unchecked is worth more than
-a check whose answer depends on which encoding the bytes happened to use.
+It does not forbid restating a fact either. It makes the copies checked.
 
 ## Decisions behind it
 
-- **Declaration rather than prohibition.** Banning restatement outright is unenforceable:
-  surfaces exist that must print a value. Declaring makes the duplicate checked instead of
-  forbidden and present anyway.
-- **A dead pattern fails.** Skipping it silently turns the register into decoration the
-  first time somebody rewords a paragraph.
+- It runs on Node built-ins alone, like every core check -
+  [ADR-070](../decision-records/ADR-070-core-guards-stay-self-contained-tools-come-through-a-stack.md).

@@ -1,65 +1,33 @@
-The whole standard as numbered rules, on one page. Every rule is a MUST, SHOULD or MAY,
-and every other file in the tree exists because one of them says so.
+The whole standard as numbered rules, on one page. Every rule says MUST, SHOULD or MAY, and
+every other file in the tree exists because one of them asks for it.
 
-This is the normative text. When a doc, a guard and this page disagree, this page wins, and
-the other two are the bug.
+> **Example.** A reviewer objects to `"react": "^19.0.0"` in a pull request. Instead of
+> arguing taste, they point at R21: everything a repo consumes MUST be pinned exact. The
+> discussion ends in one line, because the rule has an address anyone can open.
 
 ## What it is for
 
-**So that "we follow a standard" points at something specific.** R11, R21, R24 are
-addresses. A reviewer can check a claim against a rule instead of against a feeling, and an
-argument about whether something is required has a place to be settled.
+Making "we follow a standard" point at something specific. A claim is checked against a
+rule, not a feeling, and the whole thing can be read in one sitting.
 
-It also makes the standard **auditable in one sitting**. A methodology spread across twenty
-documents cannot be read end to end, so nobody does, and it becomes whatever the last
-person remembered.
+This is the text that wins. When a doc, a check and this page disagree, the other two are
+the bug. `standard.manifest.json` is its machine-readable form: each entry names the rule it
+enforces, and `self-verify` checks the entries.
 
-## How to read a rule
+## What is inside
 
-Each one carries its obligation level and, where it matters, its escape hatch:
+Rules R1 onwards. MUST is required. SHOULD is the paved road, which you may leave with a
+recorded reason. MAY is yours to choose.
 
-```markdown
-- **R21.** Everything a repo consumes MUST be pinned exact and move only by an
-  explicit, reviewed diff: dependency manifests and overrides carry exact versions
-  (no ranges), sealed by a committed lockfile; container images, CI runners and
-  actions name an exact version or digest - never `latest`, never a floating tag.
-  A new version SHOULD clear a release-age cooldown (the paved road is seven days)
-  before adoption; a critical security fix MAY bypass the cooldown through a
-  recorded, temporary exclusion.
-```
+## What it is not for
 
-MUST is compliance. SHOULD is the paved road you can leave with a recorded reason. MAY is
-genuinely yours. The escape hatch is written **into** the rule rather than left implicit,
-because an unstated exception gets taken silently.
-
-## What does not go in here
-
-**Anything technology-specific.** Layer 1 is stack-agnostic by rule. Whether you use Vitest
-or pytest is the stack layer's business, and a rule naming a tool would make the standard
-untrue for half its adopters within a year.
-
-**Explanation.** A rule says what must hold. Why it holds that way is a decision record,
-and how to do it is the method. Mixing them makes the page unreadable at exactly the moment
-somebody needs to check one line.
-
-**Counts of itself.** The number of rules is not written down anywhere, and `tree-check`
-fails a surface that hand-writes it. "Twenty rules" outlived the twenty-first by weeks.
-
-## How it connects to everything else
-
-`standard.manifest.json` is this page's machine-readable projection: every entry names the
-rule it enforces, and `self-verify` checks the entries. So a rule here becomes a manifest
-entry, becomes a check, becomes a number.
-
-That chain is the product. A rule with no manifest entry is advice; an entry with no rule is
-a check nobody can justify.
+- Anything tied to one technology. Whether you use Vitest or pytest belongs to a stack.
+- Explanation. Why a rule exists is a decision record; how to follow it is the method docs.
+- Your own rules. The file is replaced on update; your conventions go in `AGENTS.md`.
 
 ## Decisions behind it
 
-- **One page, numbered.** The alternative is a folder of rule documents, which is what most
-  standards are, and it removes the one property that makes this auditable: you can read it
-  all before deciding whether to adopt it.
-- **Rules are stable identifiers.** They are never renumbered. A rule that goes away leaves
-  its number retired rather than letting R14 mean something new to a repo that cited it.
-- **Obligation levels are explicit.** Prose standards blur MUST and SHOULD, which means
-  every requirement is negotiable in practice and none of them are checkable.
+- The standard's own decisions are referenced, not copied into your repo -
+  [ADR-004](../decision-records/ADR-004-standard-decisions-by-reference.md).
+- Your copy tracks the state you last aligned to -
+  [ADR-052](../decision-records/ADR-052-alignment-tracks-a-provenance-commit-not-a-version-string.md).
