@@ -1089,7 +1089,7 @@ const switcher = (() => {
   // already shows for every surface, so the switcher names the thing it switches to
   // exactly as that thing names itself once you are there.
   const surfaces = [
-    { name: CORE_REPO, blurb: 'the method - align, verify, drift 0', url: '/dashboard/', repo: CORE_REPO },
+    { name: CORE_REPO, blurb: 'specs, decisions and knowledge, kept in step with the code', url: '/dashboard/', repo: CORE_REPO },
     ...stacks.map((s) => ({
       name: s.repo,
       blurb: typeof s.description === 'string' ? s.description : '',

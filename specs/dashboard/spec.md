@@ -73,7 +73,7 @@ has not passed the clarify gate.
 - **DATA OBJECT** - what `collect()` returns: `meta`, `backlog`, `items`, `sprints`, `timeline`, `entries`, `releases`, `decisions`, `questions`, `ideas`, `specs`, `discovery`, `counts`. It is embedded in the page as JSON in a `script` element with id `work-data`; the page's code renders from it and from nothing else.
 - **FINGERPRINT** - the first 12 hex characters of the SHA-256 of the data object. It is the identity of the content, not of the build: two builds of the same content carry the same fingerprint.
 - **REPORT** - a part of the page that answers one question from a named source (see Reports).
-- **SWITCHER** - the header control listing the dashboards a stack registry names, with the one whose git remote matches this repository marked as here.
+- **SWITCHER** - the header control listing the dashboards a stack registry names, with the one whose git remote matches this repository marked as here. Each entry carries a one-line description; the core's says what the project is for (`docs/positioning.md`), not how it is checked.
 
 ## Data contracts
 

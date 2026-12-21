@@ -155,7 +155,9 @@ Written, all of it generated and none of it hand-edited:
   `docs/positioning.md` says: specs, decisions and project knowledge live next to the code and
   are coupled, so a change to one is incomplete until the rest agrees. Drift numbers, gates
   and the update channel come after that, as how it is kept true. The social card is a raster
-  and no check reads it, so changing the tagline means regenerating it in the same PR.
+  and no check reads it, so changing the tagline means regenerating it in the same PR. The
+  same holds for the one-line description of the core in the site switcher and the card's
+  alt text: they follow the positioning, not the mechanics.
 - **The command the hero animation types MUST be the entry line the README ships.** It is
   declared as the `entry-line` fact (`docs/facts.json`), whose home is the README and whose
   other restatement is the quick start, so `facts-check` fails the landing if the three stop

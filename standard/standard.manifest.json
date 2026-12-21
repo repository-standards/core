@@ -590,7 +590,7 @@
       "since": "0.9.0",
       "rule": "R15",
       "sha256": {
-        "index.mjs": "21819fead39faaa14b4aa2c8c95973b5ff48983396a593b23651fa3b5475f172",
+        "index.mjs": "b1bf35dca1e7fbe606d631ccd9abc4b7c26b8608676d6fd7d054fcb35f9fba14",
         "src/gate.css": "63a0b56a4491c5e3686835e15886d1440be4cc497a306a9caaa2a4678d15f07c",
         "src/gate.js": "741e6d0e9115aff4e44930021875f632044857b9bc3b5fb7522fa79f9b07105e",
         "src/page.css": "5010ad934e5f794b54689e186e4f89d68d99f7ed54456b388e7c7cd533f2d49c",

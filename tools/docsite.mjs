@@ -1334,7 +1334,7 @@ ${drawer ? `<button class="nav-toggle" type="button" aria-label="Open the naviga
 <button type="button" aria-haspopup="true" aria-expanded="false" id="ecobtn"><span class="pip"></span> Repository Standards <span class="chev">&#9662;</span></button>
 <div class="tb-menu" role="menu" aria-label="Ecosystem">
 <div class="grp">Core</div>
-${ecoEntry(CORE_URL, "Repository Standards", "the method - align, verify, drift 0")}
+${ecoEntry(CORE_URL, "Repository Standards", "specs, decisions and knowledge, kept in step with the code")}
 <div class="div"></div>
 <div class="grp">Best practices</div>
 ${ecoEntry(NODE_URL, "Node", "Next.js + Fastify - starter, decisions, adapting guide")}
