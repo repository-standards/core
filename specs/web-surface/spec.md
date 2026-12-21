@@ -158,6 +158,10 @@ Written, all of it generated and none of it hand-edited:
   and no check reads it, so changing the tagline means regenerating it in the same PR. The
   same holds for the one-line description of the core in the site switcher and the card's
   alt text: they follow the positioning, not the mechanics.
+- **The plain-language sticker sits just after the headline's middle line.** Both headlines
+  (technical and plain) mark that line, and the page places the sticker after it; where the
+  sticker would run off the window it drops below the headline instead, so the page never
+  scrolls sideways.
 - **The command the hero animation types MUST be the entry line the README ships.** It is
   declared as the `entry-line` fact (`docs/facts.json`), whose home is the README and whose
   other restatement is the quick start, so `facts-check` fails the landing if the three stop
