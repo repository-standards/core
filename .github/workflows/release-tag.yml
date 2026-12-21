@@ -85,3 +85,23 @@ jobs:
           fi
           git push origin "refs/tags/$version"
           echo "tagged $version"
+      # A Release asserts what the tag already asserts (ADR-069); channels such as the Actions
+      # Marketplace and spec-kit's catalogs read Releases, not tags. A separate step so a
+      # tag that exists without its Release is backfilled on the next run.
+      - name: Publish the GitHub Release for the tagged version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          git fetch -q --tags origin
+          if ! git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "$version has no tag - nothing to release"
+            exit 1
+          fi
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version already has a Release - nothing to do"
+            exit 0
+          fi
+          gh release create "$version" --verify-tag --notes-from-tag --title "repository-standards $version"
+          echo "released $version"
