@@ -1,16 +1,16 @@
-<title>Repository Standards - specs, decisions and knowledge kept in step with the code</title>
+<title>Repository Standards - an actual, single source of truth, guarded by AI</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Agents write code faster than anyone can document it. Repository Standards is a framework that keeps specs, decisions and project knowledge next to the code and current with it: spec-driven development, harness rules for AI coding agents and decision records, coupled so that a change to one requires the rest to follow.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Repository Standards">
-<meta property="og:title" content="Repository Standards - everything your project knows, kept in step with the code">
+<meta property="og:title" content="Repository Standards - an actual, single source of truth, guarded by AI">
 <meta property="og:description" content="Specs, decisions and project knowledge live in the repository, next to the code. When one of them changes, the framework makes the rest follow.">
 <meta property="og:url" content="https://repositorystandards.com/">
 <meta property="og:image" content="https://repositorystandards.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Repository Standards - everything your project knows, kept in step with the code">
+<meta property="og:image:alt" content="Repository Standards - an actual, single source of truth, guarded by AI">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
@@ -186,12 +186,13 @@
   .live-adopt{display:flex;width:fit-content;margin:-32px auto 22px;
     box-shadow:0 0 30px -8px rgba(52,211,153,.45);backdrop-filter:blur(6px)}
   .live-adopt b{color:var(--ink);font-weight:700}
-  h1.title{font-size:clamp(38px,6.1vw,74px);line-height:1.02;letter-spacing:-.035em;font-weight:850;margin:0 0 24px}
+  /* the min() keeps "SOURCE OF TRUTH" on one line on a phone */
+  h1.title{font-size:min(clamp(38px,6.1vw,74px),calc((100vw - 48px) / 9));line-height:1.02;letter-spacing:-.035em;font-weight:850;margin:0 0 24px}
   /* The standard promises anyone may demand a plain explanation (EXPLAIN-1), so the page
      honours it: a sticker tucked behind the headline, discovered rather than announced. */
   .stage{position:relative;display:inline-block}
   .stage h1.title{position:relative;z-index:2}
-  .sticker{position:absolute;left:100%;top:50%;margin-top:-34px;z-index:1;cursor:pointer;border:0;
+  .sticker{position:absolute;left:var(--sx,100%);top:var(--sy,50%);margin-top:-34px;z-index:1;cursor:pointer;border:0;
     display:flex;align-items:center;gap:13px;padding:19px 30px 19px 44px;white-space:nowrap;
     color:#170a02;font-family:var(--sans);font-size:21px;font-weight:750;letter-spacing:-.01em;
     background:linear-gradient(96deg,var(--orange),var(--orange-soft));
@@ -202,7 +203,7 @@
     padding-left:50px;
     transform:translateX(2%) rotate(-4.5deg);transform-origin:0 50%;
     box-shadow:0 18px 50px -16px rgba(255,122,47,.75);
-    transition:transform .34s cubic-bezier(.3,1.35,.5,1),background .25s ease,box-shadow .25s ease}
+    transition:transform .34s cubic-bezier(.3,1.35,.5,1),left .34s cubic-bezier(.3,1.35,.5,1),top .34s ease,background .25s ease,box-shadow .25s ease}
   /* A nudge, not a reveal: it is already clickable, so hover only has to acknowledge you. */
   .stage:hover .sticker,.sticker:focus-visible{transform:translateX(calc(2% + 12px)) rotate(-4.5deg)}
   /* And every so often it nudges itself, because a reader who never moves the mouse over it
@@ -224,21 +225,16 @@
     color:var(--ink);box-shadow:0 18px 44px -18px rgba(0,0,0,.75)}
   h1.title,.lede{transition:opacity .22s ease}
   h1.title.fading,.lede.fading{opacity:0}
-  /* Beside a centred headline the sticker needs its own width free on BOTH sides, which the
-     longest headline and longest label only leave above ~1580px. Under that it drops below
-     the headline instead of running off the page. */
-  @media(max-width:1600px){
-    .stage{display:block}
-    .sticker{position:static;transform:none;margin:20px auto 0;border-radius:14px;
-      padding:15px 24px;font-size:17px}
-    .stage:hover .sticker{transform:none}
-    .sticker .ic{width:20px;height:20px}
-  }
+  /* The sticker sits just after the headline's middle line (.l1), placed by placeSticker();
+     where that would run off the window, the script drops it below the headline instead. */
+  .stage.below{display:block}
+  .stage.below .sticker{position:static;transform:none;margin:20px auto 40px;border-radius:14px;
+    padding:15px 26px 15px 44px;font-size:17px}
+  .stage.below:hover .sticker{transform:none}
+  .stage.below .sticker .ic{width:20px;height:20px}
   h1.title .grad{background:linear-gradient(96deg,var(--orange) 6%,var(--orange-soft) 40%,var(--violet-soft) 96%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;
-    display:inline-block;padding-bottom:.09em;animation:shine 9s ease-in-out infinite}
-  @keyframes shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-  @media (prefers-reduced-motion: reduce){h1.title .grad{animation:none}}
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    display:inline-block;padding-bottom:.09em}
   /* Narrower than the headline on purpose: the h1 sets the block's outer edge and the
      subtext reads as sitting inside it, not competing with it. */
   .lede{max-width:770px;margin:0 auto;color:var(--muted);font-size:clamp(16px,1.6vw,18px);
@@ -549,7 +545,7 @@
           Live adoptions: <b id="adoptionCount">0</b>
         </div>
         <div class="stage">
-          <h1 class="title">Everything your project knows,<br><span class="grad">kept in step with the code.</span></h1>
+          <h1 class="title">Actual, single<br><span class="l1">SOURCE OF TRUTH</span><br><span class="grad">guarded by AI</span></h1>
           <button type="button" class="sticker" id="explain" data-on="0" aria-pressed="false">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -564,7 +560,7 @@
           spec-driven development, harness rules for AI coding agents and decision records, and it
           couples them: <b>when one changes, the rest has to be brought in line</b>, and the framework
           enforces that. Product owners, analysts, architects, developers, QA and AI agents all work
-          from <b>the same source of truth</b>.</p>
+          from <b>the same repository</b>.</p>
       </div>
     </div>
   </div>
@@ -1024,7 +1020,7 @@
        said nothing the page had not already said; the obligations are not the section. -->
   <div class="closing">
     <div class="wrap reveal">
-      <p class="oneliner">Everything your project knows, kept in step with the code: specs, decisions and knowledge live in the repository, and when one of them changes, the framework makes the rest follow.</p>
+      <p class="oneliner">An actual, single source of truth, guarded by AI: specs, decisions and knowledge live in the repository, and when one of them changes, the framework makes the rest follow.</p>
       <p class="disclose">Open source, MIT, no build step. The first stable line. The project runs on
         itself, is in use in a few repositories and has at least one external adopter, though not yet
         one with a measured before and after to point at. Every guard here is dependency-free and runs
@@ -1147,11 +1143,11 @@
   // EXPLAIN-1 on the page itself: the same claims, in words that assume nothing
   var HERO = {
     tech: {
-      h1: 'Everything your project knows,<br><span class="grad">kept in step with the code.</span>',
-      lede: 'Repository Standards is a framework that keeps your <b>documentation, specs, decisions and project knowledge in the repository</b>, next to the code. It brings together spec-driven development, harness rules for AI coding agents and decision records, and it couples them: <b>when one changes, the rest has to be brought in line</b>, and the framework enforces that. Product owners, analysts, architects, developers, QA and AI agents all work from <b>the same source of truth</b>.'
+      h1: 'Actual, single<br><span class="l1">SOURCE OF TRUTH</span><br><span class="grad">guarded by AI</span>',
+      lede: 'Repository Standards is a framework that keeps your <b>documentation, specs, decisions and project knowledge in the repository</b>, next to the code. It brings together spec-driven development, harness rules for AI coding agents and decision records, and it couples them: <b>when one changes, the rest has to be brought in line</b>, and the framework enforces that. Product owners, analysts, architects, developers, QA and AI agents all work from <b>the same repository</b>.'
     },
     plain: {
-      h1: 'Your team\'s knowledge<br><span class="grad">stops walking out the door.</span>',
+      h1: 'Your team\'s<br><span class="l1">knowledge stops</span><br><span class="grad">walking out the door.</span>',
       lede: 'Right now what your team knows is scattered across chat, tickets, documents and people\'s heads, and when someone leaves it goes with them. We keep all of it in one folder next to the code: <b>what the app should do, why it was built this way, and who decided</b>. The notes and the code are tied together: change one, and <b>the other has to be updated before the work counts as done</b>. And anyone can write there, not just programmers: product people, testers, consultants, and the AI.'
     }
   };
@@ -1169,8 +1165,23 @@
       setTimeout(function(){
         h1el.innerHTML = copy.h1; ledeEl.innerHTML = copy.lede;
         h1el.classList.remove("fading"); ledeEl.classList.remove("fading");
+        placeSticker();
       }, 220);
     });
+    var stage = sticker.parentNode;
+    function placeSticker(){
+      var l1 = h1el.querySelector(".l1");
+      stage.classList.remove("below");
+      if(!l1){ stage.classList.add("below"); return; }
+      var s = stage.getBoundingClientRect(), r = l1.getBoundingClientRect();
+      var x = r.right - s.left + 18;
+      sticker.style.setProperty("--sx", x + "px");
+      sticker.style.setProperty("--sy", (r.top - s.top + r.height / 2) + "px");
+      if(s.left + x + sticker.offsetWidth + 40 > document.documentElement.clientWidth) stage.classList.add("below");
+    }
+    placeSticker();
+    window.addEventListener("resize", placeSticker);
+    if(document.fonts) document.fonts.ready.then(placeSticker);
   }
 
   // the workflow phase rail: hover switches too, so the content behind a phase costs no click

@@ -7,8 +7,8 @@
 
 ## The one-liner
 
-> Everything your project knows, kept in step with the code: specs, decisions and knowledge
-> live in the repository, and when one of them changes, the framework makes the rest follow.
+> An actual, single source of truth, guarded by AI: specs, decisions and knowledge live in
+> the repository, and when one of them changes, the framework makes the rest follow.
 
 ## Positioning statement
 

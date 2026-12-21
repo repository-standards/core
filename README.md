@@ -2,7 +2,7 @@
 
 <img src="site/og.png" alt="Repository Standards" width="760">
 
-### Everything your project knows, kept in step with the code
+### An actual, single source of truth, guarded by AI
 
 Specs, decisions and project knowledge live in the repository, next to the code.
 **When one of them changes, the framework makes the rest follow.**
