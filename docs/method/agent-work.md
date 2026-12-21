@@ -1,84 +1,52 @@
 # Agent work - what happens without being asked
 
-The standard is AI-led. That is a design decision, and this page is what it means in
-practice: what the agent starts on its own, what it will refuse, and what it will never
-decide for you.
+You should never have to say "remember to write that down". The agent keeps the one source
+of truth current as a side effect of the conversation you were already having.
 
-Read it if you are wondering "do I have to tell it to do that?" The answer is almost always
-no.
+## What it starts on its own
 
-## What starts on its own
-
-| You do this | It does this, unprompted |
-|---|---|
-| describe a feature or a behaviour change | starts the specification loop and asks its questions |
-| change code | works out which capabilities that touches, and updates their specs in the same change |
-| paste meeting notes | extracts them with provenance and flags contradictions with earlier notes |
-| make a decision out loud | writes the record while it is fresh |
-| mention something out of scope | files it in the backlog with its source and what done means |
-| finish a branch | reviews its own diff before you push it |
-| say the repo has no roles roster, or no product doc | offers to build them from what is already there |
-
-You should never have to say "remember to use the process". If you do, the tool's
-description of itself is wrong, and fixing that is the bug - not reminding you to carry it.
-
-## What it will refuse
-
-**Planning against an open question.** It names what is open and who owns it instead. See
-[dev work](dev-work.md) for why that is not obstruction.
-
-**Editing an accepted decision into a different one.** It offers to supersede instead. The
-history of what you believed is the point of having records.
-
-**Writing to a remote database.** It prepares reviewed SQL and hands it to you. This is a
-guard, not a preference - it fires before the command runs.
-
-**Force-pushing a branch somebody else may have pulled.** Same category.
-
-**Merging when the spec and the code disagree.** It will tell you which, and offer to fix
-whichever is actually wrong.
-
-## What it will never decide for you
-
-A trade-off between two people the product serves. Anything with money, legal or safety
-consequences. What the product is for. Whether an idea is worth building.
-
-For each of these it drafts, proposes, and stops. You will see options and a
-recommendation - never a decision presented as already made.
+| You do this | It does this | Where it lands |
+|---|---|---|
+| describe a feature or behaviour | drafts the spec and asks its questions | `specs/<capability>/spec.md` |
+| paste meeting notes or a mail thread | files them with date and source, flags contradictions | `docs/discovery/<topic>/` |
+| make a technical choice out loud | writes the decision record while it is fresh | `docs/decision-records/adr/` |
+| make a product or business call | writes the business decision record | `docs/decision-records/bdr/` |
+| mention something out of scope | files it with its source and what done looks like | `docs/backlog.md` |
+| float a "what if" | captures the idea, with no spec and no promise | `docs/ideas/` |
+| say the work is done | makes spec, code and tests agree, removes the plan and tasks | the spec and the code |
+| get ready to push | runs the local checks and reads its own diff first | fixes on your branch |
 
 ## How it asks
 
-Questions arrive in a batch, with what it already worked out, so you are answering rather
-than being interviewed:
+It drafts first and asks second. The questions come one at a time, each with a recommended
+answer you can accept by saying yes.
 
-> Drafted the spec from the code and the kickoff notes. Three things I could not settle:
->
-> 1. Repricing on a date change - pay the difference, or hold the original price?
-> 2. A cut-off before check-in, or none?
-> 3. Partial failure - dates freed, payment declined - who holds the booking, and for how long?
->
-> Everything else came from the existing cancellation rules.
+It only asks what it could not work out from the code, the specs, the decision records and
+your notes. "Decide that later" is an answer too, and it is recorded as one.
 
-The **everything else** line matters. It tells you what it assumed, so you can catch a wrong
-assumption rather than only answering what it thought to ask.
+## What it will refuse
 
-## What it does when you are not there
+- **Planning or building on an open question.** It tells you what is open and who owns it.
+- **Rewriting an accepted decision.** It writes a new record that supersedes the old one.
+  The old text stays.
+- **Writing to a remote database, force-pushing, or changing CI secrets.** A hook stops the
+  command before it runs.
+- **Writing down your decisions without asking you.** The roles, the product frame and a
+  spec's requirements wait for your answer.
 
-Nothing irreversible. It drafts, it files, it flags. Anything that publishes, deletes,
-spends or writes to something shared stops and asks - even mid-task, even if that is
-annoying.
+## What stays yours
 
-If it hits a genuine gap in the standard itself - an instruction that is unclear, a case
-nobody thought about - it records it rather than guessing quietly, and it can offer to
-report it upstream. With your consent, never without.
+What the product is for. A trade-off between two kinds of user. Anything with money, legal
+or safety consequences. Whether an idea is worth building.
 
-## The part people find strangest
+For these the agent drafts, recommends and stops. You see options, never a decision
+presented as already made.
 
-**It will tell you when it made a mistake, including one from earlier in the same session.**
-A wrong claim it made, a check it thought was passing, an assumption that turned out false.
-This is deliberate: a tool that quietly corrects itself is a tool whose earlier statements
-you cannot trust, and this whole project is an argument for writing down what is actually
-true.
+## When it is unsure
 
-The same applies to what it cannot do. "I could not verify that" is a real answer here, and
-it is worth more than a confident guess.
+"I could not verify that" is a real answer here, and it is worth more than a confident
+guess. When something is still unknown, the agent marks it as unknown in the file. It does
+not fill the gap with something plausible.
+
+Want the phrases that trigger each of these? See
+[Anyone - find your situation](working-with-specs.md).

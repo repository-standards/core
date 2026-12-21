@@ -1,89 +1,97 @@
 # I am rolling this out - tech lead, architect, consultant
 
-You are the person who decides that a team or a client works this way, and who then has to
-make it true across more than one repository, usually while doing the actual work as well.
+You bring a team or a client onto one source of truth, and you get something to point at:
+a number per repository, a plan in small waves, and a record of every decision that explains
+itself when you are not in the room.
 
-This page is for that job: the order to do it in, what to say to people who did not choose
-this, and where it goes wrong.
-
-## Do not start with the greenfield repo
-
-Start with a **real** one. A clean scaffold proves nothing to anyone and convinces nobody,
-because the objection you will get is "that is fine for a new project".
-
-Pick a repository that is genuinely messy but that you know well, and run the assessment
-without changing anything:
+## What you can say to the agent
 
 ```
 > score this repo against repositorystandards.com - count the work, do not do it
 ```
 
-You get a number and a list. That is the artefact you take into the conversation, and it
-works because it is about their code rather than about a methodology.
+The repository is measured as it is. You get a number and a list, and nothing is changed.
 
-## What to say to a sceptical team
+```
+> assess this repo against the standard - what is here, what is missing, what is risky. Do not change anything yet
+```
 
-The three objections come in the same order every time.
+A fuller read of the repository with concrete recommendations. Still no edits.
 
-**"We already have documentation."** Ask when the wiki was last true. Not last edited - last
-true. The point of this is not more documentation; it is documentation a guard fails the
-build over, so it cannot quietly stop being true.
+```
+> bring this repo onto the standard - read what is here first, and show me the plan before you change anything
+```
 
-**"This is overhead."** Show the profile split. A solo repository carries `core` and nothing
-else - no sprints, no journeys, no research, no pull request template. Ceremony arrives with
-team size and not before, and a deviation is legal when it is recorded.
+The adoption starts with a short round of questions, then proposes the work in waves you can review one at a time.
 
-**"We do not have time to write specs."** They are already writing them, in tickets that get
-closed and forgotten. The difference is where it lands and whether anything checks it. And
-in practice the specification is written by the agent from what they say, not typed by them.
+```
+> turn the assessment findings into backlog items, ordered by risk
+```
 
-## Roll it out in waves, never in one pass
+Everything found and not yet fixed becomes a row in `docs/backlog.md`, so the gap is visible, not forgotten.
 
-A brownfield repository gets read first, then walked back in waves. Do not let anyone
-attempt a big-bang alignment - it produces an enormous pull request nobody can review, and
-the review is where the value was.
+```
+> we have no separate ops repo, so the runbooks gate lands differently here - record the deviation
+```
 
-The sequence that works:
+The difference is written down as a decision in that repository, and it survives later updates.
+
+```
+> we don't have a roster
+```
+
+`roles-write` interviews for the real actors, or reconstructs candidates from the code, and fills in `docs/roles.md`.
+
+```
+> update me to the latest
+```
+
+`update-to-latest` applies only what changed since the repository last aligned, and keeps its recorded deviations.
+
+## Start with a real repository
+
+Not a clean scaffold. A new project convinces nobody, because the objection is always "fine
+for a new project".
+
+Pick a repository that is messy but that you know well, and score it without changing
+anything. The number is about their code, not about a methodology, and that is why it
+works in the room.
+
+## Roll it out in waves
+
+Never in one pass. A big-bang alignment is a pull request nobody can review.
 
 1. **Assess only.** No changes. Everyone sees the number.
-2. **The entry file and the guards.** `AGENTS.md`, the scripts, the workflows. This is small,
-   and from here the claim is measurable.
-3. **The roles and the product doc.** Before any spec, because a spec that cannot name who
-   it serves is the failure mode you are trying to prevent.
-4. **Specs for the capabilities you are already changing.** Never all of them. The ones with
-   work in flight get written by the people doing that work.
-5. **The backlog absorbs the rest.** Everything you found and did not fix becomes a row with
-   a source, so the gap is visible rather than forgotten.
+2. **The entry file and the guards.** `AGENTS.md`, the scripts, the workflows. Small, and
+   from here the claim is measurable.
+3. **The roles and the product doc.** Before any spec, so every spec can name who it
+   serves.
+4. **Specs for what is already changing.** Never all of them. The people doing the work
+   write the ones with work in flight.
+5. **The backlog takes the rest.** Each finding becomes a row with its source.
 
-Waves two through five each land as their own pull request. If a wave is too big to review,
-it was too big to trust.
+Each wave is its own pull request. More on this in the [adoption guide](adoption.md) and
+[the repository assessment](repo-assessment.md).
 
-## Across several repositories
+## What a sceptical team will say
 
-The standard is the same everywhere; what differs is the profile and the stack.
+**"We already have documentation."** Ask when the wiki was last true. Not last edited -
+last true. Here a check fails the build when the spec and the code part ways.
 
-Do not fork it per client. A local deviation is a **recorded** decision in that repository -
-a superseding record saying what you did differently and why - which survives an update. A
-forked standard does not: the next version arrives and nobody can tell your changes from the
-drift.
+**"This is overhead."** A solo repository carries the core and nothing else. Sprints and
+the rest arrive with team size, and a deviation is fine when it is recorded.
 
-If you work in one technology repeatedly, the stack layer is where your technology opinions
-belong, and it updates independently of the core.
+**"We have no time to write specs."** They already write them, in tickets that get closed
+and forgotten. Here the agent writes the spec from what they say, and something checks it.
 
-## The two mistakes to avoid
+## Two mistakes to avoid
 
-**Adopting into a repository nobody is actively working on.** Nothing will exercise the loop,
-the specs will be written once from the code and never touched, and in three months you will
-have proved that the standard produces stale documents. Adopt where the work is.
+**Adopting where nobody is working.** The specs get written once and never touched. Adopt
+where the work is.
 
-**Being the only person who knows how it works.** If every question routes through you, you
-have added a bottleneck and called it a standard. The test is whether somebody who was not in
-the room can open the repository and act - which is what the rest of this section is for.
+**Being the only one who knows how it works.** If every question goes through you, you
+added a bottleneck. The test is whether someone who was not in the room can open the
+repository and act.
 
-## What you get to point at
-
-A number per repository, produced by a script rather than by an opinion. A decision log that
-explains the shape of each project without you being in the meeting. And, for the person who
-signs off but cannot read a diff, a green check that means something specific and checkable.
-
-That last one is usually why this gets adopted at all.
+Across several repositories, do not fork the standard per client. Record the local
+difference in that repository and keep taking updates.

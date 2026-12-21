@@ -1,185 +1,101 @@
 # Product work - if you decide what it should do
 
-You own **what should be true, and for whom**. You do not need to know how it is built, and
-you should not be asked to.
+You say what the product should do, in your own words, and it stays written down in one
+place that the code is checked against. No second board to update, and nothing you have to
+approve without being able to read it.
 
-This page is what you actually do, in order, with the sentences you type and the questions
-you will get back.
+## What you can say to the agent
 
-## Your first move is always the same
-
-Say what you want to exist, and describe it as behaviour - not the screen, not the
-implementation, not the ticket:
+Describe behaviour, not screens. "A guest can move their dates without calling support"
+leaves room for a better answer than "add a button".
 
 ```
-> new feature: guests should be able to change their booking dates themselves
+> we need guests to be able to change their booking dates themselves
 ```
 
-The words **new feature** are there for you, not for the agent - they make it obvious you are
-asking for something rather than thinking aloud. All of these open the same loop, so use
-whichever is how you actually talk:
+`spec-specify` writes `specs/<capability>/spec.md` and goes straight into the questions only you can answer.
 
 ```
-> new story: a guest can change their dates without calling support
-> write the spec for date changes - guests move their own booking dates
-> we need guests to be able to move their booking dates
-> guests should be able to change their booking dates themselves
+> answer the open questions before we plan it
 ```
 
-"Feature", "story" and "spec" are the same request here. The last one is not a command you
-have to learn - a capability's specification is simply what the repository calls the written
-form of a feature, and you will see the word on the file you get back.
-
-That is a complete instruction, whichever form you used. Nothing else is required from you
-yet. The agent works out whether this capability already exists, reads anything from
-meetings on the subject, drafts what it can, and comes back with the questions only you can
-answer.
-
-**What you get back within a minute** is a draft specification at
-`specs/booking-changes/spec.md`, marked as still in refinement, with every gap written into
-it as a named blocker - a question, a missing decision, a missing design, a missing
-credential - each with an owner. Nothing is hidden and nothing is guessed.
-
-**Say what should happen, not how.** "Add a button to the booking page" describes a
-solution. "A guest can move their dates without calling support" describes the thing you
-actually want, and leaves room for a better answer than a button.
-
-## What the agent will ask you, and why
-
-It asks about exactly one class of thing: **decisions only you can make.** It will not ask
-you which library to use, and it will not ask you to approve a design pattern.
-
-Real examples of what comes back:
-
-> If a guest moves a booking to a more expensive week, do they pay the difference or keep
-> the original price?
-
-> Can a guest change a booking that starts tomorrow, or is there a cut-off?
-
-> When a change fails halfway - dates freed, payment declined - who is the booking held
-> for, and for how long?
-
-That third one is the kind of question that usually surfaces in production. Getting it in
-writing before anything is built is most of the value here.
-
-## The four answers you are allowed to give
-
-**A decision.** The normal case.
-
-```
-> they pay the difference, always, and we show it before they confirm
-```
-
-**A deferral, with an owner.** Perfectly valid, and it is recorded rather than lost:
-
-```
-> the cut-off is Maja's call, not mine - hold that question and tell me when it starts
-> blocking the work
-```
-
-**"I do not know yet."** Also valid. It becomes a visible open item.
-
-```
-> no idea about partial failures, we have never had one - flag it, we will decide when it matters
-```
-
-**A question back.** You are allowed to not understand something:
-
-```
-> what does "idempotent" mean here and does it change anything for a guest?
-```
-
-## What you must never be asked to do
-
-**Approve something you cannot read.** Any spec, any decision, any acronym - ask for it in
-plain language with an example, and you will get one:
-
-```
-> explain the booking-changes spec to me in plain language, with an example
-```
-
-**Guess at a technical trade-off.** If a question feels like it is about how rather than
-what, say so - it is routed to the technical side rather than dropped:
-
-```
-> that sounds like a technical call, not mine - decide it and record why
-```
-
-**Remember a command.** There are none. Describe the situation.
-
-## The work itself - backlog, sprints, when it lands
-
-Writing behaviour is half the job. The other half is knowing what is owed, what somebody
-picked up, and when it lands - three files with their own page:
-[backlog, sprints, timeline](tracking-work.md).
-
-The one habit worth forming now: when something surfaces mid-conversation and it is not this
-change, say so and keep going.
-
-```
-> the export dies when it times out, there is no retry - not fixing it in this change,
-> write it down so we do not lose it
-```
-
-## Checking on things without asking a person
-
-```
-> what is blocking booking-changes from being built?
-```
-
-> One open item: the change cut-off, waiting on a business decision (Maja). Everything
-> else is settled and it is ready otherwise.
-
-The specification **is** the status report. There is no separate board to read and no
-standup needed to find out what is stuck - and because a script decides when something is
-ready rather than a person, "ready" means the same thing every time.
-
-## When two users want opposite things
-
-This is the situation the standard cares most about, because it is the one that normally
-gets resolved silently by whoever writes the code.
-
-```
-> hosts want instant confirmation, guests want a cooling-off period - these conflict
-```
-
-The agent will not pick. It writes a **business decision record**: what was chosen, who it
-favours, what it costs the other side, and what would make you revisit it. A year later
-somebody will ask why the product behaves that way, and the answer will be a file rather
-than a guess.
-
-## Things you should say that people usually do not
-
-**When something changes in the business, not the code.** New facts age the specification
-just as fast as new features:
-
-```
-> the provider settles refunds at T+3, not same day - update whatever this affects
-```
-
-**When a meeting happened.** Drop the notes; do not summarise them first:
+`spec-clarify` asks one question at a time, each with a recommended answer, and writes every answer into the spec.
 
 ```
 > notes from today's pricing meeting: <paste>
 ```
 
-You get an extract with its date and source, and anything contradicting an earlier meeting
-is flagged rather than quietly overwritten. Later, when a spec is written, nobody re-asks
-you what that meeting already settled.
-
-**When you have an idea that may go nowhere.** It gets a file and no ceremony:
+`discovery-digest` files them under `docs/discovery/<topic>/` with their date and source, and flags anything that contradicts an earlier note.
 
 ```
-> idea: let hosts pre-approve repeat guests so the second booking skips review
+> we decided to drop the free tier
 ```
 
-No specification, no decision record, no backlog item until you say it is worth building.
-And if it dies, the reason stays written down, so the next person to have the same idea
-finds out what happened.
+`bdr-write` drafts a business decision record in `docs/decision-records/bdr/`, so the reason outlives the meeting.
 
-## What you get out of this
+```
+> what if we let hosts pre-approve repeat guests?
+```
 
-A specification per capability that says what the product does today, in language you can
-read, with every open question named and owned. A decision log that answers "why is it like
-this". And a guarantee, enforced by a check rather than by goodwill, that the code and that
-description cannot drift apart without somebody being told.
+`idea-write` captures it in `docs/ideas/` - no spec and no backlog item until you say it is worth building.
+
+```
+> btw the export is broken - not now, but do not lose it
+```
+
+`add-to-backlog` files one row in `docs/backlog.md` with its source and what done looks like, and you carry on.
+
+```
+> show me the backlog
+```
+
+`show-backlog` builds the repository's dashboard and gives you the page and the headline numbers.
+
+```
+> when does billing ship?
+```
+
+`timeline-update` reads the sprints and updates `docs/sprints/TIMELINE.md`, labelling every number as measured or estimated.
+
+## Answering its questions
+
+The agent asks about one kind of thing: decisions only you can make. Whether a guest pays
+the difference when they move to a pricier week. Whether there is a cut-off before check-in.
+It will not ask you to pick a library.
+
+You have four good answers:
+
+- **A decision.** "They pay the difference, and we show it before they confirm."
+- **A deferral.** "That is Maja's call - hold it." It is recorded with an owner.
+- **"I do not know yet."** It stays in the spec as a visible open question.
+- **A question back.** "Explain that in plain language, with an example." You always get one.
+
+If a question sounds technical, say so. It goes to the technical side and the reason is
+recorded.
+
+## Seeing where things stand
+
+The spec is the status report. Ask:
+
+```
+> what is blocking booking-changes from being built?
+```
+
+You get the open items and who owns each. Nothing is planned or built while a question is
+still open, so "ready" means the same thing every time.
+
+For what is owed, what is in progress and when it lands, see
+[backlog, sprints, timeline](tracking-work.md).
+
+## Two habits worth forming
+
+**Tell it when the business changes, not just the product.** "The provider settles refunds
+at T+3, not same day" changes specs as surely as a new feature does.
+
+**Say it when two users want opposite things.** Hosts want instant confirmation, guests want
+a cooling-off period. The agent will not pick for you. Once you decide, the record says who
+it favours, what it costs the other side and what would make you revisit it.
+
+If the repository has never said what the product is or who it is for, start there: "we
+never wrote down what this app actually does" fills in `docs/PRODUCT.md`, and "we don't
+have a roster" fills in `docs/roles.md`.
