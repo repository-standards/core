@@ -1655,7 +1655,7 @@ function loadRules() {
   if (!specPage || !existsSync(specPage.src)) return new Map();
   const spec = readFileSync(specPage.src, "utf8");
   const rules = new Map();
-  const re = /^- \*\*(R\d+)\.\*\*\s([\s\S]*?)(?=\n- \*\*R\d+\.\*\*|\n## |\n*$)/gm;
+  const re = /^- \*\*(R\d+)\.\*\*\s([\s\S]*?)(?=\n- \*\*R\d+\.\*\*|\n\n|\n## |\n*(?![\s\S]))/gm;
   let m;
   while ((m = re.exec(spec))) rules.set(m[1], m[2].replace(/\s+/g, " ").trim());
   return rules;
@@ -1665,7 +1665,7 @@ const RULES = loadRules();
 // The first sentence carries the obligation; the rest qualifies it. Abbreviations like
 // "e.g." are not sentence ends, so require the next character to open a new one.
 function firstSentence(text) {
-  const m = text.match(/^[\s\S]*?[.:](?=\s+[A-Z`(])/);
+  const m = text.match(/^[\s\S]*?\.(?=\s+[A-Z`(])/);
   return (m ? m[0] : text).trim();
 }
 
