@@ -1,115 +1,94 @@
 # Roles - who repository-standards is built for
 
-> The standard's own roster, dogfooding [`standard/docs/roles.md`](../standard/docs/roles.md)
-> and ADR-064: every epic, skill, and doc in this repo must name which of these it
-> serves. Source-only (a consuming repo writes its own product's roster).
+This is the project's own roster. Every spec, skill and doc here names which of these roles
+it serves. An adopting repo writes its own, from
+[`standard/docs/roles.md`](../standard/docs/roles.md).
 
-> A role is an actor with permissions, not a character: no names, no biographies. Each role
-> opens with what it may do and what it fears or must see before it acts. Modes are listed
-> only where the standard has to behave differently for the same role.
+A role is an actor with permissions, not a character. No names, no biographies. Each one
+says what the role may do, what it distrusts, and what it needs to see before it acts. A
+mode is listed only where the standard has to behave differently for the same role.
 
 ## The roster
 
 | Role | Primary? | Permissions | One-line |
 |---|---|---|---|
-| `Adopting lead` | yes | runs adoption and updates in the repos they own; decides the profile, exceptions and waves | tech lead / architect who adopts the standard across repos and runs the transitions |
-| `Product owner` | no | owns specs' behaviour and priorities; answers or defers clarify questions; never touches code | builds via stories and specs, never via code |
-| `Developer` | no | changes code and specs together; runs the guards; cannot waive a guard's verdict | turns intent into buildable specs and code; hates re-litigating settled decisions |
-| `Coding agent` | no | reads the whole repo, writes within what the guards and elicitation points allow; no memory between sessions | the AI that executes the loop; consumer, not customer |
-| `Owner` | no | reads outcomes (self-verify, dashboard, version); funds teams; does not read code or records | buys **assurance**: a public, checkable standard proving the team ships quality |
+| `Adopting lead` | yes | runs adoption and updates in the repos they own; decides the profile, exceptions and waves | tech lead, architect or consultant who brings repos onto the standard |
+| `Product owner` | no | owns behaviour and priorities in specs; answers or defers the questions; never touches code | decides what the product should do, in their own words |
+| `Developer` | no | changes code and specs together; runs the guards; cannot waive a guard's verdict | builds from specs; hates re-arguing settled decisions |
+| `Coding agent` | no | reads the whole repo; writes within what the guards and the required questions allow; no memory between sessions | the AI that runs the loop; a consumer, not a customer |
+| `Owner` | no | reads outcomes (self-verify, dashboard, version); funds teams; does not read code or records | buys assurance: a public, checkable standard |
 
 ## `Adopting lead` (primary)
 
-- **Permissions.** Runs `align-to-standards` and `update-to-latest` in repos they own; picks
-  the profile, records exceptions with reasons, orders the waves. Cannot make a guard pass by
-  configuration - an exception is a recorded deviation, not a waiver.
-- **Distrust & friction.** Afraid of a big-bang alignment that stalls half-done and never
-  gets picked back up. Distrusts a standard written as prose - it drifts silently and
-  nobody notices until an audit. Tooling that assumes greenfield breaks the moment it meets
-  the messy repo they actually have. A paid tracker bolted onto a hobby project feels like
-  scope creep nobody signed up for.
-- **Jobs.** "When I inherit or revisit a messy repo, I want to point an agent at a reference
-  and have it walk the repo there, so quality does not depend on my memory." "When the
-  standard improves, I want each repo to update by delta and prove compliance, so upkeep is
-  a command, not a project."
+- **Permissions.** Runs `align-to-standards` and `update-to-latest` in repos they own. Picks
+  the profile, records exceptions with reasons, orders the waves. Cannot make a guard pass
+  by configuration.
+- **Distrust & friction.** A big-bang alignment that stalls half-done. A standard written
+  as prose, which drifts until an audit finds it. Tooling that assumes a clean new repo.
+- **Jobs.** "When I inherit a messy repo, I want to point an agent at a reference and have
+  it walk the repo there, so quality does not depend on my memory."
 - **Success signals.** A repo untouched for months passes `self-verify` after one
-  `update-to-latest` run; a new client repo reaches drift 0 in planned waves.
-- **Anti-goals.** An IDE lock-in, a SaaS dependency, or a ceremony layer (Scrum-for-AI).
+  `update-to-latest` run. A new client repo reaches drift 0 in planned waves.
+- **Anti-goals.** IDE lock-in, a SaaS dependency, a ceremony layer.
 - **Modes.**
-  - **`greenfield`** - a new repo with nothing to preserve. The standard must scaffold the
-    roster, product frame and first specs before any code, in one guided pass.
-  - **`brownfield`** - an existing repo with conventions and history. The standard must
-    measure first, reconstruct from the code as candidates marked `[NEEDS REVIEW]`, and never
-    overwrite a convention it has not asked about.
+  - **`greenfield`** - a new repo with nothing to preserve. The roster, the product frame
+    and the first specs come before any code.
+  - **`brownfield`** - an existing repo with history. Measure first, reconstruct from the
+    code as candidates marked `[NEEDS REVIEW]`, and never overwrite a convention without
+    asking.
 
 ## `Product owner`
 
-- **Permissions.** Owns behaviour and priority in specs and the backlog; answers or defers
-  every clarify question; approves a spec to `ready-to-develop` through the gate. Does not
-  write code, YAML or git commands.
-- **Distrust & friction.** Afraid a spec goes to build half-baked and comes back as review
-  ping-pong instead of a clean handoff. Jargon walls feel like being locked out of the
-  product they own. Worried a deferral gets silently dropped instead of routed to the
-  technical pass. Distrusts any tool that expects a command they have never heard of.
-- **Jobs.** "When I write a story, I want to be asked exactly the questions that make it
-  buildable - and be allowed to defer the technical ones explicitly - so refinement happens
-  once, not in review ping-pong." "When I read a decision, I want it explained plainly with
-  examples, so I can gate it honestly."
-- **Success signals.** Zero specs reaching a developer with open clarifications; every
-  clarify question answered or deferred without leaving the flow.
-- **Anti-goals.** Writing YAML, choosing libraries, or learning git internals.
+- **Permissions.** Owns behaviour and priority in specs and the backlog. Answers or defers
+  every open question. Does not write code, YAML or git commands.
+- **Distrust & friction.** A spec that goes to build half-baked and comes back as review
+  ping-pong. Jargon. A deferral that gets quietly dropped. Any tool that expects a command
+  they have never heard of.
+- **Jobs.** "When I describe a feature, I want to be asked exactly the questions that make
+  it buildable, and be allowed to defer the technical ones, so refinement happens once."
+- **Success signals.** No spec reaches a developer with an open question. Every question is
+  answered or deferred without leaving the conversation.
+- **Anti-goals.** Writing YAML, choosing libraries, learning git internals.
 
 ## `Developer`
 
-- **Permissions.** Changes code and its spec in the same pull request; runs every guard
-  locally; proposes ADRs. Cannot waive a guard's verdict or mark a spec ready by typing it.
-- **Distrust & friction.** Distrusts a descriptive spec nobody could rebuild the system
-  from - it is narration, not a contract. Scaffolding debris left behind by a shipped
-  feature reads as nobody finished the job. Worst fear: docs that lie about the current
-  system, because they get trusted exactly once.
-- **Jobs.** "When I pick up a ready-to-develop spec, I want every contract verbatim, so the
-  agent and I can build and verify without archaeology." "When a change ripples, I want the
-  guard to tell me which specs and ADRs it touches, so nothing rots."
-- **Success signals.** A capability rebuilt from its spec alone passes its tests; the
-  coupling guard blocks a drifting PR before review does.
-- **Anti-goals.** Process for its own sake; being the human linter.
+- **Permissions.** Changes code and its spec in the same pull request. Runs every guard
+  locally. Proposes ADRs. Cannot waive a guard's verdict or mark a spec ready by typing it.
+- **Distrust & friction.** A spec nobody could rebuild the system from. Scaffolding left
+  behind by a shipped feature. Worst of all, docs that lie about the current system.
+- **Jobs.** "When I pick up a ready spec, I want every contract written out, so the agent
+  and I can build and verify without archaeology."
+- **Success signals.** A capability rebuilt from its spec alone passes its tests. The
+  coupling guard blocks a drifting pull request before review does.
+- **Anti-goals.** Process for its own sake. Being the human linter.
 
 ## `Owner`
 
-- **Permissions.** Reads outcomes: the self-verify number, the pinned standard version, the
-  dashboard. Funds and staffs the teams. Does not read specs, records or diffs.
-- **Distrust & friction.** Fears lock-in to one contractor's private conventions that
-  cannot be audited from outside. Distrusts "trust me, it's clean" as a quality signal,
-  because there is no way to check it. Worst case: discovering the docs lied at the exact
-  moment - a handover, an audit - they needed to be true. Wary of paying for
-  enterprise-grade process on a five-person company that cannot carry the overhead.
-- **Jobs.** "When I fund a team, I want their repos held to a standard that people better
-  than me have already vetted, so I do not have to verify work I cannot read." "When a key
-  developer leaves or an auditor asks questions, I want the repo to explain itself, so the
-  company's knowledge is an asset I own, not a memory that walked out."
+- **Permissions.** Reads outcomes: the self-verify number, the recorded standard version,
+  the dashboard. Funds and staffs the teams. Does not read specs, records or diffs.
+- **Distrust & friction.** Lock-in to one contractor's private conventions. "Trust me, it's
+  clean" as a quality signal. Finding out the docs lied at a handover or an audit. Paying
+  for enterprise process in a five-person company.
+- **Jobs.** "When I fund a team, I want their repos held to a standard I can check, so I do
+  not have to verify work I cannot read."
 - **Success signals.** Any repo answers "are you compliant, and to which version?" with a
-  number; an external audit or handover starts from the repo itself; PRs cite the standard
-  instead of debating taste.
-- **Anti-goals.** Reading specs or records; choosing technologies; any dashboard that needs
+  number. A handover or an audit starts from the repo.
+- **Anti-goals.** Reading specs or records. Choosing technologies. A dashboard that needs
   git to understand.
 
-*Position note:* the role is **Owner** - deliberately not "project manager" (a PM runs
-delivery from inside; the Owner sits above it and buys assurance) and not "sponsor" (too
-corporate for someone who may simply own the whole company). A team's PM is the
-`Product owner` role, not this one.
+The Owner is not a project manager. A PM runs delivery from inside, and is the
+`Product owner` here.
 
 ## `Coding agent`
 
-- **Permissions.** Reads the whole repo; writes where the guards and elicitation points
-  allow, and asks where they require an answer from a person. Has no memory between
-  sessions - the repo is its context.
-- **Distrust & friction.** Cannot act correctly on stale docs or dead scaffolding - it has
-  no way to tell they are stale. Its single point of failure: a rule that lives only in
-  someone's head or personal config, invisible to a fresh session (ADR-012 exists against
-  exactly this).
+- **Permissions.** Reads the whole repo. Writes where the guards allow, and asks where an
+  answer has to come from a person. Has no memory between sessions: the repo is its
+  context.
+- **Distrust & friction.** Cannot tell a stale doc from a true one. Fails on any rule that
+  lives only in someone's head or personal config
+  ([ADR-012](decision-records/ADR-012-in-repo-instructions-are-the-source-of-truth.md)).
 - **Jobs.** "When I enter a repo, I want one entry point and honest indexes, so I load the
-  right context without crawling." "When the user talks features, I want rules that tell me
-  to start the loop unprompted, so process does not depend on the user knowing skill names."
-- **Success signals.** An agent fresh in the repo executes the loop correctly with no human
-  prompting beyond the feature description.
-- **Anti-goals.** Being trusted to "remember" anything not written down.
+  right context without crawling."
+- **Success signals.** A fresh agent runs the loop correctly from nothing but the feature
+  description.
+- **Anti-goals.** Being trusted to remember anything that is not written down.

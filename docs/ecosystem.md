@@ -1,73 +1,79 @@
 # How it fits together
 
-Two kinds of repository, one machine. The core keeps specs, decisions and
-knowledge coupled to the code; a stack adds what is true for one technology.
-Think navigation and maps: the core is the navigation engine - it knows HOW to
-guide a repo (read the checklist,
-compare, propose waves, verify, count drift). A stack is a map pack - it knows
-WHAT is true for one technology (the picks, the reference configs, the
-migration notes). The engine never contains a street; the map never recalculates
-a route. Adding a technology means adding a map, never a second engine.
+There are two kinds of repository. The **core** keeps specs, decisions and knowledge in one
+place, coupled to the code. A **stack** adds what is true for one technology.
+
+Think of navigation and maps. The core is the navigation: it knows how to guide a
+repository, compare, propose waves, verify and count drift. A stack is a map: the picks,
+the reference configs and the migration notes for one technology. Adding a technology
+means adding a map, never a second engine.
 
 ## The pieces
 
 | Repo | Role | Carries |
 |---|---|---|
-| [repository-standards](https://github.com/repository-standards/core) | the engine and the methodology (Layer 1) | `SPEC.md` (the numbered rules), the shipped tree (`standard/`), the align router and its phases, `self-verify`, the stack registry (`stacks.json`) |
-| [repository-standards/node](https://github.com/repository-standards/node) | a map pack (Layer 2, Node/TS) | `stack.manifest.json` (what compliant means), `DECISIONS.md` (why), `starter/` (the working reference), `ADAPTING.md` (how to migrate from theirs to ours) |
+| [repository-standards/core](https://github.com/repository-standards/core) | the method and the engine | `SPEC.md` (the numbered rules), the shipped tree (`standard/`), the align skill, `self-verify`, the stack registry (`stacks.json`) |
+| [repository-standards/node](https://github.com/repository-standards/node) | the Node/TypeScript stack | `stack.manifest.json` (what compliant means), `DECISIONS.md` (why), `starter/` (a working reference), `ADAPTING.md` (how to get from yours to ours) |
 
-Officialdom is the registry: the router reads only `stacks.json`, so a stack is
-official exactly when the core lists it - wherever else lookalikes live.
+A stack is official when the core lists it in `stacks.json`. The align skill reads only
+that file.
 
 ## What a run looks like
 
-Everything starts from the core - one entry point, always:
+Everything starts from the core.
 
-- **Greenfield with a stack.** "greenfield with node" -> the router runs the
-  greenfield interview (product, roles, first records), degits the stack's
-  `starter/`, copies `stack.manifest.json` in. Born aligned to both layers.
-- **Brownfield.** The router detects the technology from the repo's own
-  evidence (`package.json`, `pyproject.toml`, ...), offers the registered
-  practices, then walks the repo there in waves - protection first
-  (supply-chain policy, pins), then code-shaping (lint, strictness), then proof
-  (test tiers), then automation (CI). Every conflict resolves through the
-  stack's `ADAPTING.md`; every wave closes with the repo's own build green.
-- **No registered stack for your technology?** The router says so plainly,
-  offers a researched best-practices document shaped like the node DECISIONS
-  (dated, sourced) as the repo's own record - and then offers, with your
-  consent, to file a **stack request** issue on the core repo so the demand is
-  counted (ADR-021). Layer 1 continues unchanged.
-- **Ever after.** The adopted repo carries both manifests; `self-verify`
-  reports one drift number across both layers. Drift 0 means aligned - to the
-  method and to the stack.
+```
+> adopt this new repo to repositorystandards.com
+```
 
-## Plugging a new stack in
+**A new repo with a stack.** The agent runs the interview (product, roles, first decision
+records), copies in the stack's `starter/` and its `stack.manifest.json`. The repo is born
+aligned to both.
 
-A stack repo is four data files and a heartbeat - no procedures, no engine:
+```
+> bring this repo onto the standard - read what is here first, and show me the plan before you change anything
+```
 
-1. `stack.manifest.json` - the core manifest's schema plus `technology` and the
-   core it belongs to (`registry` pointer) - the linkage is discovery metadata, never a version requirement (ADR-022).
-2. `DECISIONS.md` - per axis: the pick, a short why, the escape hatch.
-3. `starter/` - a working, boot-verified reference; its CI keeps the claim a
-   pulse, not a plaque.
-4. `ADAPTING.md` - per-entry migration notes: the target repo already has
-   something in this spot; how do we get from theirs to ours without breaking
-   their build?
+**An existing repo.** The agent detects the technology from the repo itself
+(`package.json`, `pyproject.toml` and the like), offers the registered stack, and walks the
+repo there in waves: protection first (supply-chain policy, pins), then lint and
+strictness, then tests, then CI. Conflicts are resolved through the stack's `ADAPTING.md`,
+and every wave ends with your own build green.
 
-Then one line in the core's `stacks.json` - the owner merges it, and the router
-starts offering the stack. The policy that keeps this from becoming a generator
-graveyard: one stack per technology; variation is a profile or a subtractive
-adoption mode, never a sibling repo; a stack keeps a named owner and a live
-boot CI or is delisted.
+**No stack for your technology.** The agent says so. It offers a researched best-practices
+document as the repo's own record and, with your consent, files a stack request on the
+core repo so the demand is counted
+([ADR-021](decision-records/ADR-021-adoption-feeds-the-standard.md)). The core part of the
+adoption carries on unchanged.
+
+**Afterwards.** The repo carries both manifests, and `self-verify` reports one drift number
+across both.
+
+## Adding a stack
+
+A stack repository is four things, and no engine:
+
+1. `stack.manifest.json` - the same schema as the core manifest, plus `technology` and a
+   pointer back to the registry. The link is for discovery, never a version requirement
+   ([ADR-022](decision-records/ADR-022-stacks-linked-not-version-locked.md)).
+2. `DECISIONS.md` - per topic: the pick, a short why, the way out.
+3. `starter/` - a working reference that its own CI boots.
+4. `ADAPTING.md` - per entry: the target repo already has something here, so how do we get
+   from theirs to ours without breaking their build?
+
+Then one line in the core's `stacks.json`. Once that is merged, the align skill starts
+offering the stack.
+
+The policy: one stack per technology. Variation is a profile or an adoption mode inside
+the stack, never a sibling repo. A stack keeps a named owner and a live boot CI, or it is
+delisted.
 
 ## Sites
 
-The same split, applied to the web: every repo in the ecosystem may carry its
-own site - its own landing, its own docs, in its own scope (the core sells the
-method; a stack sells its picks and its starter). The FORM is shared the only
-safe way: the generator lives in the core, and a repo describes its site as
-data (`site/site.config.json`: brand, top bar, page map) - one form, many sites,
-zero copied generators. The top-bar switcher spans them all; with the org's
-path model each site lands at its own path under one domain. A stack earns a
-site when its content justifies one - until then GitHub renders its markdown
-just fine.
+Every repository in the ecosystem may have its own site, in its own scope. The core
+explains the method. A stack explains its picks and its starter.
+
+The generator lives in the core, and a repo describes its site as data in
+`site/site.config.json`: brand, top bar, page map. One form, many sites, no copied
+generators. A stack earns a site when its content justifies one. Until then GitHub renders
+its markdown just fine.

@@ -1,130 +1,97 @@
 # FAQ - the questions every adopter asks
 
-Short answers first, links to the long version. This file is the middle of the funnel:
-the landing page hooks, the FAQ unblocks, the docs teach.
+Short answers first, with a link to the long version.
 
-**Which model should drive the transition?**
-The strongest you have, at the highest thinking setting - fewer iterations, fewer
-errors. The judgment gates (decisions, spec-depth calls) are where model quality shows.
-Details: [adoption - which model](method/adoption.md).
+## Getting started
+
+**Which model should drive the adoption?**
+The strongest you have, at the highest thinking setting. It needs fewer passes and makes
+fewer mistakes where judgment matters. Details: [adoption](method/adoption.md).
 
 **I only have a weaker model. Can it do this?**
-Yes. The process is **re-runnable and lossless**: align resumes from measurement
-(`self-verify`), what is done stays done, and every pass improves the repo. A weaker
-model needs more passes and more of your attention at the judgment gates - but it
-finishes the job. The falling drift number is your progress bar.
+Yes. The process can be re-run and loses nothing: what is done stays done, and each pass
+starts from what `self-verify` measures. A weaker model needs more passes and more of your
+attention. The falling drift number is your progress bar.
 
 **My repo is years old and messy. Is it too late?**
-No - brownfield is a first-class path: `assess -> align -> onboard`, in prioritized
-waves, re-entered as many times as needed. A multi-year repo is not aligned in one PR
-*by design*. Start: [adoption](method/adoption.md).
+No. An existing repository is assessed first, then aligned in prioritised waves, as many
+times as you need. It is not meant to happen in one pull request. Start:
+[adoption](method/adoption.md).
+
+## Is it for me
 
 **Do I need Jira or a paid tracker?**
-**No, and since 2026-08-02 you may not need a tracker at all.** Three postures, and the third
-is new:
+No. You can run without a tracker at all. Three ways to work:
 
-- **A tracker, bridged.** GitHub Issues by default (free, unlimited); Jira and Linear plug in
-  as adapters behind the same one-way bridge. The repo holds intents, the tracker holds
-  execution history (ADR-010).
-- **In-repo, complete.** The pool, work sprints per team running in parallel, the person
-  currently holding each item, blocking references, and a timeline that projects from measured
-  throughput rather than estimates - all in markdown, all guarded
-  ([ADR-028](decision-records/ADR-028-work-cycles-live-in-the-repo-and-bind-only-at-scale.md),
-  [ADR-029](decision-records/ADR-029-measurement-forecasts-sizes-only-cold-start.md),
-  [ADR-030](decision-records/ADR-030-the-current-holder-is-cycle-state-not-history.md)). A team
-  that picks this needs no board and no wiki.
-- **Both**, which is common: the repo for what is true, the tracker for what management already
-  reads.
+- **In the repository only.** Backlog, sprints per team, who holds each item, what blocks
+  what, and a timeline projected from measured throughput - all in markdown, all checked.
+  See [backlog, sprints, timeline](method/tracking-work.md).
+- **With a tracker, bridged.** GitHub Issues by default; Jira and Linear plug in as
+  adapters. The repository holds what is to be done, the tracker holds the execution
+  history. See [tracker sync](method/tracker-sync.md).
+- **Both**, which is common: the repository for what is true, the tracker for what
+  management already reads.
 
-What in-repo deliberately does **not** give you: the history of who held an item before, per
-person throughput, burndown charts, or time tracking. Those are a tracker's job and the
-records say so rather than implying we forgot them. If you need them, use one - that is what
-the adapters are for.
+The repository does not give you per-person throughput, burndown charts, time tracking or
+the history of who held an item before. If you need those, use a tracker.
 
 **I'm a solo developer. Isn't this enterprise ceremony?**
-Adopt the **core profile**: what keeps knowledge alive (specs, records, backlog,
-self-verify) without what carries it to people who are not in the room - contribution
-mechanics, UX research, work sprints. Be clear about the size of that discount:
-it is 9 manifest entries, not a different standard, and CI is **not** one of them - the
-spec-guard workflow is required at every profile (R16). The flip is not a headcount: it is a
-flag plus the measured delta, and it fires when work is handed off asynchronously, when
-somebody contributes or reads status from outside the conversation, when there is a release
-audience that is not you, or when you are designing for users you are not (ADR-011,
-ADR-040): [adoption - profiles](method/adoption.md).
+Adopt the **core profile**: specs, records, backlog and `self-verify`, without contribution
+mechanics, UX research or work sprints. Be clear about the size of that discount:
+it is 9 manifest entries, not a different standard, and CI is required at every profile.
+You move to the scale profile when work is handed off, when someone outside the conversation
+contributes or reads status, or when you release to people who are not you - not at a
+headcount. See [adoption - profiles](method/adoption.md).
 
 **What if I disagree with one of the standard's picks?**
-Deviate deliberately: record a local superseding decision (ADR-004) and note the
-exception in the manifest so updates never silently overwrite it. The paved road is a
-default, not a cage.
+Deviate on purpose. Record your own decision that supersedes it and note the exception in
+the manifest, so an update never silently overwrites it. The default is a paved road, not a
+cage ([ADR-004](decision-records/ADR-004-standard-decisions-by-reference.md)).
 
-**How is this different from Spec Kit, OpenSpec, BMAD, or Backstage?**
-They are spec-driven development frameworks, and they are large and well maintained - as of
-2026-08-02, Spec Kit had 125k stars, OpenSpec 63k and BMAD 51k, all pushed to within days.
-If what you want is a spec workflow, those are the answer and this is not competing for that.
+## How it compares
 
-The difference is what happens after the merge. **They take you from a spec to code and then
-stop watching. This keeps spec, decisions, knowledge, work and code one coupled whole** -
-change one and the rest has to follow, and the framework enforces it: it records
-**technical and business decisions** next to the code, a spec stays **the truth after the
-merge** instead of the scaffolding a change was built from, and drift comes out as **a
-number your CI asserts**.
+**How is this different from Spec Kit, OpenSpec, BMAD or Backstage?**
+Spec Kit, OpenSpec and BMAD are large, well-maintained spec-driven frameworks. If a spec
+workflow is all you want, they are the answer.
 
-**Is the brownfield walk unique? No - and it is still one of the best reasons to use this.**
-OpenSpec's stated philosophy is *"built for brownfield not just greenfield"*, so "we work on
-existing repos" is not on its own an answer to "why you". What differs is where the walk
-*ends*: here an existing repo is brought into line with a **living standard it keeps trueing
-up to**, with the decisions behind the code recorded as ADRs and BDRs, the capabilities
-specced, the remainder queued as a backlog, and how far you still are from compliant reported
-as a number. Elsewhere it ends with a spec workflow adopted.
+The difference is what happens after the merge. They take you from a spec to code and then
+stop watching. This keeps spec, decisions, knowledge, work and code as one coupled whole:
+change one and the rest has to follow, and checks enforce it.
 
-So the honest form is that the destination is the differentiator, not the fact of walking.
+The spec flow here began as Spec Kit (MIT, provenance kept) and is now the standard's own
+engine ([ADR-015](decision-records/ADR-015-spec-engine-extracted.md)).
 
-The spec flow began as Spec Kit (MIT, provenance kept) and is now the standard's own extracted
-engine - upstream improvements are cherry-picked at release (ADR-015).
+**Is working on existing repos unique to this?**
+No. OpenSpec says it is built for brownfield too. What differs is where the walk ends: here
+the decisions behind the code are recorded, the capabilities are specced, the rest is
+queued in the backlog, and the distance left is a number. Then it stays that way.
 
 **What about ProductSpec?**
-The closest neighbour, and worth a straight answer rather than a dismissal.
-[ProductSpec](https://github.com/gokulrajaram/ProductSpec) is *"an open standard for software
-intent in the AI agent era"*: a schema-validated document format with a parser, a CLI, a
-GitHub Action, an MCP server and agent skills, and it reaches further than a spec format
-alone - decision traces, reconciliation, repo health.
+The closest neighbour. [ProductSpec](https://github.com/gokulrajaram/ProductSpec)
+standardises the intent document and validates it against a schema. This keeps intent,
+decisions and code coupled in the repository, with prose specs held true by checks.
 
-The difference is what the unit is. **ProductSpec standardises the intent document and
-validates it against a schema.** This keeps intent, decisions and code coupled in the
-repository - change one and the rest has to follow, with drift as a number - and prose
-specs held true by guards rather than by a schema. If you want a portable,
-machine-checkable format for intent that travels between tools, ProductSpec is the more
-direct answer and this is the wrong project to bend into that shape. If your problem is that
-a whole repository has no decisions recorded, no adopted conventions and no way to tell how
-far it has drifted, that is this one.
+If you want a portable, machine-checkable format for intent that travels between tools,
+ProductSpec is the more direct answer. If your repository has no recorded decisions and no
+way to tell how far it has drifted, that is this one. You can use both.
 
-They are not mutually exclusive, and nothing here is borrowed from it - it is named because a
-reader deserves to find it from us rather than discover we omitted it.
+## Proof
 
 **How do I know it worked?**
-`node scripts/self-verify.mjs` - compliance is a number, asserted in CI, against the
-manifest for the state recorded in `.standards-version`. When the standard moves,
-`update-to-latest` applies the delta and self-verify proves it again. To hear when it moves,
-pin the `@repositorystandards/core` npm package - the only update channel; adopting does not
-need it, but without it nothing tells you.
+Run `node scripts/self-verify.mjs`. Compliance is a number, asserted in CI. When the
+standard moves, `update-to-latest` applies the delta and `self-verify` proves it again. To
+hear when it moves, pin the `@repositorystandards/core` npm package - it is the only update
+channel. See [quick start](quick-start.md).
 
 **What does drift 0 actually certify?**
-Structure, not judgment. It checks that the recorded alignment state is well-formed and
-consistent with the manifest, that every required file and required heading is present, and
-that the shipped static guards exit zero. It does **not** check that your specs are good, that the decisions you should have
-recorded were recorded, or that a port of the skills to a non-Claude agent is faithful -
-those sit in the judgment tier, confirmed at review
-([`self-verify.md`](method/self-verify.md) draws the line explicitly). Drift 0 is
-the floor. A repo can be drift 0 and still sloppy; it cannot be drift 0 and structurally
-missing the things the standard is built on.
+Structure, not judgment. Every required file and heading is present, the recorded state
+matches the manifest, and the shipped checks pass. It does not say your specs are good or
+that every decision worth recording was recorded. Drift 0 is the floor, not the ceiling.
+The line is drawn in [self-verify](method/self-verify.md).
 
 **Who is using this?**
-No public adopter yet - and that is the honest answer rather than a modest one. The mechanics
-were run on the author's own private repos; there is no named repo you can inspect, no
-measured before/after, and the project's own [backlog](../backlog.md) carries "an adoption you
-can point at" as open work. The standard is on its first stable release line, tagged since
-1.0.0 - everything before that resolved to the default branch. What you can check today is
-the machinery: every guard in this repo is
-dependency-free, runs in CI on every pull request, and you can run all of it yourself in a
-clone before deciding anything. Adopt the mechanism because it holds when you test it, not
-because of a logo.
+No public adopter you can inspect yet. The mechanics were run on the author's own private
+repositories, and the project's own [backlog](../backlog.md) carries "an adoption you can
+point at" as open work. What you can check today is the machinery: every check is
+dependency-free, runs in CI on every pull request, and runs in a clone before you decide
+anything.

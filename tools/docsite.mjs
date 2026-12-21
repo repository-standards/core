@@ -102,7 +102,9 @@ export const PAGES = CONFIG.pages || [
   { src: "docs/what-and-why.md", out: "what-and-why.html", nav: "What this is, and why", group: null },
 
   { src: "docs/method/ways-of-working.md", out: "ways-of-working.html", nav: "Start here", group: "Working with it" },
-  { src: "docs/method/tracking-work.md", out: "tracking-work.html", nav: "Backlog, sprints, timeline", group: "Working with it" },
+  { src: "docs/method/tracking-work.md", out: "tracking-work.html", nav: "The backlog", group: "Working with it" },
+  { src: "docs/method/sprints-and-timeline.md", out: "sprints-and-timeline.html", nav: "Sprints and the timeline", group: "Working with it" },
+  { src: "docs/method/dashboard.md", out: "dashboard.html", nav: "The dashboard", group: "Working with it" },
   { src: "docs/method/product-work.md", out: "product-work.html", nav: "Product Owner", role: "po", group: "Working with it" },
   { src: "docs/method/dev-work.md", out: "dev-work.html", nav: "Developer", role: "dev", group: "Working with it" },
   { src: "docs/method/lead-work.md", out: "lead-work.html", nav: "Consultant", role: "lead", group: "Working with it" },

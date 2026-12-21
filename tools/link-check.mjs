@@ -41,7 +41,8 @@ for (const f of files) {
     for (const m of line.matchAll(/\]\(([^)#\s]+?)(?:#[^)]*)?\)/g)) {
       const t = m[1];
       if (/^(https?:|mailto:|#)/.test(t)) continue;
-      const resolved = normalize(join(dirname(f), t));
+      // A site-absolute path is how docsite pages embed an image; it resolves under site/.
+      const resolved = t.startsWith("/") ? normalize(join("site", t)) : normalize(join(dirname(f), t));
       if (!existsSync(resolved)) dead.push(`${f}:${n + 1} -> ${t}`);
     }
   });

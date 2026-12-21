@@ -138,7 +138,9 @@ them rather than checking files.
 | [`docs/method/dev-work.md`](#) | the dev's job when building: intent in, a buildable spec plus its records out |
 | [`docs/method/lead-work.md`](#) | rolling the standard out across more than one repo, consistently |
 | [`docs/method/product-work.md`](#) | the product owner's job: what should be true, and for whom |
-| [`docs/method/tracking-work.md`](#) | the three files that answer what is still owed, what is happening now, and when it lands |
+| [`docs/method/tracking-work.md`](#) | the backlog: what is still owed, and how an item gets in and out |
+| [`docs/method/sprints-and-timeline.md`](#) | what is happening now, and when it lands - and how much to trust that date |
+| [`docs/method/dashboard.md`](#) | one page of the work state for the people who never open the repository |
 | [`docs/method/tracker-sync.md`](#) | the OPTIONAL tracker-sync extension - a per-capability sidecar core never reads; skip it entirely if you sync to no tracker (standard ADR-032) |
 | [`docs/method/working-language.md`](#) | language is a configuration, not a constraint - the reasoning and the guidance for a non-English team |
 

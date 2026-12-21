@@ -789,8 +789,22 @@
     {
       "id": "tracking-work",
       "path": "docs/method/tracking-work.md",
-      "purpose": "the three files that answer what is still owed, what is happening now, and when it lands",
+      "purpose": "the backlog: what is still owed, and how an item gets in and out",
       "since": "0.8.0",
+      "rule": "R15"
+    },
+    {
+      "id": "sprints-and-timeline",
+      "path": "docs/method/sprints-and-timeline.md",
+      "purpose": "what is happening now, and when it lands - and how much to trust that date",
+      "since": "unreleased",
+      "rule": "R15"
+    },
+    {
+      "id": "dashboard",
+      "path": "docs/method/dashboard.md",
+      "purpose": "one page of the work state for the people who never open the repository",
+      "since": "unreleased",
       "rule": "R15"
     },
     {
