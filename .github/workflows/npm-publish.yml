@@ -1,0 +1,54 @@
+# Publishes @repositorystandards/core whenever VERSION names a release npm does not have.
+#
+# The version is stated once, in VERSION (ADR-056): package.json carries a 0.0.0
+# placeholder and this job stamps the real number in just before publishing, so a
+# release cut never has one more surface to restate.
+#
+# Its own file, and triggered by the push to main rather than by the tag: the tag is
+# pushed by release-tag.yml with GITHUB_TOKEN, and a push made with that token starts
+# no other workflow. Idempotent for the same reason release-tag.yml is - every push
+# that does not move VERSION must be a no-op.
+#
+# No token: npm trusted publishing (OIDC) authenticates this exact workflow file, and
+# provenance ties each tarball to the commit it was built from. The very first version
+# has to be published by hand, because npm only accepts a trusted publisher for a
+# package that already exists; until then this job says so and exits green.
+name: npm-publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "24.18.0"
+          registry-url: https://registry.npmjs.org
+      - name: Publish when npm does not have this VERSION yet
+        run: |
+          set -euo pipefail
+          name="$(node -p 'require("./package.json").name')"
+          version="$(tr -d '[:space:]' < VERSION)"
+          if ! npm view "$name" name >/dev/null 2>&1; then
+            echo "::notice::$name is not on npm yet - publish the first version by hand, then add this workflow as its trusted publisher"
+            exit 0
+          fi
+          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+            echo "$name@$version is already published - nothing to do"
+            exit 0
+          fi
+          npm version "$version" --no-git-tag-version --allow-same-version
+          npm publish
+          echo "published $name@$version"

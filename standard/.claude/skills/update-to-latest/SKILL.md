@@ -37,6 +37,15 @@ with `self-verify`.
    Target = the standard's latest (`origin/main`), unless the user named something else.
    Already at latest? There is nothing to apply - skip to step 6 and self-verify.
 
+   **Arrived through the npm package?** A dependency bot bumped `@repositorystandards/core`
+   and `npx repository-standards check` went red: that red is this skill's trigger, and the
+   bump alone is never the update. Then the target is the **installed** package version, not
+   `origin/main` - the bot proposed that version and the PR should land exactly it. Resolve it
+   to a commit through its release tag (`git rev-list -n 1 <version>` in the standards
+   checkout) and diff against that. The package carries the target tree but not the history
+   the delta needs, so the checkout below is still required; read the skill and the tree from
+   the checkout too, because agents are commonly denied reads under `node_modules/`.
+
 2. **Read the delta, not the whole standard.** The delta is the **file diff between the two
    trees**: in a checkout of the standards repo, `git diff <provenanceCommit> <target-ref> --
    standard/`. Nothing else sees all of the delta. The manifest and the changelog index that
@@ -199,6 +208,9 @@ with `self-verify`.
 7. **One focused PR.** Title it with the version move (`update to repository-standards
    @<target>`); summarize what the delta changed and any preserved deviation. Never push
    without the human's go; never reference other repos.
+   When the run started from a dependency bot's bump PR, commit onto that PR's branch
+   instead of opening a second one: the bump and the alignment land together, and `check`
+   goes green on the same PR that went red.
 
 ## Not this
 

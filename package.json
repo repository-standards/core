@@ -1,0 +1,25 @@
+{
+  "name": "@repositorystandards/core",
+  "version": "0.0.0",
+  "description": "Repository Standards - a stack-agnostic standard for how a repository is run. A new version is never just a bump: the repo's agent must run update-to-latest, and `repository-standards check` fails until it has",
+  "license": "MIT",
+  "homepage": "https://repositorystandards.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/repository-standards/core.git"
+  },
+  "bugs": "https://github.com/repository-standards/core/issues",
+  "keywords": ["repository-standards", "agents", "agents-md", "standards", "conventions", "adr", "backlog"],
+  "type": "module",
+  "bin": {
+    "repository-standards": "bin/repository-standards.mjs"
+  },
+  "files": ["bin/", "standard/", "skills/", "LICENSE", "README.md"],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
