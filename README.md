@@ -2,10 +2,10 @@
 
 <img src="site/og.png" alt="Repository Standards" width="760">
 
-### The missing layer between business, engineering and AI
+### Everything your project knows, kept in step with the code
 
-Product owners, analysts, architects, developers, QA and agents contribute through
-**one workflow and one source of truth** - the repository.
+Specs, decisions and project knowledge live in the repository, next to the code.
+**When one of them changes, the framework makes the rest follow.**
 
 [**Documentation**](https://repositorystandards.com/docs/) &nbsp;·&nbsp;
 [Quick start](https://repositorystandards.com/docs/) &nbsp;·&nbsp;
@@ -32,24 +32,35 @@ about - not a clause you remembered to type.
 
 ## What this is
 
-Most teams have standards the way they have new-year resolutions: written once, drifting
-ever since. This one is **executable**. Documentation, specifications and decisions - technical
-and business - live in the repository, versioned with the code, written to be *run* by a coding
-agent rather than framed on a wall.
+Repository Standards is a framework that keeps a project's documentation, specs, decisions
+and knowledge in the repository, next to the code, and keeps them current together with it.
+It combines three things that usually arrive as separate tools:
 
-It starts new repositories right and walks messy ones back to health, one guided wave at a
-time. At every step, **compliance is a number rather than an opinion**.
+- **spec-driven development** - specify, clarify, impact, update, plan, tasks, implement,
+  reconcile
+- **harness rules for AI coding agents** - `AGENTS.md` as the single entry point, skills
+  that fire on the situation, hooks
+- **decision records and project knowledge** - ADRs for technical calls, BDRs for business
+  calls, `PRODUCT.md`, roles and architecture, all living in the repository
 
-Spec-driven development frameworks standardise *how a change gets specified*. This standardises
-*the repository*, and four things follow that none of them does:
+**The pieces are coupled, and that is the point.** When any one of them changes - the code,
+a spec, a decision, a piece of project knowledge - the rest has to be brought in line. The
+framework requires that and enforces it.
 
-- the **decisions** behind the code are recorded and kept
-- an existing repository is walked into line with **a standard**, not into a workflow
-- that standard **keeps moving**, and your repository trues up to it
-- how far you still are from it comes out as **a number your CI asserts**
+On top of that you get work management in the repository (an agent-first backlog, sprints,
+a timeline that is measured instead of estimated in story points, a dashboard), discovery
+(notes, mails and transcripts digested into a dossier that keeps its provenance and flags
+contradictions), a lifecycle for ideas that are not decided yet, an assessment and alignment
+path for the repository you already have, and updates that arrive as deltas through a pinned
+npm package.
 
-If a spec workflow is what you actually want, those projects are large, well maintained and the
-better answer - [the FAQ](docs/faq.md) names them and says so.
+Spec-driven tools take you from a spec to code and then stop watching. Docs-as-code tools,
+decision-record tools and repository linters each keep one piece true. Repository Standards
+keeps spec, decisions, knowledge, work and code as **one coupled whole that has to move
+together**.
+
+If a spec workflow on its own is what you actually want, those projects are large, well
+maintained and the better answer - [the FAQ](docs/faq.md) names them and says so.
 
 ## How to read this repository
 
@@ -66,7 +77,8 @@ The daily lifecycle skills ship inside the tree (`standard/.claude/skills/`); th
 
 ## Status
 
-**The first stable release line** - mechanics field-run on the author's production repositories.
+**The first stable release line.** The project runs on itself, is in use in a few
+repositories and has at least one external adopter.
 
 **There is no version to pin to: the standard is living, and latest is the only target**
 ([ADR-025](docs/decision-records/ADR-025-the-standard-is-living-latest-is-the-target.md)).
@@ -100,7 +112,9 @@ an approximation (rule R22 in [the spec](standard/SPEC.md)).
 
 ## Why it exists
 
-Built to kill the four failure modes every team recognizes:
+Every project knows more than its code says: what the product should do, why it was built
+this way, who decided, what is still open. That knowledge starts out true, and then the
+code moves:
 
 - **Decisions evaporate in chat.** The *why* lives in a thread or an agent session, then
   it is gone - so the next person re-litigates a settled decision.
@@ -110,6 +124,14 @@ Built to kill the four failure modes every team recognizes:
   the code is the only real truth, and the spec quietly lies.
 - **Drift goes unnoticed.** Code and intent diverge silently - found in an incident, not
   a review.
+
+Teams survived that because the drift accrued at human speed. Agents do not work at human
+speed: an agent writes in a minute what takes an afternoon to review, and it builds on
+whatever the repository tells it - a stale spec, or a decision nobody wrote down.
+
+The answer is not more documentation. It is coupling: keep the spec, the decision, the
+project knowledge and the code in one place, and make a change to any one of them
+incomplete until the others agree with it.
 
 ## The keystone: a living, self-verifying standard
 
@@ -127,8 +149,9 @@ align mechanism runs at three moments:
 
 ## Who it's for
 
-Three roles get daily value from the same repo: the **PO** writes stories the loop
-sharpens into buildable specs (and can always ask for the plain-language version); the
+Teams and solo builders who build with AI coding agents and want what the project knows
+to stay true. Three roles get daily value from the same repo: the **PO** writes stories the
+loop sharpens into buildable specs (and can always ask for the plain-language version); the
 **developer** gets contracts instead of archaeology; the **project** keeps documentation
 that is actually true. All of it doubles as the context an AI agent can act on.
 
@@ -144,21 +167,31 @@ that is actually true. All of it doubles as the context an AI agent can act on.
 
 ## What's inside
 
+- **A spec loop that closes** - specify, clarify, impact, update, plan, tasks, implement,
+  reconcile, each a skill the agent runs when the situation calls for it.
+  [`ways-of-working`](docs/method/ways-of-working.md)
 - **Living capability specs** - behavior by **capability** (not ticket or page) and
-  **buildable** (rebuildable + verifiable from the spec alone), kept coupled to the code
-  by a guard. [`specs/`](docs/tree/specs.md)
+  **buildable** (rebuildable + verifiable from the spec alone), kept coupled to the code.
+  [`specs/`](docs/tree/specs.md)
 - **Decision records** - ADR (technical *why*) + BDR (business *why*) in MADR format,
   plus a **decision checklist**: the forks every project hits, with an opinionated default
   for each. [`decision-records/`](docs/tree/docs-decision-records.md), [`checklist.md`](docs/method/checklist.md)
-- **A backlog that feeds itself** - items fall out of spec deltas, code<->spec drift, and
-  onboarding; they leave only when their definition of done is met.
-  [`backlog.md`](standard/docs/backlog.md)
+- **Project knowledge** - `PRODUCT.md`, roles, architecture and principles, in the
+  repository and held to the same coupling as the specs.
+- **Work management in the repository** - an agent-first backlog whose items fall out of
+  spec deltas, code<->spec drift and onboarding and leave only when their definition of
+  done is met; sprints; a timeline measured instead of estimated in story points; a
+  dashboard. [`backlog.md`](standard/docs/backlog.md)
+- **Discovery and ideas** - raw notes, mails and transcripts digested into a dossier with
+  provenance and contradictions flagged; a lifecycle for what is not decided yet.
+  [`discovery`](docs/method/discovery.md)
 - **Guardrails as tooling** - dependency-free guards (spec-structure, spec coupling +
   `--audit`, self-verify), secret scan, remote-DB write guard, hardened CI.
 - **A taxonomy map** - where each kind of knowledge lands, so "ADR or rule?" stops
   recurring. [`docs/method/taxonomy.md`](docs/method/taxonomy.md)
-- **Agents-first** - one `AGENTS.md` at the root is the single entry point; the standard
-  is written to be *executed* by an agent, not just read.
+- **Agents-first** - one `AGENTS.md` at the root is the single entry point, skills fire on
+  the situation, hooks hold the line; the framework is written to be *executed* by an
+  agent, not just read.
 
 **Altitude** (wins on conflict): `PRINCIPLES -> ADR/BDR -> specs + ARCHITECTURE ->
 conventions -> code`.

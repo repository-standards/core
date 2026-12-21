@@ -1,11 +1,11 @@
-<title>Repository Standards - the engineering standard for repos built with AI agents</title>
+<title>Repository Standards - specs, decisions and knowledge kept in step with the code</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Agents write code faster than anyone can document it. Repository Standards is a living, versioned, self-verifying engineering standard: point a repo at it and it aligns, guides the build, and proves compliance - drift as a number.">
+<meta name="description" content="Agents write code faster than anyone can document it. Repository Standards is a framework that keeps specs, decisions and project knowledge next to the code and current with it: spec-driven development, harness rules for AI coding agents and decision records, coupled so that a change to one requires the rest to follow.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Repository Standards">
-<meta property="og:title" content="Repository Standards - the missing layer between business, engineering and AI">
-<meta property="og:description" content="Point a repo at it and it aligns, guides the build, and proves compliance. Drift is a number, not an opinion.">
+<meta property="og:title" content="Repository Standards - everything your project knows, kept in step with the code">
+<meta property="og:description" content="Specs, decisions and project knowledge live in the repository, next to the code. When one of them changes, the framework makes the rest follow.">
 <meta property="og:url" content="https://repositorystandards.com/">
 <meta property="og:image" content="https://repositorystandards.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -549,7 +549,7 @@
           Live adoptions: <b id="adoptionCount">0</b>
         </div>
         <div class="stage">
-          <h1 class="title">The missing layer between<br><span class="grad">business, engineering and AI.</span></h1>
+          <h1 class="title">Everything your project knows,<br><span class="grad">kept in step with the code.</span></h1>
           <button type="button" class="sticker" id="explain" data-on="0" aria-pressed="false">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -559,12 +559,12 @@
             <span class="txt">Explain it easily</span>
           </button>
         </div>
-        <p class="lede">For the first time, product owners, business analysts, architects, developers,
-          QA engineers and AI agents can contribute through <b>the same workflow and the same source of
-          truth</b>. Instead of knowledge being scattered across Jira, Confluence, Miro and forgotten
-          documents, <b>everything lives in the repository</b>, evolves with the code, and stays
-          continuously validated. Repository Standards turns your repository into <b>the operating
-          system for AI-native software development</b>.</p>
+        <p class="lede">Repository Standards is a framework that keeps your <b>documentation, specs,
+          decisions and project knowledge in the repository</b>, next to the code. It brings together
+          spec-driven development, harness rules for AI coding agents and decision records, and it
+          couples them: <b>when one changes, the rest has to be brought in line</b>, and the framework
+          enforces that. Product owners, analysts, architects, developers, QA and AI agents all work
+          from <b>the same source of truth</b>.</p>
       </div>
     </div>
   </div>
@@ -596,9 +596,11 @@
       <div class="shead mid reveal">
         <span class="eyebrow">Why it exists</span>
         <h2>You are not shipping too slowly.<br><span class="grad">You are forgetting too fast.</span></h2>
-        <p>None of them show up in a sprint review. They surface eighteen months later, when the
-          person who knew has left and a two-line change becomes a two-week dig. Teams survived that,
-          because the damage accrued at human speed. <b>Agents do not work at human speed.</b></p>
+        <p>What a project knows - its specs, its decisions, the reasons behind them - drifts away
+          from the code, and none of it shows up in a sprint review. Teams survived that, because the
+          damage accrued at human speed. <b>Agents do not work at human speed</b>, and an agent builds
+          on whatever the repository tells it. The answer is not more documentation. It is coupling:
+          a change to the code, a spec or a decision is not done until the others agree with it.</p>
       </div>
       <div class="modes">
         <div class="mode reveal">
@@ -743,10 +745,11 @@
   <section id="parts">
     <div class="wrap">
       <div class="shead mid reveal">
-        <span class="eyebrow">Proposed workflow</span>
-        <h2>Not just how the code looks.<br><span class="grad">How the work runs.</span></h2>
-        <p>Three phases, one living spec, and a hand-off that never loses anything on the way.
-          Everything below is a file in your repo and a page in the docs.</p>
+        <span class="eyebrow">What you get</span>
+        <h2>Spec, decision, knowledge, code.<br><span class="grad">Change one, the rest follows.</span></h2>
+        <p>Spec-driven tools take you from a spec to code and then stop watching. Docs, decision
+          records and linters each keep one piece true. Here they are one coupled whole, across
+          three phases. Everything below is a file in your repo and a page in the docs.</p>
       </div>
 
       <div class="tl reveal">
@@ -765,8 +768,8 @@
           </button>
           <button class="phase" role="tab" aria-selected="false" data-p="3">
             <span class="n">03</span><h3>Keep</h3>
-            <p>After the merge the spec stays the truth, and the checks keep answering whether that
-              is still so - out loud, as a number.</p>
+            <p>After the merge the spec stays the truth. Code, specs, decisions and knowledge stay
+              coupled, and how far they have drifted comes out as a number.</p>
             <span class="cnt">5 parts</span>
           </button>
         </div>
@@ -871,9 +874,10 @@
       <div class="shead mid reveal">
         <span class="eyebrow">Included, not sold separately</span>
         <h2>A product tracking tool <span class="grad">comes with it.</span></h2>
-        <p>The pool, the sprint and the timeline are files in your repository - so you can ask for
-          the state of the work and get it back rendered, not as a file dump. Keep your board and
-          bridge it, or run without one.</p>
+        <p>The pool, the sprint and the timeline are files in your repository, kept by the agent
+          and coupled to the specs they deliver - so you can ask for the state of the work and get
+          it back rendered, not as a file dump. The timeline is measured, not estimated in story
+          points. Keep your board and bridge it, or run without one.</p>
       </div>
       <div class="tslider reveal" id="tslider">
         <div class="tslide is-on" data-i="0" role="tabpanel" aria-label="The pool">
@@ -1020,9 +1024,10 @@
        said nothing the page had not already said; the obligations are not the section. -->
   <div class="closing">
     <div class="wrap reveal">
-      <p class="oneliner">The missing layer between business, engineering and AI: one repository every role contributes to, and a standard that proves it still holds.</p>
-      <p class="disclose">Open source, MIT, no build step. The first stable line - and no public
-        adopter to point at, because the mechanics have been run on the author's own repositories. Every guard here is dependency-free and runs
+      <p class="oneliner">Everything your project knows, kept in step with the code: specs, decisions and knowledge live in the repository, and when one of them changes, the framework makes the rest follow.</p>
+      <p class="disclose">Open source, MIT, no build step. The first stable line. The project runs on
+        itself, is in use in a few repositories and has at least one external adopter, though not yet
+        one with a measured before and after to point at. Every guard here is dependency-free and runs
         in a clone, so test the mechanism before you trust it.</p>
     </div>
   </div>
@@ -1031,7 +1036,7 @@
 <footer>
   <div class="wrap foot">
     <span>repository-standards &middot; MIT</span>
-    <span>no build &middot; one standard &middot; self-verifying</span>
+    <span>specs &middot; decisions &middot; knowledge &middot; code - kept together</span>
     <a href="https://github.com/repository-standards/core">github.com/repository-standards/core</a>
   </div>
 </footer>
@@ -1142,12 +1147,12 @@
   // EXPLAIN-1 on the page itself: the same claims, in words that assume nothing
   var HERO = {
     tech: {
-      h1: 'The missing layer between<br><span class="grad">business, engineering and AI.</span>',
-      lede: 'For the first time, product owners, business analysts, architects, developers, QA engineers and AI agents can contribute through <b>the same workflow and the same source of truth</b>. Instead of knowledge being scattered across Jira, Confluence, Miro and forgotten documents, <b>everything lives in the repository</b>, evolves with the code, and stays continuously validated. Repository Standards turns your repository into <b>the operating system for AI-native software development</b>.'
+      h1: 'Everything your project knows,<br><span class="grad">kept in step with the code.</span>',
+      lede: 'Repository Standards is a framework that keeps your <b>documentation, specs, decisions and project knowledge in the repository</b>, next to the code. It brings together spec-driven development, harness rules for AI coding agents and decision records, and it couples them: <b>when one changes, the rest has to be brought in line</b>, and the framework enforces that. Product owners, analysts, architects, developers, QA and AI agents all work from <b>the same source of truth</b>.'
     },
     plain: {
       h1: 'Your team\'s knowledge<br><span class="grad">stops walking out the door.</span>',
-      lede: 'Right now what your team knows is scattered across chat, tickets, documents and people\'s heads, and when someone leaves it goes with them. We keep all of it in one folder next to the code: <b>what the app should do, why it was built this way, and who decided</b>. It gets checked on its own, so when the notes stop matching the code <b>you find out</b>. And anyone can write there, not just programmers: product people, testers, consultants, and the AI.'
+      lede: 'Right now what your team knows is scattered across chat, tickets, documents and people\'s heads, and when someone leaves it goes with them. We keep all of it in one folder next to the code: <b>what the app should do, why it was built this way, and who decided</b>. The notes and the code are tied together: change one, and <b>the other has to be updated before the work counts as done</b>. And anyone can write there, not just programmers: product people, testers, consultants, and the AI.'
     }
   };
   var sticker = document.getElementById("explain");

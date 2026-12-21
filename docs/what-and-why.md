@@ -1,6 +1,7 @@
 # What this is, and why
 
-A repository standard your coding agent can actually run.
+Everything your project knows, kept in step with the code - a framework your coding agent
+can actually run.
 
 Most teams keep what they know in four places at once: tickets, a wiki, a chat thread, and
 somebody's head. The code moves; none of the four do. Six months later the only honest

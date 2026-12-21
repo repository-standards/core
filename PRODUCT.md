@@ -6,18 +6,34 @@
 
 ## What this is
 
-The engineering + AI-agent standard, packaged as an adoptable product: the ready answer
-a solutions architect hands a team for how a repository should run. Documentation,
-specifications, and technical + business decisions live in-code and stay alive with it;
-an agent reads one entry point and executes the whole way of working. It fits a
-greenfield started this morning and a brownfield that has survived a decade - the
-transition is guided, resumable, and measured (drift as a number), not a leap of
-faith. Adoptable in any project, any stack.
+A framework that keeps a project's documentation, specs, decisions and knowledge in the
+repository, next to the code, and keeps them current together with it. It combines
+spec-driven development, harness rules for AI coding agents, and decision records with
+project knowledge - and couples them: when the code, a spec, a decision or a piece of
+knowledge changes, the rest has to be brought in line, and the framework requires and
+enforces that.
+
+On top of that it carries the work itself - an agent-first backlog, sprints, a measured
+timeline, a dashboard - plus discovery, an ideas lifecycle, and updates that arrive as
+deltas through a pinned npm package. It fits a greenfield started this morning and a
+brownfield that has survived a decade - the transition is guided, resumable, and measured
+(drift as a number), not a leap of faith. Adoptable in any project, any stack.
+
+## Why it exists
+
+What a project knows drifts away from its code: the spec describes last quarter, the
+decision sits in a chat thread, the architecture document explains an architecture that is
+gone. Teams survived that because the drift accrued at human speed. With AI agents writing
+the code it accrues at machine speed, and an agent builds on whatever the repository tells
+it. The tools around this each cover a part: spec-driven tools take you from a spec to
+code and then stop watching, and docs-as-code tools, decision-record tools and repository
+linters each keep one piece true. This framework keeps spec, decisions, knowledge, work and
+code as one coupled whole that has to move together.
 
 ## Who it serves
 
-Everything in the repo exists to be AI context that coheres - and to be daily-useful
-to three roles:
+Teams and solo builders who build with AI coding agents. Everything in the repo exists
+to be AI context that coheres - and to be daily-useful to three roles:
 
 - **PO** - writes stories the loop sharpens into buildable specs; the standard
   hand-holds the clarify loop and explains any record in plain language on demand.
@@ -46,9 +62,11 @@ feeds none of these gets removed.
 
 ## Two layers - adoptable independently
 
-- **Layer 1 - The Standard (stack-agnostic):** decisions as ADR/BDR, living capability
-  specs, the taxonomy map ([`docs/method/taxonomy.md`](docs/method/taxonomy.md)),
-  conventions and guardrails, `AGENTS.md` as the single agent entry.
+- **Layer 1 - The Standard (stack-agnostic):** the spec loop and living capability
+  specs, decisions as ADR/BDR, project knowledge, the coupling between them, work
+  management, discovery, the taxonomy map
+  ([`docs/method/taxonomy.md`](docs/method/taxonomy.md)), conventions and guardrails,
+  `AGENTS.md` as the single agent entry.
 - **Layer 2 - Technology best practices:** one satellite repo per technology,
   official when listed in the registry ([`stacks.json`](stacks.json)) - the picks and
   their rationale live in each stack repo's DECISIONS. First:

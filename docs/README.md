@@ -1,6 +1,9 @@
 # docs/ - about this product (zone 1)
 
-What the repository-standards project says about itself, plus the standard's method
+Repository Standards is a framework that keeps a project's documentation, specs, decisions
+and knowledge next to the code and current together with it: when one of them changes, the
+rest has to follow, and the framework enforces that. This folder is what the project says
+about itself - what it is, why it exists, how to adopt it - plus the standard's method
 manual. The client-authored templates and tool manuals live in the shipped tree -
 [`standard/docs/`](../standard/docs/) - not here.
 
