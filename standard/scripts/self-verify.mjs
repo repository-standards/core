@@ -85,6 +85,8 @@ const skeleton = args.includes("--skeleton"); // verifying the shipped tree, not
 // --needs-review prints the files still carrying the review marker (2f) as JSON and exits 0,
 // executing no guard. It is how the dashboard lists them from the same scan that counts them.
 const needsReviewOnly = args.includes("--needs-review");
+// --json prints the verdict as one object instead of the report (standard ADR-071), same exit code.
+const json = args.includes("--json");
 
 // Loaded rather than imported: self-verify is sometimes copied into a repo on its own, and a
 // missing lib should cost the review count, not the whole run. 2f says when it happened.
@@ -1287,14 +1289,17 @@ for (const name of TRANSITION_SKILLS) {
 // report ------------------------------------------------------------------------
 const failed = results.filter((r) => !r.ok);
 const drift = failed.length; // one unmet required entry = one point of drift
-console.log(`\nself-verify - compliance with ${manifest ? `manifest ${manifest.version}` : `the BUILT-IN SKELETON (no standard.manifest.json here)${stackOnly ? " plus the stack layer" : ""}`}\n`);
-for (const r of results) {
-  const tag = !r.ok ? "FAIL" : r.isWarning ? "WARN" : r.isUnrun ? "SKIP" : r.dim ? "····" : "PASS";
-  // padEnd(9) leaves no gap after a 9-character name, so `reference` ran into its own
-  // count: "reference9 method docs". One more column, and the separator is unconditional.
-  console.log(`  ${tag}  ${r.name.padEnd(10)} ${r.msg}`);
+const statusOf = (r) => (!r.ok ? "FAIL" : r.isWarning ? "WARN" : r.isUnrun ? "SKIP" : r.isExcepted ? "EXCEPTED" : r.dim ? "NOTE" : "PASS");
+if (!json) {
+  console.log(`\nself-verify - compliance with ${manifest ? `manifest ${manifest.version}` : `the BUILT-IN SKELETON (no standard.manifest.json here)${stackOnly ? " plus the stack layer" : ""}`}\n`);
+  for (const r of results) {
+    const tag = !r.ok ? "FAIL" : r.isWarning ? "WARN" : r.isUnrun ? "SKIP" : r.dim ? "····" : "PASS";
+    // padEnd(9) leaves no gap after a 9-character name, so `reference` ran into its own
+    // count: "reference9 method docs". One more column, and the separator is unconditional.
+    console.log(`  ${tag}  ${r.name.padEnd(10)} ${r.msg}`);
+  }
+  console.log("");
 }
-console.log("");
 
 // Drift counts what is unmet; adoption says how much of the standard this repo actually
 // carries. They answer different questions and a repo mid-adoption needs the second one:
@@ -1357,6 +1362,28 @@ const substance = fillWarnings
 const needsReviewNote = needsReviewCount
   ? ` - ${needsReviewCount} entr${needsReviewCount === 1 ? "y" : "ies"} still carr${needsReviewCount === 1 ? "ies" : "y"} a [NEEDS REVIEW] marker and await${needsReviewCount === 1 ? "s" : ""} a human`
   : "";
+
+if (json) {
+  console.log(
+    JSON.stringify(
+      {
+        drift,
+        adopted,
+        applicable,
+        excepted,
+        percent: pct,
+        notRun: notRun.map((r) => r.id),
+        needsReview: needsReviewCount,
+        yardstick: manifest ? "manifest" : stackOnly ? "stack+skeleton" : "skeleton",
+        manifestVersion: manifest?.version ?? null,
+        findings: results.map((r) => ({ status: statusOf(r), name: r.name, message: r.msg })),
+      },
+      null,
+      2,
+    ),
+  );
+  process.exit(drift && !warn ? 1 : 0);
+}
 
 // `OK` is reserved for a run that actually performed every check it was asked to. Drift 0
 // with a blocking guard that never started is a true statement about a smaller question, and

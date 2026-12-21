@@ -39,6 +39,9 @@ node scripts/self-verify.mjs --warn
 
 # also assert the recorded state equals a given target
 node scripts/self-verify.mjs --version <x.y.z>
+
+# the same verdict as one JSON object, for a dashboard or a fleet script (ADR-071)
+node scripts/self-verify.mjs --json
 ```
 
 It is **manifest-driven** (ADR-005). It reads `standard.manifest.json`, the standard

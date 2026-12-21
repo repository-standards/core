@@ -1204,6 +1204,40 @@ check(
 );
 rmSync(OUTSIDE_MANIFEST, { force: true });
 
+// --json is a contract (standard ADR-071): the same numbers as the human verdict, same exit code.
+{
+  cases++;
+  const dir = fixture();
+  const human = run(dir);
+  const r = spawnSync("node", [join(dir, "scripts/self-verify.mjs"), "--json"], { cwd: dir, encoding: "utf8" });
+  rmSync(dir, { recursive: true, force: true });
+  const problems = [];
+  let v = null;
+  try {
+    v = JSON.parse(r.stdout);
+  } catch {
+    problems.push(`--json did not print one JSON object:\n${r.stdout}`);
+  }
+  if (v) {
+    for (const k of ["drift", "adopted", "applicable", "excepted", "percent", "notRun", "yardstick", "manifestVersion", "findings"]) {
+      if (!(k in v)) problems.push(`--json lacks the key ${k}`);
+    }
+    if (v.drift !== human.drift || v.applicable !== human.applicable || v.adopted !== human.adopted) {
+      problems.push(`--json disagrees with the human verdict: ${v.drift}/${v.adopted}/${v.applicable} vs ${human.drift}/${human.adopted}/${human.applicable}`);
+    }
+    if (v.yardstick !== "manifest" || v.manifestVersion !== VERSION) problems.push(`unexpected yardstick ${v.yardstick} ${v.manifestVersion}`);
+    if (v.findings.filter((f) => f.status === "FAIL").length !== v.drift) problems.push("FAIL findings do not add up to the drift");
+  }
+  if (r.status !== human.exit) problems.push(`--json exited ${r.status}, the human run ${human.exit}`);
+  if (problems.length) {
+    failures++;
+    console.error("  FAIL --json prints the human verdict's numbers as one object, with the same exit code");
+    for (const p of problems) console.error(`       ${p}`);
+  } else {
+    console.log("  ok    --json prints the human verdict's numbers as one object, with the same exit code");
+  }
+}
+
 console.log();
 if (failures) {
   console.error(`self-verify-drift-test: ${failures} case(s) failed`);
