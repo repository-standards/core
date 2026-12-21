@@ -484,6 +484,50 @@ check(
   },
 );
 
+// A repo holding only the technology layer used to have its stack manifest read by nothing:
+// the merge sat inside the branch guarded by the core manifest, so the run scored the
+// skeleton alone and every stack entry - met or not - was absent from the number.
+const skeletonOnly = (() => {
+  const dir = fixture();
+  unlinkSync(join(dir, "standard.manifest.json"));
+  const r = run(dir);
+  rmSync(dir, { recursive: true, force: true });
+  return r;
+})();
+
+check(
+  "a stack manifest with no core manifest beside it is still checked and counted",
+  (dir) => {
+    unlinkSync(join(dir, "standard.manifest.json"));
+    writeFileSync(
+      join(dir, "stack.manifest.json"),
+      namedStackManifest("node", [...NEEDS(".nvmrc", "the node version"), ...NEEDS("pubspec.yaml", "an entry this tree does not meet")]),
+    );
+  },
+  (r, expect) => {
+    expect(says(r, "pubspec.yaml missing"), "the stack's unmet entry was not checked without a core manifest");
+    expect(r.drift === skeletonOnly.drift + 1, `expected the skeleton's drift plus the one unmet stack entry: ${skeletonOnly.drift + 1}, got ${r.drift}`);
+    expect(r.applicable === skeletonOnly.applicable + 2, `expected both stack entries in the denominator, got ${r.applicable - skeletonOnly.applicable} more`);
+    expect(says(r, "only the technology layer is declared here"), "the run does not say the core layer is unmeasured");
+    expect(says(r, "AGAINST THE STACK LAYER PLUS THE BUILT-IN SKELETON"), "the verdict does not name the yardstick it used");
+  },
+);
+
+check(
+  "a stack-only repo's own exceptions are honoured",
+  (dir) => {
+    unlinkSync(join(dir, "standard.manifest.json"));
+    writeFileSync(
+      join(dir, "stack.manifest.json"),
+      `${JSON.stringify({ technology: "node", version: "0.1.0", layer: 2, files: NEEDS("pubspec.yaml", "an entry this tree does not meet"), exceptions: [{ kind: "file", match: "pubspec.yaml", reason: "not a dart repo" }] }, null, 2)}\n`,
+    );
+  },
+  (r, expect) => {
+    expect(r.drift === skeletonOnly.drift, `a stack-declared exception must clear its drift: expected ${skeletonOnly.drift}, got ${r.drift}`);
+    expect(r.excepted === 1, `expected 1 excepted, got ${r.excepted}`);
+  },
+);
+
 check(
   "a second stack manifest that cannot be parsed is drift, not a silent skip",
   (dir) => {

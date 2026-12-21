@@ -150,7 +150,7 @@
       "profile": "core",
       "since": "0.4.0",
       "rule": "R16",
-      "sha256": "047c68ff80e632efbb4d54a97c7e02dd8c7b92146e3a0dd2e690c9a8fd2306e1"
+      "sha256": "af4206a1faf989e76087de0319dd1931fe4e10018bd9211db15450a57d006471"
     },
     {
       "path": "scripts/spec-structure.mjs",
