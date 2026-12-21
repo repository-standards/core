@@ -5,8 +5,6 @@ into a number a reviewer can see without trusting anyone.
 
 `spec-guard.yml` wires the compliance run: self-verify plus the coupling guards, on every
 pull request. `gitleaks.yml` scans for secrets on every push to the mainline.
-`standards-update-watch.yml` runs weekly and opens one issue when a newer standard exists -
-it never edits your recorded state, because deciding to move is yours.
 
 ## The rule that is not stylistic
 

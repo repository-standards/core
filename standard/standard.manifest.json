@@ -262,7 +262,7 @@
         "sprint-close/SKILL.md": "363af24e8422cdc1b8799832490e0e7d3ff6dc220ee8465713c80288490eb57f",
         "sprint-open/SKILL.md": "364619786f9a874f5cab6870c4417e677f4dcbeb4db5ed3f563c5b84f3a1692a",
         "timeline-update/SKILL.md": "957581f830b71f11ec710569a87b13cf16d6603954749a3addf20843e8967086",
-        "update-to-latest/SKILL.md": "271b977442b97368c386d1a28845856be580625e6281cc0c474606fa7852c0ff"
+        "update-to-latest/SKILL.md": "e3dcf466722373227ac829ed83022ebe8dcc246820925f8c7433866e60cc5ff4"
       }
     },
     {
@@ -315,19 +315,6 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R19"
-    },
-    {
-      "path": ".github/workflows/standards-update-watch.yml",
-      "purpose": "weekly notification that a newer standard exists - keeps one open issue on the newest version tag, never edits the recorded state (standard ADR-025)",
-      "adapt": "merge",
-      "required": false,
-      "profile": "core",
-      "since": "0.8.0",
-      "rule": "R2",
-      "requiredKeys": [
-        "on.schedule",
-        "permissions.issues"
-      ]
     },
     {
       "path": ".claude/settings.json",
@@ -631,8 +618,8 @@
       "since": "0.9.23",
       "rule": "R28",
       "sha256": {
-        "README.md": "126d48a52b3c3a818252aa6baaf1aaa2a4b51e07ebe30e30d556ad9e2cac638d",
-        "points.json": "de4c1d1e1a554b50839e846436469368e2f20fa030c48162f5f741aa8f562630"
+        "README.md": "41b27469ae5bebf34088635aee44d96eb0123c696137894c69089e26be7fca98",
+        "points.json": "c19f8e36bb1205e90cc31af5f6e1b6f8d3edff5f5f613144d1ae8bfe6eee0803"
       }
     },
     {
@@ -1076,6 +1063,11 @@
       "path": ".claude/skills/personas-write",
       "since": "1.0.21",
       "note": "renamed to .claude/skills/roles-write (standard ADR-064); the replacement ships in the same release, delete the old directory on update"
+    },
+    {
+      "path": ".github/workflows/standards-update-watch.yml",
+      "since": "1.0.38",
+      "note": "replaced by the npm package @repositorystandards/core (standard ADR-068): a new version arrives as the dependency bot's bump pull request, and `npx repository-standards check` in CI keeps it red until update-to-latest runs on that branch. Delete the workflow on update, and a Renovate custom manager on .standards-version with it. The update's summary then points at the standards repo's docs/method/self-verify.md, section Moving from the watch workflow: pinning the package exactly as a devDependency is how the repo now hears about new versions, and without it there is no notification"
     }
   ],
   "exceptions": []

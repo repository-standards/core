@@ -150,6 +150,15 @@ cross-references what a marker names.
   field limits what the card can carry: a point of the same skill that allows `provisional`.
   A point that must be a person's answer is ignored on a delegation card.
 
+### Session 2026-12-21
+
+- Q: The npm package became the only channel that announces a new version (ADR-068). Does
+  adoption add it on its own, or ask? A: Ask, as a declared point, `adopt.tracking`
+  (`repository` scope, `required: false`, `human` or `provisional`, recommends `pin the
+  package`). It fires only when the target has a `package.json`, is asked in the intake round
+  and acted on in the pin step. No `gate_globs`: the adoption may touch `package.json` for
+  other reasons, so the static check and review carry it, like `adopt.guards`.
+
 ## Scope
 
 [`standard/.claude/elicitation/points.json`](../../standard/.claude/elicitation/points.json)

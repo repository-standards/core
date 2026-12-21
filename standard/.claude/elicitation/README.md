@@ -130,7 +130,7 @@ that reconciles them. A point wired in one of the four is a refusal with no inst
 other three - and the field run found exactly this shape, recommending *your conventions win* on
 a path whose question no file had declared.
 
-**It binds every question, not only the twenty-two declared here.** In the same run the agent
+**It binds every question, not only the twenty-four declared here.** In the same run the agent
 invented a question the point list does not contain - where tracked work lives - and
 recommended keeping the repository's parallel tracker beside `backlog.md`. A question this
 file has not anticipated is exactly where the rule has to hold on its own.
@@ -204,13 +204,15 @@ repository could switch on for itself, and there is no such thing here. The ledg
 is checked against is the one in the repository the write lands in, never the driving
 checkout's.
 
-Seventeen of the twenty-two points are enforced here - sixteen by the path they gate,
-`adopt.layout` by the rename. The other five are not writes to a path this file can name in
+Seventeen of the twenty-four points are enforced here - sixteen by the path they gate,
+`adopt.layout` by the rename. The other seven are not writes to a path this file can name in
 advance: `adopt.continue` is a phase boundary and `adopt.commit-plan` a commit, neither of
-which is a file at all; `adopt.guards` gates whatever guard configuration the target
-repository already keeps; `green.conventions` gates the layout before there is one; and
-`spec.unknowns` gates a decision inside a spec the run is writing anyway. The static check
-and human review carry those five, and the guard says so rather than implying coverage it
+which is a file at all; `adopt.delegate` hands other points over rather than gating anything;
+`adopt.guards` gates whatever guard configuration the target repository already keeps;
+`adopt.tracking` gates a `package.json` the adoption may touch for other reasons;
+`green.conventions` gates the layout before there is one; and `spec.unknowns` gates a
+decision inside a spec the run is writing anyway. The static check and human review carry
+those seven, and the guard says so rather than implying coverage it
 does not have.
 
 ## Asked once, or asked every time

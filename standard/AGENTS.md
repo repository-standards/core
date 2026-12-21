@@ -39,8 +39,7 @@ projection and [`self-verify.md` (by reference)](https://github.com/repository-s
 
 Until these are done the repo is not aligned - and the shipped workflows are **live the
 moment they land**, not dormant templates: `spec-guard.yml` runs on every pull request,
-`gitleaks.yml` on every push to the mainline, `standards-update-watch.yml` on a weekly
-cron. So the first pull request after adoption goes red until this list is finished. That
+`gitleaks.yml` on every push to the mainline. So the first pull request after adoption goes red until this list is finished. That
 is the intended pressure, but it should not arrive as a surprise on someone's unrelated
 change - do the list first, or delete the workflow files until you are ready for them:
 
@@ -145,6 +144,10 @@ A numbered, repo-specific list of things that must halt an agent. Make each conc
   `.standards-version`. `update-to-latest` applies the delta to a newer version (not a
   re-scaffold), then `self-verify` proves it complies: `node scripts/self-verify.mjs`
   (see [`self-verify.md` (by reference)](https://github.com/repository-standards/core/blob/main/docs/method/self-verify.md)). The self-verify gate runs in CI.
+  New versions are announced only through the `@repositorystandards/core` npm package,
+  pinned exactly, with `npx repository-standards check` in CI: the dependency bot's bump PR
+  stays red until `update-to-latest` runs on that branch - never merge a bare bump. Without
+  the package nothing announces a new version.
 
 ## The loop runs itself (unprompted)
 

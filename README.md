@@ -243,9 +243,13 @@ There is no version to ask for: **latest is the only target** (ADR-025). Your re
 what it last aligned to so the next update is a delta, not a re-scaffold - and being behind is
 a fact about your repo, never a compatibility problem.
 
-### Hearing about a new version through npm
+### Staying updated: the npm package
 
-To have your dependency bot tell you when the standard moves, pin the package exactly:
+Adopting never needs npm - the `degit` lines here are enough. **Hearing about new versions
+does**: the standard is published as `@repositorystandards/core`, and that package is the only
+update channel ([ADR-068](docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md)).
+Pin it exactly and let your dependency bot (Dependabot or Renovate) tell you when the standard
+moves:
 
 ```
 $ npm install --save-dev --save-exact @repositorystandards/core
@@ -256,6 +260,10 @@ $ npx repository-standards check      # run this in CI
 `package.json`, and `check` fails on it until your agent runs `update-to-latest` on that same
 branch - which applies the delta and moves `.standards-version`. Never merge a bare bump.
 The package installs no hook and edits nothing: it is how you hear, not how you update.
+Without it there is no notification at all - you are as current as your last "update me".
+
+Already adopted with `standards-update-watch.yml`? It was removed in 1.0.38:
+[moving from the watch workflow](docs/method/self-verify.md#moving-from-the-watch-workflow).
 
 No agent handy? Grab the tree directly and let any agent (or you) fill it in:
 

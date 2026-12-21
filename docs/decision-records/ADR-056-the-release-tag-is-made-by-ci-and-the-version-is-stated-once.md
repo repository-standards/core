@@ -12,7 +12,7 @@ a milestone for changelogs and update notifications, never an anchor a reference
 against. What it never settled is who makes one. Two exist - `1.0.0` and `1.0.1` - and both
 were typed by hand after the fact; no workflow, script or gate in this repository creates a
 tag or notices a missing one. The project rejects that arrangement explicitly elsewhere:
-`docs/open-questions/staying-current.md` turns down the maintainer-marks-it option as
+the `staying-current` open question (closed by ADR-068) turned down the maintainer-marks-it option as
 depending on "a human remembering - the class of thing this project usually refuses to rely
 on". It was relying on it here.
 

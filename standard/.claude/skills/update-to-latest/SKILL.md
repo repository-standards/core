@@ -74,8 +74,7 @@ with `self-verify`.
 
    Clone it outside this repo (or into a gitignored path); it is a reference to read the
    delta from, never a directory to commit. If the repo follows a fork of the standard,
-   clone that instead - the `STANDARD_REPO` the update-watch workflow names is the same
-   pointer. Nothing in the steps below can run before this exists, which is why it is
+   clone that instead. Nothing in the steps below can run before this exists, which is why it is
    written here rather than left to the standard's own README, a file this repo does not
    carry.
 

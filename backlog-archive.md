@@ -10,6 +10,15 @@
 > No surface in the dashboard reads this file, and that is a decision rather than an omission
 > ([ADR-053](docs/decision-records/ADR-053-the-backlog-view-does-not-carry-the-archive.md)).
 
+## 1.0.38 - 2026-12-21
+
+| id | title | type | where |
+|---|---|---|---|
+| LATEST-1 | Ship the update-notification channel | task | [docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md](docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md) - shipped as the npm package `@repositorystandards/core` with `npx repository-standards check`; the watch workflow this row built is removed |
+| NPM-CHANNEL-1 | npm as a channel | open-question | [docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md](docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md) - answered yes; the open-question file is deleted, its deliberation stays in git history |
+| STAYING-CURRENT-1 | Staying current | open-question | [docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md](docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md) - the version-vs-main gap closed once every merged pull request cuts and publishes a version; the open-question file is deleted |
+| NPM-UPDATE-1 | The standard as an npm package, so the dependency bot announces new versions | idea | [docs/decision-records/ADR-067-an-npm-package-announces-new-versions.md](docs/decision-records/ADR-067-an-npm-package-announces-new-versions.md) - graduated: published, and the only update channel since ADR-068 |
+
 ## 1.0.2 - 2026-09-02
 
 | id | title | type | where |

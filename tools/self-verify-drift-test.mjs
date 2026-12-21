@@ -267,14 +267,14 @@ check(
 check(
   "a merge-class YAML file missing a declared key is drift",
   (dir) => {
-    const p = join(dir, ".github/workflows/standards-update-watch.yml");
-    // The watch, merged into a repo's CI with its schedule dropped: the file is there and
-    // the notification never arrives.
-    writeFileSync(p, readFileSync(p, "utf8").replace(/^on:\n(?:.*\n)*?\npermissions:/m, "on:\n  workflow_dispatch:\n\npermissions:"));
+    const p = join(dir, ".github/workflows/dashboard.yml");
+    // The dashboard, merged into a repo's CI with its manual trigger replaced: the file is
+    // there and nobody can run it.
+    writeFileSync(p, readFileSync(p, "utf8").replace(/^on:\n(?:.*\n)*?\npermissions:/m, "on:\n  push:\n\npermissions:"));
   },
   (r, expect) => {
     expect(r.drift === base.drift + 1, `expected drift ${base.drift + 1}, got ${r.drift}`);
-    expect(says(r, `is missing the "on.schedule" key`), "no key FAIL naming on.schedule");
+    expect(says(r, `is missing the "on.workflow_dispatch" key`), "no key FAIL naming on.workflow_dispatch");
   },
 );
 
