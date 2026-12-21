@@ -18,6 +18,21 @@ Sprint files written from `_template.md`. Rows sit in a table under `## Intents`
 id in the first cell and the status in the last - that shape is what the guard reads.
 `sprint-close` adds the `## Outcome` and returns unfinished work to the pool.
 
+```markdown
+# Dispatch, sprint 4
+
+**Goal:** couriers can be reassigned mid-route without a support call.
+**Ends:** 2026-08-15
+**Owner:** Maja
+
+## Intents
+
+| id | title | assignee | size | status |
+|---|---|---|---|---|
+| INV-2 | Reassign an active route | Maja | M | doing |
+| INV-3 | Notify the original courier | Piotr | S | blocked:INV-2 |
+```
+
 ## What it is not for
 
 - The backlog. Everything the repo owes itself stays in `docs/backlog.md`; a sprint holds

@@ -1719,7 +1719,8 @@ function headerLine(file) {
 // One plain sentence per shipped skill, kept beside the page prose. The SKILL.md
 // `description` is the trigger the agent matches requests against, so it is written for the
 // agent; the example prompt is lifted from it, since its quoted phrases are what people say.
-const SKILL_SUMMARIES = JSON.parse(readFileSync("docs/tree/claude-skills.summaries.json", "utf8"));
+const SUMMARIES_PATH = "docs/tree/claude-skills.summaries.json";
+const SKILL_SUMMARIES = existsSync(SUMMARIES_PATH) ? JSON.parse(readFileSync(SUMMARIES_PATH, "utf8")) : {};
 function skillSummary(dir) {
   const summary = SKILL_SUMMARIES[dir];
   if (!summary) throw new Error(`docs/tree/claude-skills.summaries.json has no line for the shipped skill ${dir}`);
