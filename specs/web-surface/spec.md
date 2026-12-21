@@ -157,7 +157,9 @@ Written, all of it generated and none of it hand-edited:
   and the update channel come after that, as how it is kept true. The social card is a raster
   and no check reads it, so changing the tagline means regenerating it in the same PR. The
   same holds for the one-line description of the core in the site switcher and the card's
-  alt text: they follow the positioning, not the mechanics.
+  alt text: they follow the positioning, not the mechanics. Section labels follow it too: a
+  section names what lives in the repository or what stays coupled, never "the standard" as
+  the thing being sold.
 - **The plain-language sticker sits just after the headline's middle line.** Both headlines
   (technical and plain) mark that line, and the page places the sticker after it; where the
   sticker would run off the window it drops below the headline instead, so the page never

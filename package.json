@@ -1,7 +1,7 @@
 {
   "name": "@repositorystandards/core",
   "version": "0.0.0",
-  "description": "Repository Standards - a framework that keeps specs, decisions and project knowledge next to the code and current with it: change one and the rest has to follow. A new version is never just a bump: the repo's agent must run update-to-latest, and `repository-standards check` fails until it has",
+  "description": "Repository Standards - an actual, single source of truth, guarded by AI: specs, decisions and knowledge live in the repository, and when one of them changes, the rest has to follow",
   "license": "MIT",
   "homepage": "https://repositorystandards.com",
   "repository": {
@@ -9,7 +9,7 @@
     "url": "git+https://github.com/repository-standards/core.git"
   },
   "bugs": "https://github.com/repository-standards/core/issues",
-  "keywords": ["repository-standards", "agents", "agents-md", "spec-driven-development", "standards", "conventions", "adr", "backlog"],
+  "keywords": ["repository-standards", "agents", "agents-md", "spec-driven-development", "single-source-of-truth", "living-documentation", "decision-records", "adr", "backlog"],
   "type": "module",
   "bin": {
     "repository-standards": "bin/repository-standards.mjs"

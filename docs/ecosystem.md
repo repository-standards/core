@@ -1,7 +1,9 @@
 # How it fits together
 
-Two kinds of repository, one machine. Think navigation and maps: the core is
-the navigation engine - it knows HOW to guide a repo (read the checklist,
+Two kinds of repository, one machine. The core keeps specs, decisions and
+knowledge coupled to the code; a stack adds what is true for one technology.
+Think navigation and maps: the core is the navigation engine - it knows HOW to
+guide a repo (read the checklist,
 compare, propose waves, verify, count drift). A stack is a map pack - it knows
 WHAT is true for one technology (the picks, the reference configs, the
 migration notes). The engine never contains a street; the map never recalculates
