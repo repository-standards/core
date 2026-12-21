@@ -46,7 +46,7 @@
     "tools/dashboard-*-test.mjs"
   ],
   "$unclaimed": [
-    "*",
+    "*", "bin/**",
     ".claude/**",
     ".github/**",
     "docs/**",

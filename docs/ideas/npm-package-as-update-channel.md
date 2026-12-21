@@ -1,6 +1,7 @@
 # The standard as an npm package, so the dependency bot announces new versions
 
-**Status: idea** (raised by the owner, 2026-12-20). Not decided. Re-raises
+**Status: decided** (raised by the owner 2026-12-20, decided 2026-12-21 in
+[ADR-067](../decision-records/ADR-067-an-npm-package-announces-new-versions.md)). Re-raises
 [`npm-as-a-channel`](../open-questions/npm-as-a-channel.md) from a different angle: that entry
 weighed npm as a **discovery** channel and said no; this one weighs it as the **update**
 channel, which is a different question with different evidence.

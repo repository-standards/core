@@ -243,6 +243,20 @@ There is no version to ask for: **latest is the only target** (ADR-025). Your re
 what it last aligned to so the next update is a delta, not a re-scaffold - and being behind is
 a fact about your repo, never a compatibility problem.
 
+### Hearing about a new version through npm
+
+To have your dependency bot tell you when the standard moves, pin the package exactly:
+
+```
+$ npm install --save-dev --save-exact @repositorystandards/core
+$ npx repository-standards check      # run this in CI
+```
+
+**A new package version is never just a bump.** The bot's pull request changes one line in
+`package.json`, and `check` fails on it until your agent runs `update-to-latest` on that same
+branch - which applies the delta and moves `.standards-version`. Never merge a bare bump.
+The package installs no hook and edits nothing: it is how you hear, not how you update.
+
 No agent handy? Grab the tree directly and let any agent (or you) fill it in:
 
 ```
