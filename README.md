@@ -133,7 +133,7 @@ The answer is not more documentation. It is coupling: keep the spec, the decisio
 project knowledge and the code in one place, and make a change to any one of them
 incomplete until the others agree with it.
 
-## The keystone: a living, self-verifying standard
+## Staying coupled over time: adopt, update, verify
 
 **There is one target and it is latest** (ADR-025). The standard is not a dependency you
 constrain - it is a reference your repo trues up to, and the reference moves.
@@ -198,7 +198,7 @@ conventions -> code`.
 
 ## Two layers - adoptable independently
 
-- **Layer 1 - the standard (stack-agnostic):** everything above. Works for any repo, any
+- **Layer 1 - the framework (stack-agnostic):** everything above. Works for any repo, any
   language.
 - **Layer 2 - technology best practices:** one satellite repo per technology,
   official when listed in [`stacks.json`](stacks.json). First:
@@ -218,8 +218,8 @@ and your repo, sees the difference, and applies it - it does not blind-copy.
 **Almost none of the conventions here are this project's invention, and that is the point.**
 A standard that invents its own commit format, its own decision-record shape and its own
 changelog costs a team a re-learning it gains nothing from. What this project adds is the
-layer above: the rules stated in one place, and a check that fails when a repo stops meeting
-them.
+coupling: code, specs, decisions and knowledge that have to move together, and a framework
+that enforces it.
 
 **Formats it conforms to** - claims you can falsify against the upstream spec, not badges:
 

@@ -62,11 +62,12 @@ They are spec-driven development frameworks, and they are large and well maintai
 2026-08-02, Spec Kit had 125k stars, OpenSpec 63k and BMAD 51k, all pushed to within days.
 If what you want is a spec workflow, those are the answer and this is not competing for that.
 
-The difference is the unit. **They standardise how a change gets specified. This standardises
-the repository** - and specifically four things none of them does: it records **technical and
-business decisions**, it walks an **undocumented repo into line with a standard** rather than
-into a workflow, that standard **keeps moving and your repo trues up to it** instead of
-adopting a workflow once, and compliance comes out as **a number your CI asserts**.
+The difference is what happens after the merge. **They take you from a spec to code and then
+stop watching. This keeps spec, decisions, knowledge, work and code one coupled whole** -
+change one and the rest has to follow, and the framework enforces it: it records
+**technical and business decisions** next to the code, a spec stays **the truth after the
+merge** instead of the scaffolding a change was built from, and drift comes out as **a
+number your CI asserts**.
 
 **Is the brownfield walk unique? No - and it is still one of the best reasons to use this.**
 OpenSpec's stated philosophy is *"built for brownfield not just greenfield"*, so "we work on
@@ -89,9 +90,9 @@ GitHub Action, an MCP server and agent skills, and it reaches further than a spe
 alone - decision traces, reconciliation, repo health.
 
 The difference is what the unit is. **ProductSpec standardises the intent document and
-validates it against a schema.** This standardises the *repository* - what a repo must
-contain, how an existing one is walked into shape, and what compliance means as a number -
-with prose specs held true by guards rather than by a schema. If you want a portable,
+validates it against a schema.** This keeps intent, decisions and code coupled in the
+repository - change one and the rest has to follow, with drift as a number - and prose
+specs held true by guards rather than by a schema. If you want a portable,
 machine-checkable format for intent that travels between tools, ProductSpec is the more
 direct answer and this is the wrong project to bend into that shape. If your problem is that
 a whole repository has no decisions recorded, no adopted conventions and no way to tell how
