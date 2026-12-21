@@ -32,6 +32,7 @@ change it deliberately - do not tidy it.
 | [self-verify.md](self-verify.md) | what drift 0 does and does not certify - the tiers, the flags, the arithmetic |
 | [prerequisites.md](prerequisites.md) | what must be installed before an agent starts an adoption |
 | [security-baseline.md](security-baseline.md) | the axes a repo decides once - a menu, answered in your own security ADR |
+| [from-repolinter.md](from-repolinter.md) | arriving from the archived repolinter - its rules mapped here, the move, and what is different |
 
 ## Find your case, skip the theory
 
