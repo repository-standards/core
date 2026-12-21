@@ -1,44 +1,33 @@
-The jobs that run on every pull request and every push, and turn "we follow a standard"
-into a number a reviewer can see without trusting anyone.
+The CI jobs the standard ships. They run the same checks you can run by hand, on every pull
+request and every push to `main`, so nobody has to remember to.
 
-## What is in here
+> **Example.** A teammate opens a pull request that changes payment code and leaves the
+> payment spec alone. Nobody needs to notice. `spec-guard.yml` runs the coupling guard, names
+> the capability whose spec did not move, and on the scale profile the pull request stays red
+> until the spec changes with the code.
 
-`spec-guard.yml` wires the compliance run: self-verify plus the coupling guards, on every
-pull request. `gitleaks.yml` scans for secrets on every push to the mainline.
+## What it is for
 
-## The rule that is not stylistic
+A check that runs only on a laptop runs when someone remembers. These workflows put the
+answer to "does this repo still follow the standard?" on every change, where a reviewer
+can see it.
 
-**Every `uses:` names a full 40-character commit SHA, every runner a fixed version, every
-Node version exact.**
+Every action is pinned to a full commit SHA, and the runner and Node version are exact. The
+pipeline that guards your repository cannot change without a diff you can review.
 
-```yaml
-- uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-- uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-  with:
-    node-version: "24.18.0"
-```
+## What is inside
 
-A tag is mutable. `@v4` today and `@v4` next month can be different code, which means the
-pipeline guarding your repository can change under you with no diff to review. That is the
-supply-chain problem R21 exists to prevent, and `tree-check` fails on a loose pin rather
-than warning about it.
+## What it is not for
 
-## What does not go in here
+Your build and test pipeline. Keep it in its own workflow files beside these, so a failed
+test and a failed standard check never look the same in the checks list.
 
-**Your build and test pipeline.** It belongs beside these, not inside them. The standard
-asks that the guards run; it has no opinion about the rest.
-
-**Anything needing a secret to decide compliance.** A gate a fork cannot run is a gate an
-outside contributor cannot satisfy, which quietly turns your project into one only
-maintainers can contribute to.
-
-**A job nobody can explain.** When you add one, say in the pull request why the check earns
-its runtime. Unexplained jobs get skipped under deadline, and the skip is permanent.
+A compliance check that needs a secret does not belong here either: a pull request from a
+fork could never pass it.
 
 ## Decisions behind it
 
-- **They arrive live, not commented out.** Shipping them inert is friendlier for exactly one
-  pull request and produces repositories that carry the files and none of the enforcement,
-  which from the outside is indistinguishable from compliance.
-- **No exception for trusted publishers.** "Trusted" describes an account, not a future
-  commit.
+- One workflow serves both profiles: the coupling guard advises at core and blocks at scale -
+  [ADR-011](../decision-records/ADR-011-one-standard-two-profiles.md).
+- What the compliance run proves is specified in
+  [Verify engine](../../specs/verify-engine/spec.md).

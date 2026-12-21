@@ -1,42 +1,35 @@
-A router, not a home. Claude Code loads this file first, and its job is to send the agent to
-`AGENTS.md` and to state the one rule that has to arrive before anything else: check whether
-a skill owns this request before acting on it.
+The file Claude Code loads first. It is a signpost, not a rulebook: it pulls in `AGENTS.md`
+and tells the agent to check the skills before it acts.
 
-If your agent is Cursor, Codex or something else, this file is not the one it loads - but
-the pattern is. Whatever your tool reads first carries the same two sentences.
+> **Example.** You open the repo in Claude Code and type *"add CSV export for invoices"*.
+> Because this file imports `AGENTS.md` and says "check whether a skill owns this", the agent
+> starts with `spec-specify` instead of writing code straight away. In Cursor or Codex the
+> same rules arrive anyway, because they were never stored here.
 
-## What goes in here
+## What it is for
 
-Almost nothing, and that is the design:
+Getting one instruction in before the agent forms a plan: is there a procedure for this?
+Everything else can be read when it becomes relevant. That question cannot - once the agent
+has started its own way, it is too late.
 
-- read `AGENTS.md` first, it is the source of truth
-- check the skills before acting, and check them again when the work is done
-- the note that `.standards-version` records a bookmark rather than a version you are held at
+The reminder comes back at the end of the work, where steps are skipped most easily:
+reconcile the spec, file what you noticed, review your own diff.
 
-## What does not go in here
+## What is inside
 
-**Any rule.** Conventions, red flags, commands, the branching model - all of it lives in
-`AGENTS.md`. A rule written here applies to Claude Code and to nothing else, so the repo
-starts behaving differently depending on which tool somebody opened, with no visible cause.
+Three things: the `@AGENTS.md` import, a note that `.standards-version` is a bookmark of the
+last alignment and not a version you are held at, and the skills rule.
 
-This is the most common way a repo's instructions rot, and it does not look like rot while
-it happens. It looks like being helpful to the tool you happen to use.
+## What it is not for
 
-## Why the skills reminder is here and not only in AGENTS.md
+Any rule of its own. Conventions, commands and red flags live in `AGENTS.md`. A rule written
+only here applies to Claude Code and nothing else.
 
-Because it is the one instruction that must land before the agent forms a plan. Everything
-else can be read when it becomes relevant; "is there a procedure for this" stops being
-answerable once the agent has already started doing it its own way.
-
-The reminder is deliberately repeated at the end, too: the closing steps are the ones most
-easily skipped - reconciling the spec against what you built, filing what you noticed and
-did not do, reviewing your own diff before pushing.
+If your agent is not Claude Code, the same content goes into whatever it loads first.
 
 ## Decisions behind it
 
-- **Routers point, they never hold.** The alternative is a per-tool instruction file with
-  real content in it, which is what most repositories have and why their rules quietly
-  disagree.
-- **The skills rule is stated twice, on purpose.** Repetition is normally a defect in this
-  standard. Here it is load-bearing, because the two moments it addresses - before starting,
-  after finishing - are far enough apart that one statement covers only the first.
+- `AGENTS.md` is the single entry point; this file only routes to it -
+  [R1](../../standard/SPEC.md).
+- The skills must be reachable from any agent -
+  [ADR-019](../decision-records/ADR-019-lifecycle-procedures-are-agent-portable.md).

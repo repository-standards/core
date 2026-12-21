@@ -1,38 +1,31 @@
-The event taxonomy: what your product records about how it is used, named consistently, in
-one place.
+The tracking plan: every event your product records about how it is used, named once, in
+one table.
+
+> **Example.** The approvals dashboard drops to zero overnight. Nothing broke - someone
+> renamed the event in code and nowhere else. With the plan in the repo you ask the agent to
+> check the emitted names against it, and the mismatch shows up in a minute. The fix keeps
+> the old row with a migration note, so the dashboards downstream can follow.
 
 ## What it is for
 
-**So that an event name means the same thing in six months and in three services.** Analytics
-decays in a specific way - two events for the same action, one of them nearly-correct, and
-nobody can tell which dashboard is lying. Writing the taxonomy down does not prevent that; it
-makes it visible when it happens.
+Keeping an event name meaning the same thing in six months and across services. The file's
+own rules do the work:
 
-## What goes in here
+- An event is listed here **before** the code emits it. One that is not in the plan is a
+  bug, not telemetry.
+- Adding, renaming or removing an event changes this file in the same pull request.
+- Names follow `domain.object_action`, such as `booking.payment_captured`.
+- Every event names the KPI that reads it. No KPI, no event.
 
-Each event: its name, when exactly it fires, its properties with their types, and which
-question it exists to answer.
+Each row holds the event, the exact moment it fires, its properties with types, the KPI it
+feeds, and an owner.
 
-That last one is the field people skip and the one that keeps the file honest. An event
-nobody can name a question for is one nobody will notice breaking - and there is usually at
-least one.
+## What it is not for
 
-## What does not go in here
-
-**Personal data.** An event carries what happened, not who. If a property would identify a
-person, that is a decision with legal weight and it belongs in a record, not in a taxonomy
-row.
-
-**Dashboards.** They live in the tool; link them.
-
-**Events you have not implemented.** A taxonomy describing intent rather than reality is
-worse than none, because the whole point is being able to trust that this list is what the
-product actually emits.
+Dashboards - they live in the analytics tool; link them. And not events collected "just in
+case": collection costs privacy, noise and money, so an event nobody reads gets removed.
 
 ## Decisions behind it
 
-- **Scale profile.** A repository without analytics has nothing to name. The file is
-  optional and arrives when the practice does.
-- **It ships as a page rather than a template with example events.** Example event names in
-  a live taxonomy get shipped by accident, exactly as example roles do in a roster a
-  guard reads.
+- It ships in the `scale` profile, so it arrives when the practice does, not on day one -
+  [ADR-040](../decision-records/ADR-040-the-scale-profile-binds-on-reach-not-headcount.md).

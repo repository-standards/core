@@ -1,63 +1,35 @@
-What this product is, who it is for, and where it is going. The file that answers "why does
-this repository exist" without describing a single feature.
+What this product is, who it is for, and where it is going - in plain language, readable in
+five minutes by a new developer, a product owner or an agent.
 
-If somebody has to read your specs to work out what you are building, this file is missing
-or wrong.
+> **Example.** Scope arguments keep coming back because nothing settles them. You say "we
+> never wrote down what this app actually does". The agent interviews you, drafts the file,
+> and marks what is still unknown instead of inventing it. The next "should we build this?"
+> is answered against a page, not against whoever is most confident.
 
 ## What it is for
 
-**So that the specs have something to be measured against.** A capability spec answers what
-the system does; this answers what the system is *for*. Without it every scope argument is
-decided by whoever is most confident, because there is nothing to appeal to.
+Giving specs, decisions and backlog items something to be judged against. A spec says what
+the system does; this says what it is *for*. A feature request either serves what is
+written here or changes it - and either way someone notices.
 
-It is also the file that makes "should we build this" answerable. A feature request either
-serves what is written here or it changes it, and both are fine - what is not fine is
-neither being noticed.
+## What is inside
 
-## What goes in here
+What it is, what people do today instead, the vision, the current state, the roles it
+serves, key capabilities, non-goals and success metrics.
 
-**What it is**, in a sentence somebody outside the team would understand.
+"What people do today instead" is the section to take seriously. Name the spreadsheet, the
+competitor, or "nothing" - if nothing is being displaced, the problem may not have been
+found yet.
 
-**What people do today instead.** The alternative your users currently live with, including
-"nothing" and "a spreadsheet". This is the section most product documents skip and the one
-that makes the rest honest: if the current workaround is genuinely fine, that is the most
-useful thing you can know early.
+## What it is not for
 
-**Who it serves**, pointing at the roles roster rather than restating it.
-
-**Where it is going.** Direction, not a roadmap with dates. Dates belong to sprints, which
-measure themselves.
-
-**What it is deliberately not.** The boundary that stops the product becoming everything
-somebody once asked for.
-
-## What does not go in here
-
-**Features.** The capability specs are the feature list, and they are the checked one. A
-list here goes stale the first week and then quietly contradicts the specs.
-
-**A roadmap with dates.** Direction survives contact with reality; a dated plan in a
-document nobody re-opens becomes a document that misleads.
-
-**Marketing copy.** This is read by the people building the thing. If it reads like a
-landing page, it stops being usable as an argument in a scope discussion, which is its job.
-
-## How you actually use it
-
-It is written from what the repository already knows - the code, the discovery dossiers, the
-records - before you are asked a single question, and then it asks you only what could not
-be worked out:
-
-```
-> we have never written down what this product is - draft it from what is here, then ask me what is missing
-```
+- **Behaviour in detail.** Capabilities are named here; how they behave is in `specs/`.
+- **A second roster.** Roles are linked from [`roles.md`](docs-roles-md.md), not restated.
+- **Marketing copy.** It is read by the people building the thing.
 
 ## Decisions behind it
 
-- **"What people do today instead" is a required section.** It was added because a product
-  document without it describes a solution with no stated problem, which reads as convincing
-  regardless of whether the problem exists.
-- **Direction, not dates.** Dates in a document that is not measured always drift, and a
-  drifted date is worse than no date because somebody plans against it.
-- **Roles are linked, not restated.** A copy of the roster here would be a second roster,
-  and the guard reads the other one.
+- A draft no person has confirmed says so at the top -
+  [ADR-057](../decision-records/ADR-057-a-drafted-artifact-says-so-at-the-top.md).
+- The agent has to actually ask you, not guess -
+  [ADR-054](../decision-records/ADR-054-asking-is-a-mechanism-with-provenance-not-an-instruction.md).

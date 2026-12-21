@@ -1,51 +1,33 @@
-Everything your coding agent loads before it does anything. This directory holds
-**procedure and guardrail**, never knowledge: the how-to-do-a-thing, not the what-is-true.
+Everything your coding agent loads before it does anything: the procedures it follows and
+the guards that stop it. How to do a thing lives here - never what is true about your
+product.
 
-The distinction is the whole reason it is a separate folder. What is true about your
-product lives in `docs/` and `specs/`, where a person can read it without an agent and
-where it is versioned with the code. What lives here is executable: steps in an order that
-matters, and refusals that fire before a command runs.
+> **Example.** You say *"go ahead"* on a planned feature. A skill from `skills/` drives the
+> build step by step. Halfway through the agent reaches for `git push --force`; a hook from
+> `hooks/` refuses it before it runs, because `settings.json` wires that hook in.
+
+## What it is for
+
+Making the agent keep the source of truth up to date without being reminded. The skills end
+in a file being written or checked - a spec, a decision, a backlog row - and the guards
+refuse the few actions that cannot be undone.
 
 ## What is inside
 
-**`skills/`** - the lifecycle as procedures. Describing a feature, breaking it down,
-building it, closing it, reviewing your own branch, ingesting meeting notes, moving to a
-newer standard. Each one fires on its own when what you asked matches its description; you
-should never have to remember a name.
+## What it is not for
 
-**`hooks/`** - guards that run before a tool does. A write against a remote database, a
-force-push onto a branch someone else pulled, a secret about to be committed.
+- Product knowledge. If you are explaining a decision, it is a decision record; if you are
+  describing behaviour, it is a spec. Both belong in `docs/` and `specs/`, where a person
+  can read them without an agent.
+- One-off scripts. A skill is something you run again and again.
+- Rules that exist only here. They would be invisible to anyone not using Claude Code.
 
-**`settings.json`** - permission lists and which guards are wired in.
-
-## What does not go in here
-
-**Anything a person would need to read to understand the product.** If you find yourself
-explaining a decision here, it is a decision record. If you find yourself describing
-behaviour, it is a capability spec. A rule that exists only in this folder is invisible to
-everyone not running Claude Code.
-
-**Repo-specific product knowledge.** The skills are about how the repo is *run*, not about
-what it *does*. A skill that knows your domain has become part of your product and cannot
-be updated with the standard.
-
-**A one-off migration.** Skills are things you run repeatedly. A script you will run once
-is a script.
-
-## If your agent is not Claude Code
-
-This whole directory is the **reference form**. Port it to your agent's own instruction
-mechanism, strictly, before claiming compliance - `self-verify` accepts the ported
-location. A partial port is drift, not a variant: a skill that paraphrases the loop is a
-loop that quietly does something else.
+If your agent is not Claude Code, treat this folder as the reference and port all of it. A
+partial port is drift: a skill that paraphrases the loop quietly does something else.
 
 ## Decisions behind it
 
-- **[ADR-019](../decision-records/ADR-019-lifecycle-procedures-are-agent-portable.md) - the procedures
-  ship as skills, and a partial port is drift.** The alternative was to describe the
-  lifecycle in prose and let each repo wire it up. That is what every methodology does, and
-  it is why methodologies decay: prose cannot be executed, so it gets approximated, and the
-  approximations diverge silently.
-- **Procedure here, knowledge in `docs/`.** Keeping both in the agent folder was tried and
-  is worse in one specific way: it makes the product unreadable to anyone who does not run
-  the same agent you do.
+- The procedures ship executable and portable to any agent -
+  [ADR-019](../decision-records/ADR-019-lifecycle-procedures-are-agent-portable.md).
+- The guards depend on nothing but the shell and Node -
+  [ADR-070](../decision-records/ADR-070-core-guards-stay-self-contained-tools-come-through-a-stack.md).

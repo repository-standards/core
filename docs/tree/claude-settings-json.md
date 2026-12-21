@@ -1,39 +1,38 @@
-The agent's permission baseline: which commands run without asking, which are refused
-outright, and which hooks fire before a tool executes.
+The agent's permission baseline: which commands are refused outright, which need your yes,
+and which guards run before any tool does.
+
+> **Example.** The agent tries `npm publish`. It is on the `deny` list, so it never runs.
+> It tries `gh pr merge` - that is on `ask`, so you get a prompt. And every shell command
+> first passes through `.claude/hooks/guards.sh`, which catches what a pattern cannot, such
+> as a write aimed at a remote database.
 
 ## What it is for
 
-An agent that asks about everything gets waved through by reflex, and an agent that asks
-about nothing eventually does the thing you would have stopped. This file is where that line
-is drawn deliberately instead of by whoever is clicking.
+Drawing the line on purpose. An agent that asks about everything gets waved through by
+reflex; one that asks about nothing eventually does what you would have stopped.
 
-## What goes in here
+The file is what makes the guards real: a hook that is not wired here never fires. That is
+why `self-verify` requires two keys to be present - `permissions.deny` and
+`hooks.PreToolUse`.
 
-Three lists and the hook wiring. **Allow** for the ordinary, **ask** for things worth a
-pause, **deny** for what must never happen regardless of who is asking - and the
-`PreToolUse` hooks that catch the cases a pattern cannot express.
+## What is inside
 
-## What does not go in here
+- `deny` - never, whoever asks: force-push, recursive delete, publishing, migration CLIs,
+  reading `.env` files and keys.
+- `ask` - worth a pause: deploys, database clients, pushing, merging a pull request.
+- `hooks.PreToolUse` - `guards.sh` on every shell command, and `elicitation-guard.mjs` on
+  writes.
 
-**A rule the guards should enforce.** A permission pattern matches a command string; it does
-not understand intent, working directory, or which host is being written to. Anything that
-needs judgment of that kind belongs in a hook, which can read the whole command and split it
-on `;`, `&&`, `||` and `|`.
+## What it is not for
 
-**Secrets or paths outside the repository.** This file is committed.
-
-## The two failure modes worth knowing
-
-**Blanket `ask` on something routine** trains the reflex that defeats every later prompt. If
-a command is safe inside this repository, allow it and put the real protection in `deny`.
-
-**One Bash call, one command.** The matcher evaluates the whole string at once, so two
-individually-allowed commands joined by `&&` still prompt. That is the most common cause of
-unnecessary prompts, and the fix is separate calls rather than a broader pattern.
+- Rules that need judgment. A pattern matches a command string; it does not know which host
+  is being written to. That belongs in a hook.
+- Secrets or machine-specific paths. The file is committed.
+- Replacing your own settings. It is merged into what you have.
 
 ## Decisions behind it
 
-- **`merge`, not `copy`.** Your repository has its own tools and its own risks; the standard
-  contributes a baseline rather than replacing what you decided.
-- **Deny beats narrow allow.** Trying to enumerate every safe path is unbounded; naming the
-  handful of things that must never happen anywhere is not.
+- Agent access to remote databases is write-blocked by this baseline -
+  [R19](../../standard/SPEC.md).
+- Asking you is enforced by a hook, not left to the agent's word -
+  [ADR-054](../decision-records/ADR-054-asking-is-a-mechanism-with-provenance-not-an-instruction.md).

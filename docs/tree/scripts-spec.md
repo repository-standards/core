@@ -1,31 +1,34 @@
-The spec engine's runtime: the shared scripts and templates the `/spec-*` skills invoke. It
-is vendored rather than depended on, and it carries its own MIT licence at
-`scripts/spec/LICENSE`.
+The machinery behind the `/spec-*` skills: the gate that decides whether a spec may move
+on, the setup scripts for a plan and a task list, and the templates those are written from.
+
+> **Example.** You tell the agent to plan a feature whose spec still has an open
+> `[NEEDS CLARIFICATION` marker. `/spec-plan` calls `setup-plan.sh`, which runs
+> `check-spec-clarified.sh` first. The gate fails, no plan is written, and the agent comes
+> back to you with the question instead of guessing the answer.
 
 ## What it is for
 
-The skills are the interface; this is the machinery behind them - the gate that decides
-whether a spec may proceed, the setup that creates a spec's working files, and the templates
-those files are written from.
+Stopping work from starting on a spec that is not settled. A plan built on an open question
+is a plan built on a guess, and the guess ends up in code. The gate passes only when the
+spec has its `## Clarifications` section, no open `[NEEDS ...` markers, and an
+`## Open questions` section that says there are none.
 
-Keeping it separate from `scripts/` proper matters for one reason: everything else in
-`scripts/` is this standard's own work and its own licence. This is somebody else's, adapted,
-and that boundary has to be visible rather than remembered.
+You do not run these scripts yourself. The skills are the interface.
 
-## What does not go in here
+## What is inside
 
-**Your own scripts.** They live in `scripts/`. A local edit inside this folder is a fork of
-the engine that the next update has to merge.
+## What it is not for
 
-**Changes that should be patches upstream.** Where this standard deliberately diverges from
-the engine it came from, the divergence is marked in place with a `PATCHED` comment saying
-what was changed and why - so the next person can tell an intentional difference from an
-accident.
+Your own scripts - those live in `scripts/`. A local edit in this folder is a fork the next
+update has to merge.
+
+The code here is adapted from GitHub's Spec Kit and keeps its MIT licence in
+`scripts/spec/LICENSE`. Each place the standard changed it carries a `PATCHED` comment.
 
 ## Decisions behind it
 
-- **[ADR-015](../decision-records/ADR-015-spec-engine-extracted.md) - the engine is
-  extracted and vendored, not installed.** A dependency would mean a version to track, a
-  registry to reach, and a tool that can break the loop remotely.
-- **Attribution stays with the code.** The licence file lives beside what it covers rather
-  than in a repository-wide notice, so copying the folder carries its terms with it.
+- The engine is extracted and vendored, not installed -
+  [ADR-015](../decision-records/ADR-015-spec-engine-extracted.md).
+- The clarify gate, and plan and task files as short-lived scaffolding -
+  [ADR-010](../decision-records/ADR-010-artifact-lifecycle-and-tracker.md).
+- Specified in [Spec engine](../../specs/spec-engine/spec.md).

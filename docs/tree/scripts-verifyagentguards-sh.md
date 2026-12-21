@@ -1,47 +1,32 @@
-Drives every hook with real commands and checks that each one refuses what it should and
-allows what it should.
+The test for the hooks. It fires real commands at every guard in `.claude/hooks/` and
+checks that each one refuses what it should and allows what it should.
 
-```
-bash scripts/verifyAgentGuards.sh
-```
+> **Example.** You edit `no-remote-db-writes.sh` and leave a syntax error behind. The hook
+> now crashes on every call - and blocks nothing. Run `bash scripts/verifyAgentGuards.sh`:
+> the guard is reported as broken, not as "allowed", and CI fails until it is fixed.
 
-Run it after any change under `.claude/hooks/`. CI runs it too, on every push and pull
-request - it used to exist and be called by nothing, which is a self-test in name only.
+## What it is for
 
-## Why this exists at all
+A guard prints only when it refuses. So a broken guard is silent: it stops protecting, and
+the repository looks exactly like one where nothing dangerous was tried. This script is the
+only signal.
 
-**A guard prints only when it refuses.** So a broken guard is silent: it stops protecting
-and nothing says so. There is no failing test, no error, no warning - just a repository that
-now allows something it used to block, indistinguishable from one where the guard is
-working and nothing dangerous has been attempted.
+It checks both directions - a guard that refuses everything fails here too. A denial must
+be the exact deny answer Claude Code obeys; a crash or stray error output counts as broken.
+The cases include the tricky shapes: chained commands, and a host named
+`localhost.evil.example.com` that only looks local.
 
-This is not hypothetical. An earlier version of these guards, pasted into a settings file as
-one long line, carried three separate bypasses that nobody had noticed, because nobody reads
-a nine-hundred-character line.
+Run it after any change under `.claude/hooks/`. CI runs it in the `spec-guard` workflow. It
+needs `jq`.
 
-## What it covers
+## What it is not for
 
-Real command strings, not synthetic ones: chained commands, quoted variants, local calls
-glued in front of remote destructive ones, and host names crafted to look like loopback.
-Both directions are asserted - a guard that refuses everything passes no test here.
-
-It also covers the ways a command gets written when nobody is trying to be clever - a pipe,
-a backslash line-wrap, a heredoc, an absolute path, `-hHOST`, `PGHOST` in the environment -
-because that is the gap a hand-written case list has by construction. Every one of those
-shapes was a live bypass while this file reported that all guards behave as specified.
+Testing your product, or the Node checks in `scripts/`. It covers the agent hooks and
+nothing else.
 
 ## Decisions behind it
 
-- **Guards are scripts, not one-liners in JSON.** The empirical reason is above.
-- **Both directions are checked.** A guard tested only for what it blocks can be "fixed" by
-  making it block everything, which is how guards get disabled.
-- **A denial has to be well-formed deny JSON.** Any non-empty stdout used to count as one,
-  so a guard emitting JSON that Claude Code ignores - and therefore lets the command run -
-  scored as a pass.
-- **A nonzero exit or unexpected stderr is a failure of its own, not a verdict.** A guard
-  with a syntax error produces stderr and empty stdout, which read as `allow` against every
-  allow assertion in the file. Silence is what this suite exists to detect; it cannot also
-  be one of its answers.
-- **The scoring is checked against guards that are deliberately wrong.** This file went
-  green while the guard it checks had a live bypass, so "the harness is stricter now" is a
-  claim that needed a test of its own.
+- The guards it tests depend on nothing but the shell and Node -
+  [ADR-070](../decision-records/ADR-070-core-guards-stay-self-contained-tools-come-through-a-stack.md).
+- One of them, the asking guard, comes from
+  [ADR-054](../decision-records/ADR-054-asking-is-a-mechanism-with-provenance-not-an-instruction.md).

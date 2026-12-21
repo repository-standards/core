@@ -1,29 +1,28 @@
-The shape of `facts.json`, with a worked entry. Copy it, replace the contents with your
-repository's own facts, and `facts-check` starts guarding them.
+A worked example of `facts.json`: three declared facts that show the whole format on one
+screen. Reference only - it is never checked.
+
+> **Example.** Your README says "requires Node 22.4.0" and `.nvmrc` says the same, and you
+> want a check to keep them honest. You open this file, see the entry that does exactly
+> that - a `home` matched out of `.nvmrc`, a `claims` pattern for the README - and write
+> your own `docs/facts.json` in that shape.
 
 ## What it is for
 
-The register only works if somebody writes it, and the format is the barrier: it is a small
-schema with a regular expression in it, and nobody guesses that from a blank file. This
-shows it in one screen.
+Getting past the blank file. The register is a small schema with regular expressions in it,
+and nobody guesses that unaided. The example shows three kinds of home:
 
-## Why it is a separate file rather than a commented blank
+- a value **matched** out of a file (the Node version in `.nvmrc`),
+- a **count of files** matching a glob (deployable services),
+- a **count of matches** inside one file (error codes in an API spec).
 
-Because `facts-check` reads `facts.json` and this is not it. A commented-out example inside
-the real file gets partially uncommented, and half-declared facts fail in the confusing
-direction - a pattern that matches nothing looks exactly like a surface that drifted.
+## What it is not for
 
-Keeping the example beside the real file rather than inside it also means the example can
-carry values that are obviously fake without any risk of one being checked.
-
-## What does not go in here
-
-**Your repository's facts.** They go in `facts.json`. This one stays as it shipped, so the
-next person reading it sees the shape rather than somebody's half-migrated register.
+Your repository's facts. Do not rename this file or copy its placeholder entries: they
+point at files you may not have. Write `docs/facts.json` from scratch once you have a first
+fact worth declaring, and leave this one as it shipped.
 
 ## Decisions behind it
 
-- **Example files ship beside the real ones, never as commented blocks inside them.** The
-  same reasoning applies to `capability-map.example.json` and to the worked roles roster:
-  an example living inside a file a guard reads is an example that can be enforced by
-  accident.
+- It sits beside the real file, not inside it as a commented block, because `facts-check`
+  reads `facts.json` and an example living in there could be enforced by accident.
+- What the register is for is on the [`facts.json`](docs-facts-json.md) page.
