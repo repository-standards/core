@@ -86,7 +86,7 @@ a hand-written hash describes a file nobody checked.
 
 Output: one `  FAIL  <message>` line per problem, `  ok    <message>` per clean check, then the verdict: `tree-check: OK - one tree, shippable` or `tree-check: FAIL - <n> problem(s)`.
 
-`node tools/link-check.mjs` - checks every tracked file from `git ls-files '*.md'` plus every untracked one from `git ls-files --others --exclude-standard '*.md'` (paths deleted mid-change are skipped). Untracked files are in scope so a fresh doc fails locally before `git add`, not only in CI where everything is tracked. Each markdown link target matched by `\]\(([^)#\s]+?)(?:#[^)]*)?\)` must exist when resolved against the linking file's directory. Skip rules:
+`node tools/link-check.mjs` - checks every tracked file from `git ls-files '*.md'` plus every untracked one from `git ls-files --others --exclude-standard '*.md'` (paths deleted mid-change are skipped). Untracked files are in scope so a fresh doc fails locally before `git add`, not only in CI where everything is tracked. Each markdown link target matched by `\]\(([^)#\s]+?)(?:#[^)]*)?\)` must exist when resolved against the linking file's directory; a target starting with `/` is a site-absolute path (how a docsite page embeds an image) and resolves under `site/` instead. Skip rules:
 
 - any line containing `{{` (template placeholder lines describe the client repo, not this one),
 - targets starting with `https?:`, `mailto:`, or `#` (absolute, mail, pure anchor),
