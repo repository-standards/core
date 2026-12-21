@@ -306,6 +306,21 @@
       "evidence": "stayget 2026-08-19: three commits for roughly 200 changed files, chosen by the agent."
     },
     {
+      "id": "adopt.tracking",
+      "skill": "align-to-standards",
+      "scope": "repository",
+      "file": "intake.md",
+      "asks": "This repository has a package.json. Should it pin @repositorystandards/core so the dependency bot opens a pull request when the standard moves - or stay without notification?",
+      "recommended": "pin the package",
+      "why": "The npm package is the only channel that announces a new version of the standard (standard ADR-068). Without it the repository is as current as its last deliberate update and nothing says when that is stale. It is still a new devDependency in someone else's repository, so it is offered, never added silently.",
+      "required": false,
+      "allowed_provenance": [
+        "human",
+        "provisional"
+      ],
+      "gates": "package.json and the CI workflow - the pinned devDependency and the `npx repository-standards check` step"
+    },
+    {
       "id": "green.product",
       "skill": "align-to-standards",
       "scope": "repository",

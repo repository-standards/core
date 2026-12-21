@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted |
+| **Status** | Accepted; the channel in point 4 revised by ADR-068 - the npm package is the only update channel |
 | **Date** | 2026-07-30 |
 | **Author** | Łukasz Bodurka |
 | **Tags** | versioning, distribution, philosophy, ecosystem |

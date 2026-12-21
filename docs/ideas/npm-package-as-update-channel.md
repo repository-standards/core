@@ -1,8 +1,10 @@
 # The standard as an npm package, so the dependency bot announces new versions
 
-**Status: decided** (raised by the owner 2026-12-20, decided 2026-12-21 in
-[ADR-067](../decision-records/ADR-067-an-npm-package-announces-new-versions.md)). Re-raises
-[`npm-as-a-channel`](../open-questions/npm-as-a-channel.md) from a different angle: that entry
+**Status: graduated** (raised by the owner 2026-12-20, decided 2026-12-21 in
+[ADR-067](../decision-records/ADR-067-an-npm-package-announces-new-versions.md); made the only
+channel by [ADR-068](../decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md),
+so the "additive, not a replacement" shape below did not hold - the watch workflow is gone). Re-raises
+the `npm-as-a-channel` open question (closed by ADR-068) from a different angle: that entry
 weighed npm as a **discovery** channel and said no; this one weighs it as the **update**
 channel, which is a different question with different evidence.
 

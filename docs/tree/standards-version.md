@@ -52,6 +52,7 @@ without the second by writing a number nobody verified.
   "pin" was swept out of every live surface when the decision landed; the last four
   occurrences were hiding in a JSON description, a script's usage comment, and the two entry
   files an agent reads first.
-- **A weekly watch, not an auto-update.** `standards-update-watch.yml` opens one issue when
-  a newer standard exists and never edits this file. Moving is a decision with a diff, and
-  automating it would make the record untrue between the bump and the work.
+- **A notification, not an auto-update.** The `@repositorystandards/core` npm package announces
+  a newer standard as a dependency bump, and `npx repository-standards check` keeps that bump red
+  until `update-to-latest` has moved this file. Moving is a decision with a diff, and automating
+  it would make the record untrue between the bump and the work.

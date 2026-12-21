@@ -26,6 +26,11 @@ deviations survive it:
 > update me to the latest repositorystandards.com
 ```
 
+To be told when that is, pin `@repositorystandards/core` exactly as a devDependency and run
+`npx repository-standards check` in CI - the only update channel; the bot's bump PR stays red
+until the update runs on it. Without the package nothing tells you
+([staying current](method/self-verify.md)).
+
 **You are on a registered stack.** Both layers, one number:
 
 ```

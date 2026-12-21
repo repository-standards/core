@@ -160,6 +160,11 @@ it says.
    raises the adoption percentage, and a guard's own script cannot be excepted at all -
    waiving a live check removes it rather than recording a deviation from it.
 
+   If `[adopt.tracking]` was answered "pin the package", add it now, at the version just
+   written: `npm install --save-dev --save-exact @repositorystandards/core@<aligned>` (or the
+   repository's own package manager), and a `npx repository-standards check` step in the CI
+   workflow next to self-verify.
+
 6. **Self-verify, and read the number correctly.** Run
    `node scripts/self-verify.mjs --version <aligned>` (see
    [`docs/method/self-verify.md`](../../docs/method/self-verify.md)).

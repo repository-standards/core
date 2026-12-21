@@ -2242,7 +2242,7 @@ to a later wave, and read by `self-verify` like everything else the manifest tra
 ### No npm package, for now (2026-08-09)
 
 `DISCO-1` said "publish the npm package with the positioning one-liner" while the open
-question it was supposed to answer, [`npm-as-a-channel`](docs/open-questions/npm-as-a-channel.md),
+question it was supposed to answer, `npm-as-a-channel`,
 was still marked open - the backlog had decided by assuming, not by evidence. Neither of the
 two things that would settle it has happened (no sign the discovery channel runs through npm,
 no adopter who is not the author to feel the `degit` line as friction), and the standard still
@@ -5264,7 +5264,7 @@ list.
 - **Watching `main` instead is worse**, which is why this is a question and not a fix: it would
   fire on a reworded FAQ, and a channel nobody reads is the same failure as a gate that fires
   when nothing is wrong.
-- Five options are laid out in [`staying-current`](docs/open-questions/staying-current.md),
+- Five options are laid out in `staying-current`,
   including the owner's own framing - **drop the channel and re-run alignment on a cadence**,
   since adoption was never meant to be work-done. What settles it is `FIELD-1`: an adopter who
   is not us, running behind, and what they actually missed.

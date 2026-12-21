@@ -254,46 +254,39 @@ A machine cannot (yet) decide these; they are checked when the PR is reviewed:
 
 That file records the state this repo last aligned to. The target of every update is
 **latest** (ADR-025), so a repo does not need to be told which version it may use - it
-needs to be told that a newer one exists. Two ways to get that signal, both
-notifications, neither of them a gate:
+needs to be told that a newer one exists. That signal is the npm package
+`@repositorystandards/core`
+([ADR-068](../decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md)):
 
-**The shipped watch workflow.** Enable
-`.github/workflows/standards-update-watch.yml`.
-Weekly, it compares `.standards-version` against the standard's newest version tag and
-keeps **one open issue** pointing at it - retitled when a newer version is tagged, not
-joined by a second - saying what to say to take the update. Closing the issue answers for
-that version; the next one asks again. It never edits the recorded state: an alignment
-that happens while nobody is looking is not an alignment.
-
-**Renovate, if the repo already runs it.** A custom manager treats the recorded state like any
-other dependency, so the proposal arrives in the same place as every other bump:
-
-```json
-{
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.standards-version$/"],
-      "matchStrings": ["^(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
-      "depNameTemplate": "repository-standards/core",
-      "datasourceTemplate": "github-tags",
-      "versioningTemplate": "semver"
-    }
-  ]
-}
+```
+$ npm install --save-dev --save-exact @repositorystandards/core@<your .standards-version>
+$ npx repository-standards check      # a step in CI
 ```
 
-(Older Renovate calls `managerFilePatterns` `fileMatch`.)
+Dependabot or Renovate opens the bump PR as it does for any other devDependency. `check` fails while
+`.standards-version` differs from the installed version, so that PR stays red until the agent
+runs `update-to-latest` on its branch and the same PR carries the delta. **A new version is
+never just a bump** - never merge a bare one. The package installs no hook and edits nothing:
+it is how you hear, not how you update, and it holds the repo at no version.
 
-The datasource is `github-tags` because the standard tags every version and publishes no
-GitHub releases: `github-releases` finds nothing and reports no error. If the repo groups its
-minor and patch updates, give this dependency a group of its own, or the red bump described
-next holds up every package update that shares its PR.
+Adopting never needs npm. A repo that adopts without the package simply gets **no
+notification**: it is as current as its last deliberate "update me to the latest".
 
-Know what that PR is: **a proposal, and only half the work.** Merging a version bump on its
-own leaves the repo red on purpose - self-verify requires the manifest copy to match
-the record, and the manifest arrives with the update. Take the PR as the reminder, run
-`update-to-latest`, and let the same PR carry the delta.
+### Moving from the watch workflow
+
+Until 1.0.38 the standard shipped `standards-update-watch.yml` (a weekly issue) and documented
+a Renovate custom manager on `.standards-version`. Both are gone. To move:
+
+1. If `.standards-version` is behind, run `update-to-latest` first. It deletes
+   `.github/workflows/standards-update-watch.yml` (the manifest lists it under `removedPaths`);
+   a repo already current deletes it by hand. Remove any Renovate `customManagers` entry for
+   `.standards-version` by hand either way.
+2. Install the package exactly, at the version `.standards-version` now records (the command
+   above). The package is published from 1.0.37 on, so a repo recorded below that updates first.
+3. Add `npx repository-standards check` to CI, next to `node scripts/self-verify.mjs`.
+4. Make sure Dependabot or Renovate updates npm devDependencies. If it groups minor and patch
+   updates, give this package a group of its own, or its red bump holds up every package that
+   shares the PR.
 
 ## When it fails
 

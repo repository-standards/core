@@ -103,7 +103,9 @@ reader deserves to find it from us rather than discover we omitted it.
 **How do I know it worked?**
 `node scripts/self-verify.mjs` - compliance is a number, asserted in CI, against the
 manifest for the state recorded in `.standards-version`. When the standard moves,
-`update-to-latest` applies the delta and self-verify proves it again.
+`update-to-latest` applies the delta and self-verify proves it again. To hear when it moves,
+pin the `@repositorystandards/core` npm package - the only update channel; adopting does not
+need it, but without it nothing tells you.
 
 **What does drift 0 actually certify?**
 Structure, not judgment. It checks that the recorded alignment state is well-formed and

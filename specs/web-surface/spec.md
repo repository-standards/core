@@ -60,6 +60,12 @@ causes: the animated terminal scrolls inside `.cc-body`, and the `.glow` divs ar
 `.atmos`. Layout-only again, and again outside what `site-check` can see, since it reads the
 file rather than rendering it at a width.
 
+### Session 2026-12-21
+
+- Q: `llms.txt` changed to say the npm package is the only update channel (ADR-068). Does the
+  deployed copy need anything beyond the byte copy? A: No. `site/llms.txt` stays a byte copy of
+  the root file; the content change is the root file's, and no behaviour of this capability moves.
+
 
 ## Scope
 

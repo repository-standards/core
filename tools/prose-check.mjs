@@ -27,8 +27,7 @@
 // lands in the adopter's repo, where it resolves against their `docs/decision-records/` - and
 // the first repo to adopt already had an ADR-010 of its own, about something else. 188 of them
 // shipped that way, across 50 files - and the ones that travel furthest are not documents:
-// `standards-update-watch.yml` writes a citation into the body of an issue it opens in the
-// adopter's tracker, and the guards print others in their failure messages. So the scan is the
+// the guards print citations in their failure messages. So the scan is the
 // whole shipped tree, not its markdown. `standard/docs/conventions.md`, Writing, names the qualified spellings
 // (`standard ADR-010`, `the standard's ADR-010`, or a link under `repository-standards/core`)
 // and this checks the shipped tree against it.
@@ -199,7 +198,7 @@ const RECORD_CASES = [
 // Which files the record rule reads at all. The exemption is the whole point of the rule:
 // outside `standard/`, a bare id is this repo's own record.
 const SHIPS_CASES = [
-  ["a shipped workflow, whose text reaches the adopter's tracker", "standard/.github/workflows/standards-update-watch.yml", true],
+  ["a shipped workflow", "standard/.github/workflows/spec-guard.yml", true],
   ["a shipped guard", "standard/scripts/self-verify.mjs", true],
   ["this repo's own decision record", "docs/decision-records/ADR-021-adoption-feeds-the-standard.md", false],
   ["this repo's own backlog", "backlog.md", false],
@@ -242,8 +241,7 @@ function self() {
 }
 
 // Every shipped file, not only the markdown ones. The citations that reach an adopter
-// furthest are not in prose documents: `standards-update-watch.yml` writes one into the body
-// of an issue it opens in their tracker, and the guards print others in failure messages.
+// furthest are not in prose documents: the guards print them in failure messages.
 // The shipped tree is all text, so there is nothing to exclude by type.
 export const shipsProse = (path) => path.startsWith("standard/");
 

@@ -53,6 +53,7 @@ which as `scope`.
 | `adopt.backlog` | pending | - | - | - | - |
 | `adopt.guards` | pending | - | - | - | - |
 | `adopt.commit-plan` | pending | - | - | - | - |
+| `adopt.tracking` | pending | - | - | - | - |
 | `green.product` | pending | - | - | - | - |
 | `green.conventions` | pending | - | - | - | - |
 | `green.stack` | pending | - | - | - | - |

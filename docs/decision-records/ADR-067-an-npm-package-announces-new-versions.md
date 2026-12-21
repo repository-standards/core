@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Accepted (2026-12-21) |
+| **Status** | Accepted (2026-12-21); revised by ADR-068 the same day - the package is the only update channel, the watch workflow and the Renovate recipe are removed |
 | **Date** | 2026-12-21 |
 | **Author** | Łukasz Bodurka |
 | **Tags** | distribution, updates, npm |
@@ -25,8 +25,8 @@ red; `update-to-latest` run on that branch, green.
 
 ## Options considered
 
-- **A. No package** (the 2026-08-09 answer in
-  [`npm-as-a-channel`](../open-questions/npm-as-a-channel.md)) - adopters keep opting in to the
+- **A. No package** (the 2026-08-09 answer of the
+  `npm-as-a-channel` open question, closed by ADR-068) - adopters keep opting in to the
   watch workflow. It leaves the most common channel unused.
 - **B. A package that updates on install** - a `postinstall` that rewrites the tree. It breaks
   ADR-025 and runs code nobody reviewed on every install.

@@ -533,6 +533,20 @@ Overwriting a working guard can silently remove protection, and a guard that pri
 
 Records to `docs/adoption-provenance.md`: the `adopt.guards` row takes the state, who answered, the date, and `docs/adoption-intake.md` as where the answer landed.
 
+### `[adopt.tracking]` Hearing about new versions of the standard
+
+Fires **when the target has a `package.json`**. Ask it in the intake round with the others and act on it at the end, in the pin step: a question saved for the close is the one a long run never reaches.
+
+Call `AskUserQuestion` for point `[adopt.tracking]` - header **Updates**, `metadata.source` `adopt.tracking` - and the question:
+
+> The standard announces new versions only through its npm package. Pin `@repositorystandards/core` as a devDependency, so your dependency bot opens a pull request when it moves?
+
+Options, in order: **pin the package** (recommended - the only notification there is; the bot's bump stays red in CI until `update-to-latest` runs on it) / **no notification, I will run update-to-latest myself** / **suggest it, I will check later** (`provisional`, plus a backlog row naming this point)
+
+Without a `package.json` there is nothing to ask: say once, in the closing summary, that the repository gets no notification of new versions and that "update me to the latest" is how it moves.
+
+Records to `docs/adoption-provenance.md`: the `adopt.tracking` row takes the state, who answered, the date, and `package.json` as where the answer landed (or `docs/adoption-intake.md` when the answer was no).
+
 ### `[adopt.commit-plan]` How the work is split into commits
 
 Fires **before the first commit of the adoption branch, when the change spans more than a handful of files**.
