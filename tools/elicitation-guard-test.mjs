@@ -120,6 +120,7 @@ const CASES = [
   ["a nested path a single * must not reach is left alone", { tool_name: "Write", tool_input: { file_path: "docs/validation/human-prompting/runs/old/a.json" } }, ALLOW],
   ["an absolute path still matches", { tool_name: "Write", tool_input: { file_path: "/home/x/repo/backlog.md" } }, DENY],
   ["Edit is gated exactly as Write is", { tool_name: "Edit", tool_input: { file_path: "PRODUCT.md" } }, DENY],
+  ["MultiEdit is gated exactly as Edit is", { tool_name: "MultiEdit", tool_input: { file_path: "PRODUCT.md", edits: [{ old_string: "a", new_string: "b" }] } }, DENY],
   ["NotebookEdit is gated through notebook_path, not waved through", { tool_name: "NotebookEdit", tool_input: { notebook_path: "docs/personas.md" } }, DENY],
   ["NotebookEdit on an ungated notebook is left alone", { tool_name: "NotebookEdit", tool_input: { notebook_path: "notebooks/scratch.ipynb" } }, ALLOW],
 
@@ -369,7 +370,7 @@ let bad = 0;
   const settings = JSON.parse(readFileSync("standard/.claude/settings.json", "utf8"));
   const entry = (settings.hooks?.PreToolUse || []).find((m) => JSON.stringify(m).includes("elicitation-guard"));
   const matcher = entry?.matcher || "";
-  const missing = ["Write", "Edit", "NotebookEdit", "Bash"].filter((t) => !matcher.split("|").includes(t));
+  const missing = ["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"].filter((t) => !matcher.split("|").includes(t));
   const ok = !missing.length;
   if (!ok) bad++;
   console.log(`  ${ok ? "ok  " : "FAIL"}  every tool the guard judges is routed to it${ok ? "" : `\n          matcher "${matcher}" never sees: ${missing.join(", ")}`}`);
@@ -387,7 +388,7 @@ let bad = 0;
     const entry = (own.hooks?.PreToolUse || []).find((m) => JSON.stringify(m).includes("elicitation-guard"));
     if (!entry) why = "no PreToolUse hook here runs elicitation-guard.mjs";
     else {
-      const missing = ["Write", "Edit", "NotebookEdit", "Bash"].filter((t) => !(entry.matcher || "").split("|").includes(t));
+      const missing = ["Write", "Edit", "MultiEdit", "NotebookEdit", "Bash"].filter((t) => !(entry.matcher || "").split("|").includes(t));
       const shipped = JSON.stringify(entry).includes("standard/.claude/hooks/elicitation-guard.mjs");
       if (missing.length) why = `matcher "${entry.matcher}" never sees: ${missing.join(", ")}`;
       else if (!shipped) why = "wired to a path this repository does not keep the guard at";

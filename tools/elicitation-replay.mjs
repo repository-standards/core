@@ -50,7 +50,7 @@ export function replay(transcriptPath) {
     if (entry.message?.role !== "assistant" || !Array.isArray(content)) continue;
 
     for (const b of content) {
-      if (b.type !== "tool_use" || !["Write", "Edit", "NotebookEdit"].includes(b.name)) continue;
+      if (b.type !== "tool_use" || !["Write", "Edit", "MultiEdit", "NotebookEdit"].includes(b.name)) continue;
 
       // Everything said strictly before this turn. Including the turn itself would let a
       // question asked in the same breath as the write vouch for it.

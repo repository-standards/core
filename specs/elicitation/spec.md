@@ -213,7 +213,7 @@ it as the known gap rather than claiming coverage.
 | Input | Format | Whose shape it is |
 |---|---|---|
 | `.claude/elicitation/points.json` | JSON | this capability's. `points[]` with `id`, `asks`, `skill`, `required`, `allowed_provenance[]`, `gate_globs[]`, `gate_alternatives[]`, `delegates`, `why`, `evidence`. |
-| the `PreToolUse` payload | JSON on stdin | Claude Code's: `tool_name`, `tool_input.file_path` (or `tool_input.notebook_path` - NotebookEdit's name for its target), `tool_input.content`, `tool_input.new_string`, `tool_input.new_source`, `tool_input.command`, `transcript_path`. No other field is read. |
+| the `PreToolUse` payload | JSON on stdin | Claude Code's: `tool_name`, `tool_input.file_path` (or `tool_input.notebook_path` - NotebookEdit's name for its target), `tool_input.content`, `tool_input.new_string`, `tool_input.edits[].new_string` (MultiEdit), `tool_input.new_source`, `tool_input.command`, `transcript_path`. No other field is read. |
 | the session transcript | JSONL | Claude Code's. Read structurally: an entry whose `message.role` is `assistant` and whose `content[]` holds a `tool_use` named `AskUserQuestion`, and the `user` entry whose `tool_result` carries the same `tool_use_id`: not `is_error`, with one non-empty `"question"="answer"` pair per question put. Textual matching is explicitly not used - see Invariants. |
 | `docs/adoption-provenance.md` | markdown table | this capability's: six cells, `point / state / who / when / landed in / backlog row`. Parsed by position. |
 | `standard.manifest.json` | JSON | [verify-engine](../verify-engine/spec.md)'s; read here for `files[].path` and `files[].sha256` only, to tell a shipped template from an adopter's artifact. Never written. |
