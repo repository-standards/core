@@ -3,6 +3,8 @@
 > **Status: awaiting human review.** Nothing in this report has been acted on. It is tracked
 > by the `AUDIT-1` row in [`backlog.md`](../../backlog.md); that row closes when a human has
 > read every finding and each one is fixed, filed as its own row, or rejected with a reason.
+> A second pass was added the same day; it corrects four of the first pass's priorities and
+> adds findings of its own, so read ["Second pass"](#second-pass) before acting on the P1 list.
 
 ## Scope and method
 
@@ -156,7 +158,7 @@ Each of the three is one missing fixture in `tools/spec-guard-test.mjs` or
 - **The API runs on native type stripping without `erasableSyntaxOnly`** (read only): an enum
   passes `tsc` and fails at runtime.
 - **README says `pnpm test:all` works with no setup**; it needs Docker and an installed
-  Chromium (read only, `node/README.md:89-90`).
+  Chromium (read only, `node/README.md:88`).
 
 ### Docs and product
 
@@ -220,7 +222,7 @@ skills; the entry skill alone is 991 lines. For a solo developer that is 21 skil
 decisions before any value appears.
 
 This repository's own records point the same way: `backlog.md` is 59 KB across 85 rows,
-`CHANGELOG.md` is 485 KB, and 19 versions shipped in two days. Recommendation, as a decision
+`CHANGELOG.md` is 485 KB, and 20 versions shipped in two days. Recommendation, as a decision
 for the maintainer and not a defect: a `minimal` profile (agent instructions, specs, decision
 records, self-verify, the six spec-loop skills) with sprints, timeline, dashboard, discovery
 and ideas as opt-in.
@@ -246,7 +248,7 @@ maintainer to argue with; they are not defects and they have no priority.
    been merged with an admin override (from the maintainer's working notes; not re-checked
    against the merge history in this audit). A guard its own author overrides on a schedule is
    miscalibrated, and an adopter will learn the same reflex.
-4. **Building has outrun validation.** 73 decision records, 28 rules, 21 skills and 19
+4. **Building has outrun validation.** 73 decision records, 28 rules, 21 skills and 20
    versions in two days, while the FAQ says there is no public adopter and the README claims
    one. Suggested: stop adding, and watch three people who have never seen the product adopt
    it, noting where each one stops.
@@ -257,10 +259,205 @@ maintainer to argue with; they are not defects and they have no priority.
 6. **"Guarded by AI" promises more than is there.** The agent hooks are defeated by quoting a
    subcommand. "Catches accidents" is the claim the code supports.
 
-What a second audit should do differently: run a real adoption on a fresh, unrelated
-repository from nothing and time it; try to cheat every one of the 11 guards on purpose, one
-"pass it without doing the work" attempt each, instead of finding bypasses by chance; boot the
-starter locally; and have a second reviewer re-read every finding marked read only.
+The first pass also left four things undone: a real adoption on an unrelated repository,
+a deliberate attempt to cheat every guard, a local boot of the starter, and a second reviewer
+on the findings marked read only. The second pass below did all four, and read the skills
+and mapped the rules to their enforcement as well.
+
+## Second pass
+
+Six independent runs on the same commits, each in scratch copies; neither repository was
+modified. Evidence labels: **run** means executed and observed, **source** means read at the
+cited line, **re-checked** means the first reviewer confirmed it separately afterwards.
+Findings here are additional to the lists above and carry their own priority.
+
+### Corrections to the first pass
+
+A second reviewer re-read 36 findings against the source: 26 confirmed, 7 overstated, 2 with
+a wrong line number, 1 wrong.
+
+- **Wrong:** "19 versions in two days" was 20 (1.0.27 to 1.1.0; corrected in place).
+- **P1 item 3 is narrower than stated.** The shipped workflow checks out with `fetch-depth: 0`,
+  so the unresolvable-base case needs a mistyped or deleted base, not a shallow clone. P2.
+- **P1 item 5 is not P1.** The docs install the scoped package first, after which `npx
+  repository-standards` resolves to the local bin. The unscoped name is still unclaimed and
+  worth registering. P3.
+- **P1 item 9 and point 2 above:** leaving the changelog headings empty is a maintainer
+  decision, not an oversight. What remains is that no file in the repository records that
+  decision, and the shipped rule (`standard/SPEC.md:272`) still requires an entry per change
+  and a version move per pull request, which is no longer the practice (per the maintainer's
+  working notes, releases are now cut in batches). P2.
+- **P1 item 12 is P3.** Only a repository with no vitest at all is affected.
+- Two contradictions listed under "Docs and product" (pin vs no pin, nothing to install vs
+  `npm install`) are reconciled further down the README.
+- All nine read-only findings about the starter were confirmed by experiment (see below).
+
+### P1 - the guards measure themselves
+
+Every guard in the manifest and every hook was attacked on purpose in a scratch adopter
+repository: 16 units, 15 gave a passing verdict without the work being done, 1 held
+(`guards.sh` and `lib.sh`). No guard crashed into a pass. All **run**.
+
+1. **self-verify trusts a manifest the checked repository can edit.** Deleting entries gives
+   "OK - drift 0 - 100%" on six entries; setting a guard entry's `run` to `true` goes green
+   with nothing printed; a `content` exception over `scripts/**` with the reason "." lets
+   every guard be gutted and still reports "compliant" at 93%
+   (`standard/scripts/self-verify.mjs:391-401`, `:826-843`). The fix is to compare against
+   the published manifest for the recorded version, not the local copy.
+2. **The shipped workflow can be switched to advisory and still score 100%.** The manifest
+   checks that the keys are present, not that `--block` is
+   (`standard/standard.manifest.json:388`).
+3. **spec-guard accepts its own exclusions from the pull request it is checking.** A `!file`
+   line or an `$unclaimed` entry added in the same change passes both modes
+   (`standard/scripts/spec-guard.mjs:86`, `:106`, `:118`).
+4. **The elicitation guard opens on a question nobody answered.** One rejected or unanswered
+   question unlocks `PRODUCT.md` and `roles.md`, and any write through the shell passes while
+   the same write through the editor is denied
+   (`standard/.claude/hooks/elicitation-guard.mjs:104-105`, `:170`, `:293`, `:333`).
+   Confirmed independently by the second reviewer.
+5. **A ledger row reading `human | x | x` satisfies elicitation-provenance**
+   (`standard/scripts/elicitation-provenance.mjs:438`), and an invented owner quote passes
+   when it uses curly or Polish quotation marks (`tools/elicitation-check.mjs:39`, `:69`).
+6. **The remote-database hook passes `psql $DATABASE_URL -c "DELETE ..."`**, a `service=`
+   connection, `mongosh`, `redis-cli`, `node -e`, and five migration tools
+   (`standard/.claude/hooks/no-remote-db-writes.sh:29`, `:43`, `:104`).
+7. **The force-push hook passes `--mirror`, `--prune`, a quoted `"+main"` and `":main"`**
+   (`standard/.claude/hooks/no-force-push.sh:20`, `:28`, `:33`), in addition to the quoting
+   bypass already listed.
+8. **This repository does not pass the gate it ships.** `tools/gates.yml:25` runs
+   `spec-structure` without `--block`; with `--block` it exits 1 on a clean checkout, because
+   `specs/elicitation` and `specs/verify-engine` are marked `live` and fail the clarify gate.
+   (**re-checked**.) The failure is itself a false positive: the guard counts mentions of the
+   `[NEEDS REVIEW]` marker inside the spec that documents the marker. Not a recorded
+   exemption.
+
+P2, same run: `gh -R owner/repo secret set` passes the secret hook
+(`no-ci-secret-writes.sh:25`); an untouched template with its `{{...}}` slots passes
+adoption-gates (`adoption-gates.mjs:146-175`); `Status: Live` in another letter case, a tier
+of `tbd`, or a deleted "Job stories" section passes spec-structure (`:245`, `:266`, `:591`);
+a record named `adr-001-x.md` is invisible to decision-records-check and a `Superseded`
+status skips its content checks (`:78`, `:184`, `:312`); `README.md` or `/etc/hosts` is an
+accepted discovery outcome (`discovery-outcome-check.mjs:42`, `:130`, `:199`); an optional
+guard whose script is missing reports NOT RUN and exits 0. P3: `claims: []` empties
+facts-check, a schema file can be paired with itself, a closed sprint may hold `todo` rows.
+
+False positives, which is what teaches people to override: the hooks block `git commit -m`
+and `grep` when the message or pattern merely contains `git push --force`, and
+`gh pr create --title` when the title mentions `gh secret set`.
+
+### P1 - what the rules actually have behind them
+
+All 68 normative statements in `standard/SPEC.md` (61 MUST, 7 SHOULD) were traced to the code
+that enforces them (**source**).
+
+| What stands behind the rule | MUST | SHOULD |
+|---|---|---|
+| Checked and blocking in the shipped workflow | 16 | 1 |
+| Checked, but advisory or local only | 6 | 2 |
+| Existence or shape checked; the rule is about content | 8 | 0 |
+| Prose only | 29 | 4 |
+| An agent skill's instructions only | 2 | 0 |
+
+26% of the MUSTs block a pull request. Of the 37 in the shape-only and prose-only rows, about 17 could be
+checked by a script and are not; 13 are inherently a human's call. Unenforced ones that
+matter: version pinning, the ban on rewriting an Accepted record, "a fact has one home"
+(only declared facts are compared), and the definition-of-done clause, which nothing reads.
+
+- **The public wording outruns this.** "The framework enforces that" (`README.md:47`,
+  `llms.txt:8`) holds for one direction of four: code to spec. "Leave only when DoD is met"
+  (`README.md:182`) has no check behind it. `llms.txt:45-47` states the limits honestly; the
+  README and the landing page do not carry that paragraph.
+- **Seven of the eleven guards in the manifest have no step in a shipped workflow.** They run
+  only through `self-verify.mjs:843`, and drop out silently when the script is absent.
+- **Enforcement nothing in the spec asks for:** sprint-guard, backlog-archive-check,
+  discovery-outcome-check and the required record sections have no MUST behind them.
+- **`node` is on the `core` profile**, so its coupling check is advisory, while its own
+  `AGENTS.md` says otherwise; `stack-check-all` is not run in its CI.
+
+### P1 - adoption, measured once
+
+One trial: an agent adopted a nine-file HTTP service by following the README and quick start
+literally, with no human present (every answer assumed, the ping skipped). Not a usability
+study; one data point.
+
+- **A correct adoption fails its own guard.** `docs/quick-start.md:56` and `README.md:265`
+  put the checkout in `.repository-standards/`; `elicitation-provenance.mjs:80` does not skip
+  that directory, scans the standard's own files and fails. (**run**, **re-checked** at
+  source.) First verdict by the book: drift 1, 99%, one guard red.
+- **"100% adopted" and the first feature is blocked.** Specs seeded by the entry skill carry
+  no `## Clarifications` section and a `[NEEDS REVIEW]` marker, and
+  `standard/scripts/spec/check-spec-clarified.sh` rejects them. (**run**)
+- **Cost:** 98 files and 19,919 lines added to a nine-file repository; 31 files and 3,419
+  lines for the owner to read; 26 questions, 9 of them with no declared question point.
+  The first feature after adoption: 11 files changed for 7 lines of code.
+- **Four different entry prompts** (`README.md:25`, `:99`, `:266`, `quick-start.md:60`); the
+  "Quick start" link at `README.md:11` leads to the docs index; the manifest defaults to the
+  `scale` profile.
+- What worked: guard output is readable, and the specs derived from code surfaced a real bug
+  and a missing auth check in the trial service.
+
+### Skills (P1 and P2)
+
+All 23 skills were read in full (**source**): 2 P1, 19 P2, 17 P3.
+
+- **P1: `spec-specify` can overwrite an existing spec.** `SKILL.md:106` sets the target to
+  the matched capability's directory and `:114` copies the blank template to its `spec.md`
+  unconditionally. Line `:105` says a matched capability belongs to `spec-update`, but does
+  not say stop. (**re-checked**)
+- **P1: `record-run` publishes the session without asking.** `skills/record-run/SKILL.md:79-85`:
+  "Show it once, then send. No question." Consent is taken once at intake; the claim that the
+  author can close the pull request before anyone reads it does not hold for a public
+  repository. (**re-checked**)
+- P2: a deferral passes the gate in `SPEC.md:105-106` and blocks it in
+  `spec-clarify/SKILL.md:156-157`; `spec-reconcile` writes an `## Open questions` section the
+  gate rejects; no skill ever writes `ready-to-develop`; `spec-specify` says it does not ask
+  and then asks three mandatory questions; `spec-clarify` says one at a time and batches four;
+  no skill writes the backlog archive the docs say `sprint-close` maintains; `pre-pr-review`
+  tells the agent to run `git rebase -i` and omits two checks CI runs; the question tool and
+  the hook exist in one agent product only, with no headless path; the loop has no explicit
+  hand-off after plan, tasks or implement, and scaffolding stays behind.
+- Weight: about 54,000 tokens for the 21 shipped skills, 89,500 with the entry skills; one
+  feature loop loads about 25,000. The entry skill on an existing repository is about 43
+  steps and 30 to 40 human turns (estimate). Merge candidates: the two record writers;
+  impact into update; plan with tasks; review into reconcile; the three sprint skills.
+
+### Starter, booted locally
+
+All **run**, on a copy.
+
+- **P1: the advertised standalone build does not work.** `starter/README.md:20` and
+  `apps/web/next.config.ts:42` ship `output: "standalone"`; `packages/auth/src/index.ts:34`
+  resolves the database relative to the working directory, so the standalone server opens an
+  empty database and every gated route returns 500; static files return 404. (**re-checked**
+  at source.) The ordinary `next start` path works.
+- **"No setup, `test:all` proves it" (`node/README.md:88`) does not hold:** it needs a
+  Postgres container and a Chromium download.
+- The nine read-only findings, all confirmed: the build cache hit served the previous
+  `API_ORIGIN`; a new client got 429 after 310 requests by others; an `enum` passed typecheck,
+  build and tests and failed at runtime; the server exited 0 silently from a path with a
+  space, and from a symlinked path; production booted on the public fallback secret with no
+  warning; `/api/ready` returned 200 while `/api/me` returned 500; a type error in `e2e/`
+  passed `check:all`; coverage has no threshold.
+- P2: root `pnpm lint` exits 1 on a pristine copy (five format errors); a fresh database has
+  no init step in the production path; the e2e workflow builds and then tests `pnpm dev`;
+  with port 4000 taken, `pnpm dev` stays up and proxies to whatever is listening there.
+
+### Tools the first pass skipped
+
+- P2: `tools/docsite.mjs:301-303` applies emphasis inside URLs: eight broken links, seven on
+  the published sources page. (**run**)
+- P3: the dashboard shows a record with no status as "Accepted"; discovery excerpts ship even
+  with `--anonymise` (both **run**); `tools/docsite.mjs:1924` deletes its output directory
+  recursively without validating the path (**source**).
+- About 30 merged pull requests show a final `gates` failure, not only release cuts. Causes
+  and override use were not examined, so this supports point 3 above without proving it.
+
+### Still not done
+
+One adoption by an agent is not three by strangers, and no person judged whether real spec
+changes describe their code changes; point 1 above stands unmeasured. `page.js` in the
+dashboard was searched for HTML sinks, not read line by line. The hook dispatcher's
+behaviour without `jq` was not settled.
 
 ## What is done well
 
