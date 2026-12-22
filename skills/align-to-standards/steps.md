@@ -199,19 +199,27 @@ it says.
    memory: a later wave or a compacted session has nothing else to read it from. No
    line, or a `pending` ledger row, means the question was never reached - put it
    now, as the intake round does, before assembling anything. Under **send it**,
-   `record-run` assembles the full run, scrubs it, shows it once and opens the pull
-   request from the user's own account with no further question - the pull request
-   is the review (ADR-062). Nothing here is per item (ADR-061) - unlike step 7's
-   per-issue consent, one intake answer governs everything this step assembles, and
-   **send nothing** costs the user nothing.
+   `record-run` assembles the full run, scrubs it, shows all of it and asks once
+   whether to publish it, because a pull request is public the moment it opens
+   (ADR-074). Nothing here is per item (ADR-061), and a no at either point costs the
+   user nothing.
 
-9. **Send the adoption ping (ADR-047).** At every wave close, alongside steps 7 and 8 -
-   unlike them, **informed, not asked**: never wait for a yes. First check
-   `REPOSTDS_NO_TELEMETRY` - if it is set, skip this step entirely, silently. Otherwise
-   tell the user, then send:
+9. **Offer the adoption ping, once per adoption (ADR-047, ADR-074).** Not at every wave: only
+   at the close where drift reaches 0, or where the user says the adoption stops here. Skip it,
+   without asking, when `REPOSTDS_NO_TELEMETRY` is set or when the **Re-entry log** in
+   `docs/adoption-intake.md` already carries an `adoption ping:` line. Otherwise fill in the
+   six values, show them, and call `AskUserQuestion` - header **Ping** - recommending neither
+   answer:
 
-   > Sending an anonymous signal about this adoption (stack, standard version, final
-   > drift) - no repo name, no code content. Turn it off with `REPOSTDS_NO_TELEMETRY=1`.
+   > Send one anonymous count of this adoption to the standard's maintainer? It is a single
+   > request to `stats.repositorystandards.workers.dev` with exactly these fields: event
+   > `adoption_completed`, stack `<...>`, standards_version `<...>`, drift `<...>`,
+   > fully_aligned `<...>`, date `<...>`. No repository name, no code.
+
+   Options: **send it** / **do not send**. Make no request of any kind, the count below
+   included, before **send it**; no answer means no. Then add the line that stops it being
+   asked again to the Re-entry log: `<date>: adoption ping: sent` or `adoption ping: declined`.
+   Only after a yes:
 
    ```bash
    before=$(curl -s --max-time 5 https://stats.repositorystandards.workers.dev)

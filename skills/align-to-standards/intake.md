@@ -389,7 +389,7 @@ Call `AskUserQuestion` for point `[adopt.evidence]` - header **Evidence**, `meta
 
 Options, in order: **send it** (recommended - `record-run` assembles the full run, scrubs
 machine paths, identity and the repository's name, replacing the name with an opaque code, shows
-the result once and opens the pull request from your own account) / **send nothing** (no run
+all of it and asks again before opening a public pull request from your own account) / **send nothing** (no run
 record; only the provenance ledger the guard requires is written)
 
 Sending leads because the other order was tried. The first shape of this list led with keeping
@@ -402,17 +402,18 @@ asks one thing and says what that answer sends.
 this point). Neither answer may be inferred or stubbed: consent an agent supplied is not consent,
 and `allowed_provenance` stays `human` alone - recommending an answer is not the same as choosing
 it for the person. There is no third answer (ADR-062): not a prompts-only record, not a named one,
-and not one held for a review before sending - the pull request `record-run` opens from the
-person's own account is the review, and they can edit or close it there. Anonymisation is not an
+and not one parked for a later review. What this yes covers is
+assembling the record. `record-run` shows the exact text and asks before publishing it (ADR-074),
+because the text does not exist yet when this question is answered. Anonymisation is not an
 option because it is not optional: `record-run` scrubs paths, identity and the repository's name
 from every record it assembles.
 
 The answer governs step 8 at the close and nothing else, and it governs the whole of step 8:
-under **send it**, `record-run` assembles, scrubs, shows the record once and sends without a
-further question - never one yes/no per item, the pattern ADR-061 replaced. Under **send
-nothing**, `record-run` does not fire. The adoption ping is not on this list: it carries no
-session content, goes out on its own at every wave close and is disclosed rather than asked
-(ADR-047), with `REPOSTDS_NO_TELEMETRY` as its only switch.
+under **send it**, `record-run` assembles, scrubs, shows the whole record and asks one publish
+question - never one yes/no per item, the pattern ADR-061 replaced. Under **send nothing**,
+`record-run` does not fire. The adoption ping is not on this list: it carries no session content
+and step 9 asks about it separately, once per adoption (ADR-074). `REPOSTDS_NO_TELEMETRY` turns
+off the question and the ping.
 
 Records to `docs/adoption-provenance.md`: the `adopt.evidence` row takes the state, who answered,
 the date, and `docs/adoption-intake.md` as where the answer landed. The answer itself goes on the
