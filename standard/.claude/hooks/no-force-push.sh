@@ -17,35 +17,61 @@ CMD=$(read_command)
 [ $? -eq 0 ] || deny "Blocked by repository policy: this guard could not parse its input as JSON, so the command was never checked."
 [ -n "${CMD}" ] || exit 0
 
-PUSH_RE='(^|[^[:alnum:]_])git([[:space:]]+(-C[[:space:]]+[^[:space:]]+|-c[[:space:]]+[^[:space:]]+|--[^[:space:]]+|-[a-zA-Z]+))*[[:space:]]+push([[:space:]]|$)'
-# `--force` with no tail restriction on purpose: git accepts any unambiguous abbreviation of a long
-# option, so --force-with-l and --force-if-inc are real force-pushes. Every one of them starts with
-# --force (--forc alone is ambiguous and git rejects it), and no benign push option shares the prefix.
-# The short flag is matched anywhere in its cluster, not only at the end of it. `-[a-zA-Z]*f`
-# followed by whitespace reads `git push -qf` as a force-push and `git push -fq` as an ordinary
-# one - the same push, one keystroke apart, and the second is the spelling nobody would think to
-# test. No other `git push` short option carries an f, so widening it costs no false positive.
-FORCE_RE='(--force|(^|[[:space:]])-[a-zA-Z]*f[a-zA-Z]*([[:space:]]|$)|(^|[[:space:]])\+[A-Za-z0-9_./-]+)'
-# Deleting a remote branch destroys published history as surely as rewriting it, and it is the
-# one destructive push that carries no force flag. `--de` is the shortest unambiguous abbreviation
-# git accepts (`--d` is ambiguous with `--dry-run`); `git push origin :branch` is the same delete
-# spelled as an empty source refspec, which is why the colon must follow whitespace and not a ref.
-DELETE_RE='(--de[a-z]*|(^|[[:space:]])-[a-zA-Z]*d[a-zA-Z]*([[:space:]]|$)|(^|[[:space:]]):[A-Za-z0-9_./-]+)'
+FORCE_REASON="Blocked by repository policy: never force-push or rewrite published history (--force, --force-with-lease, --force-if-includes, -f, +refspec, --mirror, --prune). A normal git push is allowed. If a force-push is genuinely needed, hand the exact command to a human."
+DELETE_REASON="Blocked by repository policy: never delete a remote branch (git push --delete, git push -d, git push origin :branch). Whoever still has work based on it loses the ref, and nothing on the remote records that it existed. A normal git push is allowed. If the branch genuinely has to go, hand the exact command to a human."
 
-# Per segment, so a force flag in one command cannot be attributed to a `git push` in another - and
-# so an apostrophe in a commit message cannot swallow the flag the way whole-string quote-stripping
-# did (`git commit -m "it's fine" ; git push --force origin main # don't tell`).
-while IFS= read -r segment; do
-  [ -n "${segment}" ] || continue
-  printf '%s' "${segment}" | grep -qE "${PUSH_RE}" || continue
-  if printf '%s' "${segment}" | grep -qE "${FORCE_RE}"; then
-    deny "Blocked by repository policy: never force-push or rewrite published history (--force, --force-with-lease, --force-if-includes, -f, +refspec). A normal git push is allowed. If a force-push is genuinely needed, hand the exact command to a human."
+# git accepts any unambiguous abbreviation of a long option, so the patterns stop at the shortest
+# one it takes: `--forc`, `--m`, `--pru` and `--de` are real, and no benign push option starts with
+# any of them. A short flag counts anywhere in its cluster (`-qf` and `-fq` are the same push), up
+# to an `o`, whose value is the rest of the word. `--mirror` and `--prune` overwrite and delete
+# remote refs without any force flag. A lone `:` pushes matching branches and deletes nothing.
+judge_push_arg() { # judge_push_arg <word>
+  case "$1" in
+    --forc*|--m*|--pru*|+?*) deny "${FORCE_REASON}" ;;
+    --de*|:?*) deny "${DELETE_REASON}" ;;
+    --*) ;;
+    -*)
+      case "${1%%o*}" in *f*) deny "${FORCE_REASON}" ;; *d*) deny "${DELETE_REASON}" ;; esac ;;
+  esac
+}
+
+judge_git() { # judge_git <index of the git word>
+  local i=$(($1 + 1)) config=""
+  while [ "${i}" -lt "${#words[@]}" ]; do
+    case "${words[i]}" in
+      -c) i=$((i + 1)); config="${config} ${words[i]:-}" ;;
+      -C|--git-dir|--work-tree|--namespace|--config-env|--attr-source|--super-prefix) i=$((i + 1)) ;;
+      -*) ;;
+      *) break ;;
+    esac
+    i=$((i + 1))
+  done
+  case "${words[i]:-}" in push|send-pack) ;; *) return 0 ;; esac
+
+  # A refspec or mirror mode handed over as configuration pushes the same way as one on the line.
+  if printf '%s' "${config}" | grep -qiE ' remote\.[^=]*\.(push=\+|mirror(=(true|yes|on|1))?( |$))'; then
+    deny "${FORCE_REASON}"
   fi
-  if printf '%s' "${segment}" | grep -qE "${DELETE_RE}"; then
-    deny "Blocked by repository policy: never delete a remote branch (git push --delete, git push -d, git push origin :branch). Whoever still has work based on it loses the ref, and nothing on the remote records that it existed. A normal git push is allowed. If the branch genuinely has to go, hand the exact command to a human."
-  fi
+
+  for ((i = i + 1; i < ${#words[@]}; i++)); do
+    case "${words[i]}" in -o|--push-option|--repo|--receive-pack|--exec) i=$((i + 1)); continue ;; esac
+    judge_push_arg "${words[i]#"${EXTRA}"}"
+  done
+}
+
+read_commands "${CMD}"
+while IFS="${US}" read -r -a words; do
+  [ "${#words[@]}" -gt 0 ] || continue
+  # words[0] is the command's own name. gh only ever carries text that mentions git, and git runs
+  # itself once; anything else (`timeout 60 git ...`, `xargs git ...`) may run it from any position.
+  [ "${words[0]}" != gh ] || continue
+  for ((at = 1; at < ${#words[@]}; at++)); do
+    case "${words[at]##*/}" in [Gg][Ii][Tt]) ;; *) continue ;; esac
+    judge_git "${at}"
+    [ "${words[0]}" != git ] || break
+  done
 done <<EOF
-$(split_segments "${CMD}")
+${COMMANDS}
 EOF
 
 exit 0
