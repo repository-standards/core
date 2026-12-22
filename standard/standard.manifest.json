@@ -347,7 +347,7 @@
       "since": "0.8.0",
       "rule": "R19",
       "sha256": {
-        "elicitation-guard.mjs": "ff6376a3d570946744e18e6320487cc41e4dac1aedc3b9823f12b8aa081b2668",
+        "elicitation-guard.mjs": "08e32bae13c49736f8c5f9325d81ac2ee49bd56dc663a0559b118a9ec2817063",
         "guards.sh": "e2cb07f370a7875f10f3f5eef5529fe6be1ab85b7ccf52027dffac564d9b188e",
         "lib.sh": "b5ed5d5541bd060bc9192f42f1dc9830186e779701e0539ead515b392182f6ed",
         "no-ci-secret-writes.sh": "8ea8c96b08fbb9973707cdf8bcb0c79de5916762338e35d742bee7a7cad5c31a",
@@ -619,7 +619,7 @@
       "rule": "R28",
       "sha256": {
         "README.md": "e65ec861ca148a7e964f6890eb5e0f53d1390412408b0caad7e8493c1dc8d0c9",
-        "points.json": "c19f8e36bb1205e90cc31af5f6e1b6f8d3edff5f5f613144d1ae8bfe6eee0803"
+        "points.json": "8a26ec2028de8adab13b57e480204ff085b654e7122eba3cce529b114de7b01b"
       }
     },
     {
@@ -630,7 +630,7 @@
       "profile": "core",
       "since": "0.9.23",
       "rule": "R28",
-      "sha256": "ff6376a3d570946744e18e6320487cc41e4dac1aedc3b9823f12b8aa081b2668"
+      "sha256": "08e32bae13c49736f8c5f9325d81ac2ee49bd56dc663a0559b118a9ec2817063"
     },
     {
       "path": "docs/adoption-provenance.md",
