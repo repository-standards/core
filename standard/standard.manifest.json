@@ -170,7 +170,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R4",
-      "sha256": "b8dae5f0a88bc8a172deccedb26d54ffdc4e0ab6b8fdcef129e535f3e5a99cd8"
+      "sha256": "fe868f9d9d6f8d460721c6bd3506b99b99c965626402d13ebd3f56cb742f92f7"
     },
     {
       "path": "docs/facts.json",

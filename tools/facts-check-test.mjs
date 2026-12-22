@@ -95,6 +95,13 @@ const CASES = [
   { name: "a stale count fails", fails: true, says: 'says "3", the source says "2"', files: { "README.md": "the 3 shipped skills\n\nnpx degit owner/repo\n" } },
   { name: "a new file under the glob moves the source", fails: true, says: 'the source says "3"', files: { "tree/skills/three/SKILL.md": "# three\n" } },
   { name: "a reworded surface fails instead of going quiet", fails: true, says: "matches nothing", files: { "docs/adopt.md": "clone it from GitHub to start\n" } },
+  {
+    name: "a fact with no claims fails",
+    fails: true,
+    says: "lists no claims",
+    files: {},
+    facts: [{ id: "rules", what: "rules", home: { countMatches: { file: "SPEC.md", pattern: "^- " } }, claims: [] }],
+  },
   { name: "a claim pointing at a file that is gone fails", fails: true, says: "does not exist", files: {}, drop: ["docs/adopt.md"] },
   { name: "a home pattern that matches nothing fails", fails: true, says: "matches nothing", files: { "README.md": "the 2 shipped skills\n" } },
   {

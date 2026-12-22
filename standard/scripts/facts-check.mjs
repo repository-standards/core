@@ -133,6 +133,10 @@ const homeValue = (fact) => {
 const facts = JSON.parse(readFileSync(CONFIG, "utf8"));
 
 for (const fact of facts) {
+  if (!Array.isArray(fact.claims) || !fact.claims.length) {
+    fail(`${fact.id}: lists no claims, so nothing is checked against its source - add the places that restate it, or delete the fact`);
+    continue;
+  }
   let value;
   try {
     value = homeValue(fact);
