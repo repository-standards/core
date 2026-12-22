@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed |
+| **Status** | Accepted |
 | **Date** | 2026-12-22 |
-| **Author** | Drafted by the agent while fixing audit findings, awaiting the owner's ratification |
+| **Author** | Drafted while fixing audit findings; accepted by the owner on 2026-12-22 |
 | **Tags** | adoption, consent, privacy |
 
 ## Context
