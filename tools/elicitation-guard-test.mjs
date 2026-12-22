@@ -237,7 +237,7 @@ const CASES = [
 // The ledger path needs its own working tree: the guard reads docs/adoption-provenance.md
 // relative to where it runs. Asserted from this repo it would read the shipped template,
 // where every row is `pending`, and prove nothing either way.
-function inRepoWithLedger(ledgerBody, call, { committed = false } = {}) {
+function inRepoWithLedger(ledgerBody, call, { committed = false, from = "." } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "elicit-repo-"));
   mkdirSync(join(dir, ".claude/elicitation"), { recursive: true });
   mkdirSync(join(dir, "docs"), { recursive: true });
@@ -252,7 +252,7 @@ function inRepoWithLedger(ledgerBody, call, { committed = false } = {}) {
     git("add", "-A");
     git("commit", "-q", "--no-verify", "-m", "the adoption's own answers");
   }
-  const run = spawnSync("node", [resolve(GUARD)], { input: JSON.stringify(call), encoding: "utf8", cwd: dir });
+  const run = spawnSync("node", [resolve(GUARD)], { input: JSON.stringify(call), encoding: "utf8", cwd: join(dir, from) });
   rmSync(dir, { recursive: true, force: true });
   if (run.status !== 0 || run.stderr.trim()) return `BROKEN:exit ${run.status} ${run.stderr.trim().slice(0, 60)}`;
   if (!run.stdout.trim()) return ALLOW;
@@ -271,6 +271,10 @@ const LEDGER_CASES = [
 // that never settles refuses ordinary work forever, and a work-scoped one that settles hands
 // a single adoption-time row the right to write every specification the repo will ever have.
 const COMMITTED_CASES = [
+  // The declaration is found from the work tree's root, so stepping into a subdirectory does
+  // not step out from under the gate.
+  ["a session inside a subdirectory is still under the gate", "| `adopt.personas` | pending | - | - | - | - |\n", { tool_name: "Write", tool_input: { file_path: "personas.md", content: "# Personas\n" } }, DENY, "docs"],
+  ["a settled point is settled from a subdirectory too", "| `adopt.personas` | human | owner | 2026-08-19 | docs/personas.md | - |\n", { tool_name: "Write", tool_input: { file_path: "personas.md", content: "# Personas\n" } }, ALLOW, "docs"],
   ["a committed answer settles a repository-scoped point for later sessions", "| `adopt.personas` | human | owner | 2026-08-19 | docs/personas.md | - |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, ALLOW],
   ["a committed row still has to say somebody answered", "| `adopt.personas` | pending | - | - | - | - |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, DENY],
   // A forged row that names a plausible person and date cannot be told from a real one here;
@@ -413,8 +417,8 @@ for (const [name, ledgerBody, call, expected] of LEDGER_CASES) {
   console.log(`  ${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : ` (got ${got}, expected ${expected})`}`);
 }
 
-for (const [name, ledgerBody, call, expected] of COMMITTED_CASES) {
-  const got = inRepoWithLedger(ledgerBody, call, { committed: true });
+for (const [name, ledgerBody, call, expected, from] of COMMITTED_CASES) {
+  const got = inRepoWithLedger(ledgerBody, call, { committed: true, from });
   const ok = got === expected;
   if (!ok) bad++;
   console.log(`  ${ok ? "ok  " : "FAIL"}  ${name}${ok ? "" : ` (got ${got}, expected ${expected})`}`);

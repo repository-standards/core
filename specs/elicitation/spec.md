@@ -399,6 +399,9 @@ it as the known gap rather than claiming coverage.
   the repository already tracks THEN the guard refuses; WHEN the moved path is untracked THEN
   it does not. The target directory is read in every spelling the tools accept - `-t DIR`,
   `-tDIR`, `--target-directory=DIR` - so none of them hides the source.
+- GIVEN a session whose working directory is a subdirectory of the repository WHEN the agent
+  writes a gated path THEN the guard finds `points.json` from the work tree's root and judges
+  the write as it would from the root - stepping into `docs/` is not a way out from under it.
 - GIVEN a `points.json` that exists and does not parse WHEN the agent writes any gated path
   THEN the guard refuses, naming the file, until the JSON is fixed.
 - GIVEN a call payload that does not parse as JSON - a truncated or malformed `PreToolUse`
