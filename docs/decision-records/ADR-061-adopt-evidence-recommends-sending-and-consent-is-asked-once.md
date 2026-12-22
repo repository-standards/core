@@ -1,5 +1,5 @@
 ---
-status: Accepted, revised by ADR-062 (two answers, the held-for-review one dropped; record.participation retired)
+status: Accepted, revised by ADR-062 (two answers, the held-for-review one dropped; record.participation retired) and ADR-074 (the intake yes covers assembling, not publishing)
 date: 2026-09-04
 ---
 

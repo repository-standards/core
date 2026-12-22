@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Accepted, revised by ADR-074 (the ping is asked, and once per adoption; payload and endpoint stand)
 date: 2026-08-10
 ---
 

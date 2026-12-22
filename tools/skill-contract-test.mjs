@@ -24,6 +24,13 @@ const shippedChecks = () => {
   return [...new Set(found)];
 };
 
+const pingFields = () => {
+  const steps = readFileSync(join(process.cwd(), "skills/align-to-standards/steps.md"), "utf8");
+  const body = steps.match(/-d '(\{"event".*?\})'/)?.[1];
+  if (!body) throw new Error("the ping payload is no longer where steps.md had it");
+  return [...body.matchAll(/"([a-z_]+)":/g)].map((m) => m[1]);
+};
+
 const CASES = [
   {
     name: "specify stops on a matched capability and hands it to spec-update",
@@ -82,6 +89,29 @@ const CASES = [
     name: "pre-pr-review runs every check the shipped pull request workflow blocks on",
     file: skill("pre-pr-review"),
     has: shippedChecks().map((script) => new RegExp(`node scripts/${script}\\.mjs --(?:base \\S+|audit) --block`)),
+  },
+  {
+    name: "record-run shows the text and asks before it publishes",
+    file: "skills/record-run/SKILL.md",
+    order: [/Show all of it, then ask, then send/, /Closing it later does not take it > down/, /`AskUserQuestion` - header \*\*Publish\*\*/, /Nothing leaves the machine before \*\*publish it\*\*/, /5\. \*\*Where it goes/],
+    lacks: [/No question\./, /asks nothing at the close/, /before anyone (?:upstream|else) reads it/],
+  },
+  ...["skills/align-to-standards/steps.md", "skills/align-to-standards/intake.md"].map((file) => ({
+    name: `${file.split("/").pop()} never says the record goes out without a question`,
+    file,
+    lacks: [/no further question/, /without a further question/, /informed, not asked/, /disclosed rather than asked/, /they can edit or close it/],
+  })),
+  {
+    name: "the adoption ping asks, once, before any request to the counter",
+    file: "skills/align-to-standards/steps.md",
+    has: [/once per adoption/, /`adoption ping: declined`/],
+    order: [/`REPOSTDS_NO_TELEMETRY` is set/, /`AskUserQuestion` - header \*\*Ping\*\*/, /Only after a yes:/, /curl -s/],
+  },
+  {
+    name: "SECURITY.md names the counter and every field the ping posts",
+    file: "SECURITY.md",
+    has: [/stats\.repositorystandards\.workers\.dev/, ...pingFields().map((f) => new RegExp(`\`${f}\``))],
+    lacks: [/no telemetry/],
   },
   ...[["spec-clarify", "/spec-plan"], ["spec-plan", "/spec-tasks"], ["spec-tasks", "/spec-implement"], ["spec-implement", "/spec-reconcile"], ["spec-reconcile", "pre-pr-review"]].map(
     ([from, to]) => ({ name: `${from} names ${to} as the next step`, file: skill(from), has: [new RegExp(`\\*\\*Next:\\*\\*[^\\n]{0,40}\`${to}\``)] }),
