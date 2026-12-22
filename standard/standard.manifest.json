@@ -569,7 +569,7 @@
       "profile": "core",
       "since": "0.9.8",
       "rule": "R15",
-      "sha256": "891caf5004808962039441c07118478f23de97ffb64ab9d74e1d87e46c8b9692"
+      "sha256": "8064857805ed227b350f9abd7fdd23a19621f4c370288132b925751798312867"
     },
     {
       "path": "scripts/discovery-outcome-check.mjs",
