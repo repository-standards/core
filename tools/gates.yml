@@ -22,7 +22,7 @@ jobs:
           node tools/skill-format-check.mjs
           node tools/skill-format-check.mjs --self
       - name: spec-structure (the repo's own specs stay shaped and owned)
-        run: node standard/scripts/spec-structure.mjs
+        run: node standard/scripts/spec-structure.mjs --block
       - name: provenance-check (every spec-engine file names where it came from) + its cases
         run: |
           node tools/provenance-check.mjs

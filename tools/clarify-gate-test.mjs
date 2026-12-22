@@ -97,6 +97,33 @@ const CASES = [
     body: clean("- **CLARIFICATION-1 (owner: business).** Which currency?\n"),
   },
 
+  // A spec that documents the family names it in code formatting. The mention is not a gap;
+  // a marker that carries a question is one, wherever its author put the backticks.
+  {
+    name: "a bare marker name inside a code span is a mention, not a gap",
+    fails: false,
+    says: "PASS",
+    body: clean("- A `[NEEDS REVIEW]` marker names a row, and the `[NEEDS ...` family is counted.\n- Matches `/^>\\s*\\[NEEDS REVIEW\\]/m`.\n"),
+  },
+  {
+    name: "a marker carrying a question fails inside a code span too",
+    fails: true,
+    says: "has 1 open [NEEDS ...] marker",
+    body: clean("- `[NEEDS DECISION: refund window; owner: business]`\n"),
+  },
+  {
+    name: "a bare marker outside code formatting still fails",
+    fails: true,
+    says: "open [NEEDS ...] marker",
+    body: clean("> [NEEDS REVIEW] written from the code. Backlog: SP-1.\n"),
+  },
+  {
+    name: "a mention does not hide an open marker on the same line, or be listed beside one",
+    fails: true,
+    says: "has 1 open [NEEDS ...] marker",
+    body: clean("- `[NEEDS REVIEW]` is a mention.\n- `x` [NEEDS INPUT] `[NEEDS REVIEW]`\n"),
+  },
+
   // The translated-marker false pass: a spec in another language whose author translated
   // the marker family printed PASS with every gap still open.
   {

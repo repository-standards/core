@@ -276,7 +276,7 @@
       "sha256": {
         "LICENSE": "2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7",
         "check-prerequisites.sh": "f9ad789c902c995520a83623a3fe0f9c0cb1546b55d8ca4b2aac814741914b26",
-        "check-spec-clarified.sh": "8b8b6afe7ff42bdc46296e5a530a985e0f98b8b6a8b89fd2fceda3acd5c303d1",
+        "check-spec-clarified.sh": "0fd81cb818336bd2fe4e42be650d2701bbee3b6364d6cbaf42bd07f0eff854b1",
         "common.sh": "ba9627d10db1c15eba4a5a8ef8307d116eeb1544087af86def0b24e2bbe5c256",
         "plan-template.md": "c3dd77a9a109cee4bdc77b615e7d5a707b80c164e02fa8b4d7552f7ad2f8400c",
         "setup-plan.sh": "8195e44357eedcddda781068414da7ecc2a3c18f71073b382b090625cfb59569",
