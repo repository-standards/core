@@ -38,6 +38,38 @@ its inline renderer, and no finding was tested against a real adopter repository
 Priorities: **P0** act now, **P1** before promoting the product further, **P2** next release,
 **P3** when convenient. No P0 was found.
 
+## Fix status (2026-12-22)
+
+The owner ordered the fixes before the human review this report asks for, so the review now
+reads the fixes as well as the findings. Fixes were written by agents and each landed through
+the full gate set; nobody has yet checked finding by finding that every P1 and P2 is closed, and
+that check is part of the review.
+
+| Landed | Covers |
+|---|---|
+| core pull request 186 | guards that gave a false `OK`: spec coupling, backlog archive, adoption gates, decision records, discovery outcome, schema pair, facts |
+| core pull request 189 | agent hooks: pushes judged by the words the shell runs, CI secret writes behind flags and plain HTTP, an unresolved database target treated as remote. A database variable that resolves to this machine is local work and is allowed |
+| core pull request 190 | `self-verify` no longer trusts the manifest about its own guards; npm publish runs only from main and only after the gates; an edited guard is not offered a content exception |
+| core pull request 191 | elicitation: an answer is required, not only a question; shell writes to gated paths are refused |
+| core pull request 193 | skills: `spec-specify` no longer overwrites a spec, the pre-PR review is as strict as CI, nothing is published or sent without a yes to the exact text (ADR-075), one adoption prompt everywhere |
+| core pull request 194 | `release-tag` runs only from main, a registry error fails the publish instead of reading as "not published", `MultiEdit` is gated like `Edit`, the remaining consent wording |
+| node pull request 36 | the starter findings: secret scan, spec guard, boot |
+| settings | secret scanning, push protection and Dependabot security updates enabled on both repositories |
+
+Known to be open:
+
+- A well-formed forged `human` row in the elicitation ledger still passes, and `self-verify.mjs`
+  can be edited in the same pull request that it judges.
+- Without the npm package, a manifest entry deleted by the adopter is undetectable.
+- The hooks do not see arguments arriving on stdin (`xargs`) or a script that writes internally.
+- The elicitation guard finds `points.json` relative to the working directory.
+- `CONTRIBUTING.md`, `AGENTS.md` and `PRODUCT.md` still say every pull request cuts a PATCH
+  release, while releases are now cut in batches; this is a rule change and needs its record.
+- The changelog rule the stack repo repeats (`## Unreleased`) is not what the owner practises.
+- Organisation-wide two-factor enforcement and the unscoped npm name are untouched.
+- The six points under "What this audit did not question" have no recorded answer.
+- Everything under "Still not done" in the second pass.
+
 ## P1 - fix before promoting further
 
 ### Guards that pass when they should not
