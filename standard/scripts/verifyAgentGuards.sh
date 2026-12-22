@@ -505,6 +505,48 @@ check "${SEC}" DENY  "gh api --method PATCH repos/o/r/actions/variables/NAME -f 
 check "${SEC}" allow "gh api repos/o/r/actions/secrets"
 check "${SEC}" allow "grep -rn 'gh api' docs/"
 
+echo "== CI secrets guard: words, not text"
+check "${SEC}" DENY  'gh -R o/r secret set X --body y'
+check "${SEC}" DENY  'gh --repo o/r secret set X'
+check "${SEC}" DENY  'gh --repo=o/r secret delete X'
+check "${SEC}" DENY  'gh secret -R o/r set X'
+check "${SEC}" DENY  'gh "secret" set X'
+check "${SEC}" DENY  'gh secret "set" X'
+check "${SEC}" DENY  'find . -maxdepth 0 -exec gh secret set X --body y \;'
+check "${SEC}" DENY  "awk 'BEGIN{system(\"gh secret set X --body y\")}'"
+check "${SEC}" DENY  'gh api "repos/o/r/actions/sec""rets/X" -X PUT'
+check "${SEC}" DENY  'P=secrets; gh api -X PUT repos/o/r/actions/$P/X'
+check "${SEC}" DENY  'gh api repos/o/r/actions/secrets/X -XPUT'
+check "${SEC}" DENY  "curl -X PUT -H \"Authorization: x\" https://api.github.com/repos/o/r/actions/secrets/X -d '{}'"
+check "${SEC}" DENY  'curl -sXDELETE https://api.github.com/repos/o/r/actions/variables/X'
+check "${SEC}" DENY  'curl -d @b.json "$GITHUB_API_URL/repos/o/r/actions/variables"'
+check "${SEC}" DENY  'bash -c "gh secret set X"'
+check "${SEC}" allow 'curl -s https://api.github.com/repos/o/r/actions/secrets'
+check "${SEC}" allow "curl -X POST https://api.github.com/repos/o/r/issues -d '{\"title\":\"secrets\"}'"
+check "${SEC}" allow 'gh -R o/r secret list'
+check "${SEC}" allow 'gh pr create --title "docs: how gh secret set works"'
+check "${SEC}" allow 'git commit -m "note: gh secret set is blocked"'
+check "${SEC}" allow 'gh api -X POST repos/o/r/issues -f title="rotate secrets"'
+check "${SEC}" allow "gh api repos/o/r/actions/secrets --jq '.secrets[].name'"
+check "${SEC}" allow 'gh api -X GET repos/o/r/actions/secrets -f per_page=100'
+check "${SEC}" allow 'gh pr merge 12 --rebase'
+check "${SEC}" allow 'gh pr comment 3 --body "run gh secret set yourself"'
+check "${SEC}" allow 'gh secret list -R o/r'
+check "${SEC}" allow 'gh variable get X'
+check "${SEC}" DENY  'GH_TOKEN=x gh secret set X'
+check "${SEC}" DENY  'gh variable set X --body y'
+check "${SEC}" DENY  'gh api --method=DELETE repos/o/r/actions/secrets/X'
+check "${SEC}" DENY  'gh api /orgs/o/actions/secrets/X -X PUT'
+check "${SEC}" DENY  'gh api repos/o/r/environments/prod/secrets/X -X PUT --input x'
+check "${SEC}" DENY  'gh api repos/o/r/actions/variables -f name=X -f value=y'
+check "${SEC}" DENY  'xargs gh secret set X'
+check "${SEC}" DENY  'echo X | xargs -I{} gh secret set {}'
+check "${SEC}" DENY  'gh secret set X < file'
+check "${SEC}" DENY  'wget --method=PUT --body-data=x https://api.github.com/repos/o/r/actions/secrets/X'
+check "${SEC}" DENY  'http PUT https://api.github.com/repos/o/r/actions/secrets/X a=b'
+check "${SEC}" allow 'curl -X POST https://vault.example.com/v1/secrets/x -d a=b'
+check "${SEC}" allow 'curl https://example.com'
+
 # The dispatcher, and the wiring that reaches it. Every guard above fails closed on a missing jq
 # or an unreadable lib.sh, and then the outermost link failed open: settings.json named each guard
 # through "$CLAUDE_PROJECT_DIR", and with that unset the shell exits 127 with empty stdout, which
