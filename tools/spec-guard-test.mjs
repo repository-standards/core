@@ -99,6 +99,30 @@ const commitSlugPage = () => {
 };
 const dropSlugPage = () => git("reset", "-q", "--hard", "HEAD~1");
 
+// A change as CI sees it: committed on a branch and diffed against main. `seed` lands on main
+// first, for a case that needs something the shared seed does not carry.
+const onBranch = (change, seed) => ({
+  args: ["--base", "main"],
+  act: () => {
+    if (seed) {
+      seed();
+      git("add", "-A");
+      git(...IDENT, "commit", "-qm", "case seed");
+    }
+    git("checkout", "-q", "-b", "case");
+    change();
+    git("add", "-A");
+    git(...IDENT, "commit", "-qm", "case change");
+  },
+  undo: () => {
+    git("checkout", "-q", "main");
+    git("branch", "-q", "-D", "case");
+    if (seed) git("reset", "-q", "--hard", "HEAD~1");
+  },
+});
+const editCapture = () => write("payment/index.ts", "export const capture = 2;\n");
+const UNCLAIMED = ["tooling/**", "shared/paymob.ts"];
+
 // fires = the guard must block (exit 1 under --block); passes = it must not.
 const CASES = [
   { name: "a data addition does not couple", fires: false, says: "changed as data", act: () => write("data/rules.json", json({ version: 1, rules: [{ id: "a", on: true }, { id: "b", on: false }] })) },
@@ -632,6 +656,36 @@ const CASES = [
       git("reset", "-q");
       rmSync(join(repo, "node_modules"), { recursive: true, force: true });
     },
+  },
+
+  // Code that leaves a capability. Rename detection listed a moved file under its new path
+  // only, so the capability it left was never asked for anything.
+  {
+    name: "--base: a file moved into another capability still couples to the one it left",
+    fires: true,
+    says: "- payments ",
+    never: "- widgets ",
+    ...onBranch(() => {
+      git("mv", "payment/index.ts", "src/capture.ts");
+      write("specs/widgets/spec.md", "# Widgets\n\nA widget captures.\n");
+    }),
+  },
+  {
+    name: "--staged: the same move couples too",
+    fires: true,
+    args: ["--staged"],
+    says: "- payments ",
+    act: () => git("mv", "payment/index.ts", "tooling/capture.ts"),
+    undo: () => git("reset", "-q", "--hard"),
+  },
+  {
+    name: "the same move with both specs updated passes",
+    fires: false,
+    ...onBranch(() => {
+      git("mv", "payment/index.ts", "src/capture.ts");
+      write("specs/widgets/spec.md", "# Widgets\n\nA widget captures.\n");
+      write("specs/payments/spec.md", "# Payments\n\nCapture moved to widgets.\n");
+    }),
   },
 ];
 

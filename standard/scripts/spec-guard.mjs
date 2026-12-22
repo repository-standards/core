@@ -327,12 +327,15 @@ if (audit) {
 // a retirement, not an edit - is still a change that must land with a spec update
 // (R11). Excluding it let a capability's code disappear with the spec never
 // touched, and spec-guard reported OK on the PR that did it.
+//
+// `--no-renames` for the same reason: with rename detection on, a moved file is listed
+// under its new path only, so code leaving a capability never matches the globs it left.
 let raw;
-if (staged) raw = sh(`${GIT} diff --cached --name-only --diff-filter=ACDMR`);
-else if (base) raw = sh(`${GIT} diff --name-only --diff-filter=ACDMR ${base}...HEAD`);
+if (staged) raw = sh(`${GIT} diff --cached --name-only --no-renames --diff-filter=ACDM`);
+else if (base) raw = sh(`${GIT} diff --name-only --no-renames --diff-filter=ACDM ${base}...HEAD`);
 // A file not yet added is still a change: locally the guard has to fire before
 // `git add`, not only in CI where everything is tracked.
-else raw = `${sh(`${GIT} diff --name-only --diff-filter=ACDMR HEAD`)}\n${sh(`${GIT} ls-files --others --exclude-standard`)}`;
+else raw = `${sh(`${GIT} diff --name-only --no-renames --diff-filter=ACDM HEAD`)}\n${sh(`${GIT} ls-files --others --exclude-standard`)}`;
 const changed = [...new Set(raw.split("\n").filter(Boolean))];
 const files = changed.filter((f) => !isVendored(f));
 // Say when the guard dropped paths, for the same reason it says when it decided not to
