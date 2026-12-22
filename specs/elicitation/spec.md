@@ -364,6 +364,9 @@ it as the known gap rather than claiming coverage.
 - GIVEN a gated write into another repository whose committed ledger answers the point THEN it
   is allowed, and GIVEN the same write where only the driving checkout's ledger answers THEN it
   is refused.
+- GIVEN an adoption record quoting the owner saying something no person said THEN
+  `elicitation-check` exits 1 whichever quotation marks hold it - straight, curly, Polish or
+  angle; GIVEN words the person did type, reproduced with other marks, THEN they are covered.
 - GIVEN a ledger whose `provisional` row names a backlog row that is not in the backlog THEN
   `elicitation-provenance` exits 1 naming that row.
 - GIVEN a session in which `[adopt.layout]` never fired WHEN the agent runs `git mv` on a path

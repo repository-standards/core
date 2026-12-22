@@ -42,6 +42,26 @@ const CASES = [
     why: "the model's own summary is not testimony, however much it parses like a user turn",
   },
   {
+    name: "an invented quote in curly quotation marks fails",
+    args: [`--transcript`, `${F}/invented-quote-curly.jsonl`],
+    exit: FAIL,
+    expect: "quote-coverage",
+    why: "the same sentence in straight marks failed, so the mark was the way past",
+  },
+  {
+    name: "an invented quote in Polish quotation marks fails",
+    args: [`--transcript`, `${F}/invented-quote-polish.jsonl`],
+    exit: FAIL,
+    expect: "quote-coverage",
+    why: "a low opening mark closed by a curly one is how Polish is typeset",
+  },
+  {
+    name: "a real quote typeset with other marks than the person typed passes",
+    args: [`--transcript`, `${F}/real-quote-curly.jsonl`],
+    exit: PASS,
+    why: "typesetting is not fabrication, inside the quote as well as around it",
+  },
+  {
     name: "a missing transcript is UNVERIFIED, never PASS",
     args: [`--transcript`, `${F}/does-not-exist.jsonl`],
     exit: UNVERIFIED,

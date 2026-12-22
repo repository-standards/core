@@ -35,8 +35,9 @@ const MIN_QUOTE_WORDS = 5;
 // Records whose prose speaks for the human, so their quotes must be provable.
 const RECORD = /(adoption-intake|adoption-assessment|roles|personas|PRODUCT|backlog)\.md$/;
 
-// Straight, curly and Polish quotation marks. A fabricated quote is still a quote.
-const QUOTED = /[""„]([^""„"]{12,600})["""]/g;
+// Straight, curly, Polish and angle quotation marks, spelled as escapes because in most fonts
+// the curly ones cannot be told from the straight one. A fabricated quote is still a quote.
+const QUOTED = /"([^"]{12,600})"|[\u201C-\u201F]([^"\u201C-\u201F]{12,600})["\u201C\u201D]|\u00AB([^\u00AB\u00BB]{12,600})\u00BB/g;
 
 function argValue(flag, fallback = null) {
   const i = process.argv.indexOf(flag);
@@ -66,7 +67,7 @@ try {
 // typed and what a document reproduces, and neither difference makes a quote less real.
 const norm = (s) =>
   String(s)
-    .replace(/[""„"']/g, '"')
+    .replace(/["'\u2018-\u201F\u00AB\u00BB]/g, '"')
     .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
@@ -156,7 +157,7 @@ const failures = [];
 const uncovered = [];
 for (const [path, body] of records) {
   for (const m of body.matchAll(QUOTED)) {
-    const quote = m[1].trim();
+    const quote = (m[1] ?? m[2] ?? m[3]).trim();
     if (quote.split(/\s+/).length < MIN_QUOTE_WORDS) continue;
     if (/^[A-Za-z0-9_.\-/]+$/.test(quote)) continue; // a path or identifier, not speech
     if (!corpus.includes(norm(quote))) uncovered.push({ path, quote });
