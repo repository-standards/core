@@ -73,6 +73,12 @@ the version together.
 **One point is not always one file.** A point can be a missing file, a changed file, an
 absent key or a failing guard. A missing `.standards-version` scores two.
 
+**The manifest is a file you can edit.** The guards it lists are checked against the
+script's own list. A deleted file or section entry is noticed only when
+`@repositorystandards/core` is installed at your pinned version, because then there is a
+published copy to compare with. Review changes to `standard.manifest.json` and
+`scripts/self-verify.mjs` like changes to CI.
+
 **Conduct is outside the number.** These are confirmed by a person at review:
 
 - the decisions that apply to this repo are recorded or openly deferred
@@ -99,9 +105,15 @@ standard requires. Record it in the manifest's `exceptions`:
 - `file` waives an entry, `section` a heading, `content` a copied file you changed on
   purpose, `key` one declared key. A `content` match may end in `/**` to cover a whole
   directory.
-- **Every exception needs a reason.** One without it is drift.
-- **A guard cannot be excepted.** You may record that you changed one, with
-  `kind: "content"`, but it still has to run and pass.
+- **Every exception needs a reason, written as a sentence.** One without it is drift, and
+  so is `TBD`.
+- **A guard cannot be excepted.** Not its script's absence and not a change to it: a guard
+  edited to exit zero still runs and passes. Its manifest entry cannot be deleted or
+  softened either. The optional ones (`facts-check`, `schema-pair`, `sprint-guard`) are the
+  exception: a repo that does not use one deletes the entry.
+- **The gate has to be able to fail.** `--warn`, a dropped `--block` or `continue-on-error`
+  in `spec-guard.yml` is drift. If your CI calls a guard through its own script, record
+  `{ "kind": "key", "match": ".github/workflows/spec-guard.yml#blocking:<guard>" }`.
 - **An exception never raises the percentage.** The entry stays in the total and does not
   count as adopted. The exception count is always printed.
 - **A stale exception is reported.** If the entry is met anyway, the run warns.

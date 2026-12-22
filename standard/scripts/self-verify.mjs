@@ -215,6 +215,9 @@ let stackManifests = 0;
     for (const k of Object.keys(stackLayer)) stackLayer[k].push(...(stack[k] || []));
   }
 }
+// The core manifest's own entries, before the stack's join them below: what the guard floor and
+// the installed package are compared against.
+const ownEntries = manifest && { files: manifest.files || [], sections: manifest.sections || [], guards: manifest.guards || [], removedPaths: manifest.removedPaths || [] };
 if (manifest) {
   for (const k of Object.keys(stackLayer)) manifest[k] = [...(manifest[k] || []), ...stackLayer[k]];
 }
@@ -378,16 +381,49 @@ let scaleSkipped = 0; // entries skipped by --profile core, across files/section
 //   - A guard's own script file cannot be excepted by `kind: "file"`. A guard whose script
 //     is absent is SKIPPED below (optional guards legitimately are not installed), so
 //     excepting the file is exactly how a repo makes a blocking check disappear at drift 0.
-//     `kind: "content"` on the same path IS allowed: a repo may record that it changed a
-//     guard, because the guard still has to run and pass.
-//   - Every exception carries a reason. "Recorded deviation" with nothing recorded is not
+//     Nor may `kind: "content"`: a guard edited to exit zero runs and passes.
+//   - Every exception carries a reason, written as a sentence. "Recorded deviation" with nothing recorded is not
 //     one, and the reason is what the next update reads before it overwrites anything.
 // An entry that breaks these rules is drift, not a silently ignored line: a manifest can
 // only be trusted if a malformed hatch fails loudly.
 const EXCEPTION_KINDS = ["file", "section", "content", "key"];
-const guardScripts = new Set(
-  ((manifest ?? stackLayer).guards || []).flatMap((g) => String(g.run || "").match(/[\w./-]+\.(?:mjs|cjs|js|sh)/g) || []),
-);
+// The shipped guards, restated in code because the manifest that lists them is a file of the
+// repository being measured: without a second source, deleting an entry deletes the check.
+// `optional` marks a guard whose script the standard does not require, so its entry may go.
+const SHIPPED_GUARDS = [
+  { id: "self-verify", kind: "static", block: false, core: true },
+  { id: "spec-structure", kind: "static", block: true, core: true },
+  { id: "facts-check", kind: "static", block: false, core: true, optional: true },
+  { id: "schema-pair", kind: "static", block: true, core: true, optional: true },
+  { id: "spec-guard", kind: "diff", block: true, core: false },
+  { id: "sprint-guard", kind: "static", block: true, core: false, optional: true },
+  { id: "decision-records-check", kind: "static", block: true, core: true },
+  { id: "adoption-gates", kind: "static", block: true, core: true },
+  { id: "backlog-archive-check", kind: "diff", block: true, core: true },
+  { id: "elicitation-provenance", kind: "static", block: false, core: true },
+  { id: "discovery-outcome-check", kind: "static", block: true, core: true },
+].map((g) => ({ ...g, script: `scripts/${g.id}.mjs` }));
+const guardScripts = new Set([
+  ...SHIPPED_GUARDS.map((g) => g.script),
+  ...((manifest ?? stackLayer).guards || []).flatMap((g) => String(g.run || "").match(/[\w./-]+\.(?:mjs|cjs|js|sh)/g) || []),
+]);
+// What a content exception may not touch: a changed guard still runs and still exits zero, so
+// "it has to pass" protects nothing. scripts/lib is what the guards import.
+const coversShippedGuard = (match) => {
+  const m = String(match ?? "");
+  if (m.startsWith("scripts/lib/")) return true;
+  return m.endsWith("/**")
+    ? [...SHIPPED_GUARDS.map((g) => g.script), "scripts/lib/"].some((s) => s.startsWith(m.slice(0, -2)))
+    : SHIPPED_GUARDS.some((g) => g.script === m) || m === "scripts/lib";
+};
+// Shape only: enough words to be a sentence, in any script. Whether it is a good reason is the
+// reviewer's call.
+const isSentence = (reason) => {
+  const text = String(reason ?? "").trim();
+  const letters = (text.match(/\p{L}/gu) || []).length;
+  if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u.test(text)) return letters >= 6;
+  return letters >= 10 && (text.match(/\p{L}[\p{L}\p{N}'-]*/gu) || []).length >= 3 && !/^<[^>]*>$/.test(text);
+};
 const exceptions = [];
 for (const e of (manifest ?? stackLayer).exceptions || []) {
   const label = `${e?.kind ?? "(no kind)"}:${e?.match ?? "(no match)"}`;
@@ -395,8 +431,12 @@ for (const e of (manifest ?? stackLayer).exceptions || []) {
     fail("exception", `exceptions entry ${label} is not a valid kind (${EXCEPTION_KINDS.join(", ")}) - a guard cannot be excepted at all: waiving a live check removes it instead of recording a deviation from it (R17)`);
   } else if (!String(e.reason ?? "").trim()) {
     fail("exception", `exceptions entry ${label} carries no reason - an unexplained deviation is not a recorded one (R17)`);
+  } else if (!isSentence(e.reason)) {
+    fail("exception", `exceptions entry ${label} gives "${String(e.reason).trim()}" as its reason - write a sentence the next update can act on: what this repo does instead, and why (R17)`);
+  } else if (e.kind === "content" && coversShippedGuard(e.match)) {
+    fail("exception", `exceptions entry ${label} covers a guard's own script - a guard emptied to \`process.exit(0)\` still runs and still passes, so this would turn the check off at drift 0. Restore the shipped script, and narrow a \`/**\` match so it leaves the guards out (R17)`);
   } else if (e.kind === "file" && guardScripts.has(e.match)) {
-    fail("exception", `exceptions entry ${label} excepts a guard's own script - a guard whose script is missing is skipped, so this disables a blocking check while reporting drift 0. Reinstall ${e.match}, or remove its guard from the manifest deliberately; to record an edited guard use { "kind": "content" } instead, which keeps the guard running`);
+    fail("exception", `exceptions entry ${label} excepts a guard's own script - a guard whose script is missing is skipped, so this disables a blocking check while reporting drift 0. Reinstall ${e.match}`);
   } else {
     exceptions.push(e);
   }
@@ -444,6 +484,7 @@ const contentHash = (p) => {
   }
 };
 const CONTENT_HINT = "run update-to-latest to take the standard's copy, or record the change as an exception: { \"kind\": \"content\", \"match\": \"<path>\", \"reason\": \"...\" }";
+const contentHint = (path) => (coversShippedGuard(path) ? "run update-to-latest to take the standard's copy; a change to a guard cannot be recorded as an exception" : CONTENT_HINT);
 
 // A ported directory (`.agents/skills` standing in for `.claude/skills`, R22) is a
 // different FORMAT by design, so bytes cannot be the test - but a directory that merely
@@ -508,12 +549,12 @@ const verifyContent = (f) => {
       pass("content", `${alt} stands in for ${f.path} and carries the standard's copy`);
       return;
     }
-    failOrExcept("content", f.path, "content", `${alt} stands in for ${f.path} but its content is not the standard's - an alternate path is a different location for the standard's file, not permission for a different file (${CONTENT_HINT})`);
+    failOrExcept("content", f.path, "content", `${alt} stands in for ${f.path} but its content is not the standard's - an alternate path is a different location for the standard's file, not permission for a different file (${contentHint(f.path)})`);
     return;
   }
   if (typeof f.sha256 === "string") {
     if (contentHash(f.path) === f.sha256) pass("content", `${f.path} matches the standard's copy`);
-    else failOrExcept("content", f.path, "content", `${f.path} differs from the standard's copy - the file is present but its content is not the standard's (${CONTENT_HINT})`);
+    else failOrExcept("content", f.path, "content", `${f.path} differs from the standard's copy - the file is present but its content is not the standard's (${contentHint(f.path)})`);
     return;
   }
   // A directory entry: one recorded hash per shipped member, one result for the entry, so
@@ -759,6 +800,115 @@ const checkWorkflowBranches = (m) => {
   }
 };
 
+// Does the shipped gate still block? `requiredKeys` proves the workflow has its triggers and
+// says nothing about what runs, so `--warn` on every line left it present and toothless. Keyed as
+// `<path>#blocking:<guard>`, so a repo that calls its guards another way records that.
+const GATE_WORKFLOW = ".github/workflows/spec-guard.yml";
+const GATE_RUNS = ["self-verify", "spec-structure", "spec-guard", "backlog-archive-check"];
+const blockingProblem = (body, guard) => {
+  const lines = body.split("\n").map((l) => l.replace(/(^|\s)#.*$/, "$1"));
+  const indentOf = (l) => l.search(/\S/);
+  const at = lines.flatMap((l, i) => (l.includes(guard.script) && new RegExp(`\\bnode\\s+(?:\\./)?${guard.script.replace(/\./g, "\\.")}(?=\\s|$)`).test(l) ? [i] : []));
+  if (!at.length) return `never runs ${guard.script}`;
+  const variableBlocks = /\bBLOCK=["']?--block\b/.test(lines.join("\n"));
+  for (const i of at) {
+    let command = lines[i];
+    for (let j = i; /\\\s*$/.test(lines[j]) && j + 1 < lines.length; j++) command += ` ${lines[j + 1]}`;
+    if (/(^|\s)--warn\b/.test(command)) return `runs ${guard.script} with --warn`;
+    if (/\|\|(?!\s*exit [1-9])|;\s*(?:true|:|exit 0)(?:\s|$)/.test(command.slice(command.indexOf(guard.script)))) return `discards the exit code of ${guard.script}`;
+    if (guard.block && !/(^|\s)--block\b/.test(command) && !(variableBlocks && /\$\{?BLOCK\b/.test(command))) return `runs ${guard.script} without --block`;
+    // The keys of the step and of the job around it, walking out from the command. Once the
+    // step's own `- ` is reached, the other items of that list are its siblings and not around it.
+    let level = indentOf(lines[i]);
+    let item = Infinity;
+    for (let j = i; j >= 0; j--) {
+      const indent = indentOf(lines[j]);
+      if (indent < 0 || indent > level) continue;
+      const isItem = /^\s*- /.test(lines[j]);
+      if (isItem && indent >= item) continue;
+      if (isItem) item = indent;
+      const top = lines[j].replace(/^(\s*)- /, "$1  ");
+      const column = indentOf(top);
+      // Siblings of this line, in both directions, are the keys of the same mapping.
+      for (let k = j; k < lines.length && (k === j || indentOf(lines[k]) < 0 || indentOf(lines[k]) >= column); k++) {
+        const key = k === j ? top : lines[k];
+        if (indentOf(key) !== column) continue;
+        if (/^\s*continue-on-error:\s*(?!false\b)\S/.test(key)) return `sets continue-on-error around ${guard.script}`;
+        if (/^\s*if:\s*(?:false\b|["']?\$\{\{\s*false\s*\}\})/.test(key)) return `switches off the step that runs ${guard.script}`;
+      }
+      level = indent;
+    }
+  }
+  return null;
+};
+const checkGateBlocks = (m) => {
+  const entry = (m.files || []).find((f) => f.path === GATE_WORKFLOW);
+  const at = [GATE_WORKFLOW, ...altsOf(entry?.altPaths)].find((x) => exists(x));
+  if (!at || exceptionFor("file", GATE_WORKFLOW)) return; // absence is the files check's business
+  const body = readFileSync(at, "utf8");
+  for (const id of GATE_RUNS) {
+    const guard = SHIPPED_GUARDS.find((g) => g.id === id);
+    if (coreOnly && !guard.core) continue;
+    const problem = blockingProblem(body, guard);
+    if (!problem) pass("key", `${at} runs ${guard.script} so that it can fail the build`);
+    else failOrExcept("key", `${GATE_WORKFLOW}#blocking:${id}`, "key", `${at} ${problem} - the gate is present and cannot stop a merge; restore the shipped step`);
+  }
+};
+
+const checkGuardFloor = (own) => {
+  for (const floor of SHIPPED_GUARDS) {
+    if (coreOnly && !floor.core) continue;
+    const listed = own.guards.filter((g) => g.id === floor.id);
+    if (!listed.length) {
+      if (floor.optional) note("guard", `${floor.id} is not listed in this manifest - optional, so nothing checks it here`);
+      else fail("guard", `${floor.id} is gone from the manifest - it is a required check, and deleting its entry does not waive it. Restore the entry from the standard's manifest`);
+      continue;
+    }
+    for (const g of listed) {
+      const [node, script, ...rest] = String(g.run ?? "").trim().split(/\s+/);
+      const runsIt = node === "node" && script?.replace(/^\.\//, "") === floor.script && rest.every((a) => /^[\w./=@:-]+$/.test(a));
+      if (g.kind !== floor.kind) fail("guard", `${floor.id} is declared kind "${g.kind}" and ships as "${floor.kind}" - ${floor.kind === "static" ? "a diff guard is never run here, so this skips the check" : "it needs a base to compare against"}`);
+      else if (!runsIt) fail("guard", `${floor.id} is declared to run "${g.run}" instead of node ${floor.script} - the entry has to run the shipped script`);
+      else if ((floor.block && !rest.includes("--block")) || rest.includes("--warn")) fail("guard", `${floor.id} is declared to run "${g.run}", which only warns - restore ${floor.block ? "--block" : "the shipped command"}`);
+      else if (floor.core && !isCore(g)) fail("guard", `${floor.id} is declared scale-only and ships at core - under the core profile this skips the check`);
+      else if ((g.requires || []).length) fail("guard", `${floor.id} declares requires, and the shipped guards need only node - an unmet requirement reports the check as not run instead of failed`);
+    }
+  }
+};
+
+// The package carries the manifest as published, from outside the repository's own diff. Compared
+// only at the pinned version: any other release describes a different tree.
+const PACKAGE_MANIFEST = "node_modules/@repositorystandards/core/standard/standard.manifest.json";
+const checkAgainstPackage = (own) => {
+  if (!pinned || !exists(PACKAGE_MANIFEST)) return;
+  let shipped;
+  try {
+    shipped = JSON.parse(readFileSync(PACKAGE_MANIFEST, "utf8"));
+  } catch (e) {
+    fail("manifest", `${PACKAGE_MANIFEST} is unparseable, so this manifest cannot be compared with it: ${e.message}`);
+    return;
+  }
+  if (shipped.version !== pinned) {
+    note("manifest", `the installed package is ${shipped.version} and this repo is pinned to ${pinned} - manifest not compared`);
+    return;
+  }
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const differs = [];
+  const compare = (what, mine, theirs, keyOf, fields) => {
+    const byKey = new Map(mine.map((e) => [keyOf(e), e]));
+    for (const e of theirs || []) {
+      const got = byKey.get(keyOf(e));
+      if (!got) differs.push(`${what} ${keyOf(e)} is gone`);
+      else for (const f of fields) if (!same(got[f], e[f])) differs.push(`${what} ${keyOf(e)} has another ${f}`);
+    }
+  };
+  compare("file", own.files, shipped.files, (f) => f.path, ["adapt", "required", "profile", "sha256", "requiredKeys"]);
+  compare("section", own.sections, shipped.sections, (s) => `${s.file}#${s.heading}`, ["required", "profile"]);
+  compare("removed path", own.removedPaths, shipped.removedPaths, (r) => r.path, []);
+  if (differs.length) fail("manifest", `this manifest is not the one published as ${pinned}: ${differs.slice(0, 5).join("; ")}${differs.length > 5 ? `; and ${differs.length - 5} more` : ""}. Take the entries from ${PACKAGE_MANIFEST} and record a deviation under \`exceptions\``);
+  else pass("manifest", `matches the manifest published as ${pinned}`);
+};
+
 // The entry checks, shared by the full manifest and a stack layer standing on its own.
 const checkEntries = (m) => {
   checkWorkflowBranches(m);
@@ -828,12 +978,14 @@ const checkEntries = (m) => {
     if (g.id === "self-verify") continue;
     if (g.kind === "diff") { note("guard", `${g.id} is diff-based - runs in CI on the PR diff, not here`); continue; }
     const script = (g.run.match(/scripts\/[\w.-]+\.mjs/) || [])[0];
-    // Not installed = not run, because optional guards legitimately are not (no database,
-    // no sprints). That tolerance is why a guard's script may not be excepted: excepting it
-    // would turn "missing required file" into "check silently absent". See EXCEPTION_KINDS.
-    // It used to be a dim note, which is most of the way to silent - it now goes through the
-    // same category as a missing prerequisite and is counted in the verdict.
-    if (script && !exists(script)) { unrun(g.id, `${g.id} NOT RUN - its script ${script} is not installed in this repo`); continue; }
+    // Listed and not on disk is drift: a repo that does not use an optional guard drops its
+    // entry, and one that lists it is claiming a check it does not have. A required script's
+    // absence is already one point on its own file entry.
+    if (script && !exists(script)) {
+      if ((m.files || []).some((f) => f.path === script && f.required)) unrun(g.id, `${g.id} NOT RUN - its script ${script} is not installed in this repo`);
+      else fail("guard", `${g.id} is listed and its script ${script} is not installed - restore the script, or delete the guard's entry if this repo does not use it`);
+      continue;
+    }
     const lacking = missingPrerequisites(g);
     if (lacking.length) {
       unrun(g.id, `${g.id} NOT RUN - ${lacking.join("; ")}. A check that could not start has measured nothing, so it counts as neither drift nor adoption (see prerequisites.md in the standards repo); supply what it needs and re-run to get an answer for this one`);
@@ -857,7 +1009,12 @@ if (manifest) {
   if ((manifest.references || []).length) {
     note("reference", `${manifest.references.length} method docs adopted by reference from the living standard - always latest (ADR-023/025); read them in the standards repo, never copy them here`);
   }
+  if (!needsReviewOnly) {
+    checkGuardFloor(ownEntries);
+    checkAgainstPackage(ownEntries);
+  }
   checkEntries(manifest);
+  checkGateBlocks(manifest);
   // Decisions are judgment-tier: a human confirms they are actually recorded at review.
   //
   // The catalog is a MENU, and the summary here used to print its length - "8 catalogued
