@@ -77,6 +77,11 @@ if (!existsSync(ROOT)) {
 // A record file: ADR-004-title.md / BDR-012-title.md. Never the template or the index itself.
 const FILE_RE = /^(ADR|BDR)-(\d+)-.+\.md$/;
 
+// Named like a record and still not matched above: `adr-001-db.md`, `ADR_001_db.md`, `ADR-001.md`,
+// `001-db.md`. Every check below reads only matching names, so one of these is never read at all.
+const RECORD_LIKE = /^(?:(?:adr|bdr)[-_ ]?\d+|\d+[-_ ]).*\.md$/i;
+const strayIn = (dir) => readdirSync(dir).filter((e) => RECORD_LIKE.test(e) && !FILE_RE.test(e) && !statSync(join(dir, e)).isDirectory());
+
 const filesIn = (dir) =>
   existsSync(dir)
     ? readdirSync(dir).filter((e) => !statSync(join(dir, e)).isDirectory() && FILE_RE.test(e))
@@ -177,11 +182,15 @@ const rowNoFile = [];
 const noSignal = [];
 const noConfirmation = [];
 const noStatus = [];
+const misnamed = [];
+const noSuccessor = [];
 
 // A record that no longer binds has nothing to reopen. Anchored at the start of the status
 // value: `Accepted (2026-07-22) - supersedes ADR-013` is an ACCEPTED record that supersedes
 // another one, and a substring match would have exempted it for containing the word.
 const EXEMPT_STATUS = /^\s*(superseded|rejected|deprecated|withdrawn)/i;
+const SUPERSEDED = /^\s*superseded/i;
+const SUCCESSOR = /superseded\s+by[^\n]*?(?:\b(?:ADR|BDR)-\d+|\]\([^)]+\))/i;
 // The prompts shipped in adr/_template.md and bdr/_template.md - they differ, so both are
 // listed. Left in place, either one is an unfilled section that looks filled to anything
 // counting headings.
@@ -196,6 +205,8 @@ const BINDING_STATUS = /^\s*accepted\b/i;
 // The whole body, once emphasis and trailing punctuation are off, is one of these.
 const PLACEHOLDER =
   /^(?:tbd|tbc|tba|todo|tk|n\/?a|-+|\.{3}|…|\?+|to be (?:decided|determined|defined|confirmed|added)|later|pending)$/i;
+
+const isPlaceholder = (s) => PLACEHOLDER.test(s) || PLACEHOLDER.test(s.replace(/[.!:]+$/, ""));
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // A `##` section, or a `###` one where MADR nests it (`### Confirmation` under the outcome). A
@@ -240,6 +251,7 @@ const localHeadings = (dir) => {
 const named = (titles) => titles.map((t) => `\`## ${t}\``).join(" or ");
 
 for (const { dir, prefixes } of streams) {
+  for (const name of strayIn(dir)) misnamed.push({ dir, name });
   const readme = join(dir, "README.md");
   const rows = rowsIn(readme);
   if (rows === null) {
@@ -309,12 +321,16 @@ for (const { dir, prefixes } of streams) {
       // Unreadable is reported, never read as "not accepted": that would skip the Confirmation
       // check on exactly the records nobody has looked at.
       if (status === null) noStatus.push({ dir, name });
-      if (EXEMPT_STATUS.test(status ?? "")) continue;
+      const plainStatus = unemphasised(status ?? "");
+      if (SUPERSEDED.test(plainStatus) && !SUCCESSOR.test(plainStatus) && !SUCCESSOR.test(unemphasised(text))) noSuccessor.push({ dir, name });
+      if (EXEMPT_STATUS.test(plainStatus)) continue;
       const signal = firstSection(text, revisitTitles, "##");
       if (signal === null) noSignal.push({ dir, name, why: `has no ${named(revisitTitles)} section` });
       else if (!signal) noSignal.push({ dir, name, why: "has an empty `## Revisit when` section" });
       else if (revisitPrompts.some((prompt) => signal.includes(prompt)))
         noSignal.push({ dir, name, why: "still carries the template's prompt text under `## Revisit when`" });
+      else if (isPlaceholder(unemphasised(signal)))
+        noSignal.push({ dir, name, why: `answers \`## Revisit when\` with the placeholder "${unemphasised(signal)}"` });
 
       if (!BINDING_STATUS.test(unemphasised(status ?? ""))) continue;
       // `Compliance` is the same section under the name some MADR-derived logs use.
@@ -325,12 +341,22 @@ for (const { dir, prefixes } of streams) {
       else if (!answer) noConfirmation.push({ dir, name, why: "has an empty `## Confirmation` section" });
       else if (confirmationPrompts.some((prompt) => confirmation.includes(prompt)))
         noConfirmation.push({ dir, name, why: "still carries the template's prompt text under `## Confirmation`" });
-      else if (PLACEHOLDER.test(answer) || PLACEHOLDER.test(answer.replace(/[.!:]+$/, "")))
+      else if (isPlaceholder(answer))
         noConfirmation.push({ dir, name, why: `answers \`## Confirmation\` with the placeholder "${answer}"` });
     }
   }
 }
 
+if (misnamed.length) {
+  console.error("\ndecision-records-check: record file whose name no check reads:");
+  for (const { dir, name } of misnamed) console.error(`  - ${dir}/${name}`);
+  console.error("    (name it ADR-001-short-title.md or BDR-001-short-title.md, capitals and hyphens included)");
+}
+if (noSuccessor.length) {
+  console.error("\ndecision-records-check: superseded record that does not say by what:");
+  for (const { dir, name } of noSuccessor) console.error(`  - ${dir}/${name}`);
+  console.error("    (write the status as `Superseded by ADR-012`. Superseded records skip the content checks, so the word alone is not enough)");
+}
 if (dupFiles.length) {
   console.error("\ndecision-records-check: duplicate id - more than one file claims the same number:");
   for (const { dir, key, names } of dupFiles) console.error(`  - ${dir}/: ${key} -> ${names.join(", ")}`);
@@ -391,7 +417,7 @@ if (noStatus.length) {
   console.error("     Until it is readable the checks that depend on it - Confirmation on accepted records - cannot run.)");
 }
 
-problems += noStatus.length + dupFiles.length + dupRows.length + fileNoRow.length + rowNoFile.length + noSignal.length + noConfirmation.length;
+problems += misnamed.length + noSuccessor.length + noStatus.length + dupFiles.length + dupRows.length + fileNoRow.length + rowNoFile.length + noSignal.length + noConfirmation.length;
 
 if (!problems) {
   console.log(`decision-records-check: OK (${checked} record(s), index and directory agree)`);
