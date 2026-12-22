@@ -687,6 +687,64 @@ const CASES = [
       write("specs/payments/spec.md", "# Payments\n\nCapture moved to widgets.\n");
     }),
   },
+
+  // What counts as updating the spec: any path under specs/<cap>/ used to.
+  {
+    name: "a plan.md beside the spec is not a spec update",
+    fires: true,
+    says: "- payments ",
+    ...onBranch(() => {
+      editCapture();
+      write("specs/payments/plan.md", "# Plan\n\nCapture twice.\n");
+    }),
+  },
+  {
+    name: "a stray new markdown file beside the spec is not a spec update",
+    fires: true,
+    says: "- payments ",
+    ...onBranch(() => {
+      editCapture();
+      write("specs/payments/notes.md", "# Notes\n\nCapture twice.\n");
+    }),
+  },
+  {
+    name: "deleting the spec is not a spec update",
+    fires: true,
+    says: "- payments ",
+    ...onBranch(() => {
+      editCapture();
+      git("rm", "-q", "specs/payments/spec.md");
+    }),
+  },
+  {
+    name: "a blank line appended to the spec is not a spec update",
+    fires: true,
+    says: "- payments ",
+    ...onBranch(() => {
+      editCapture();
+      write("specs/payments/spec.md", "# Payments\n\n");
+    }),
+  },
+  {
+    name: "an edit to a named sub-spec the capability already had is a spec update",
+    fires: false,
+    ...onBranch(
+      () => {
+        editCapture();
+        write("specs/payments/capture.md", "# Capture\n\nCapture runs twice.\n");
+      },
+      () => write("specs/payments/capture.md", "# Capture\n"),
+    ),
+  },
+  {
+    name: "a capability minted with its code passes",
+    fires: false,
+    ...onBranch(() => {
+      write("specs/capability-map.json", json({ ...MAP, rates: ["rates/**"] }));
+      write("rates/index.ts", "export const rate = 1;\n");
+      write("specs/rates/spec.md", "# Rates\n");
+    }),
+  },
 ];
 
 let failures = 0;

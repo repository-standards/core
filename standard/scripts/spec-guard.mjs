@@ -405,20 +405,37 @@ const shapeChanged = (f, dataKeys = []) => {
   return changed;
 };
 
+// What counts as updating a capability's spec: words changed in its spec.md, or in a named
+// sub-spec it already had. Engine scaffolding, a deletion and reflowed whitespace say nothing
+// about behaviour. A NEW sub-spec does not count on its own, or any stray markdown file
+// dropped in the folder would pass for an update.
+const NOT_A_SPEC = /\/(plan|tasks|research|data-model|quickstart|readme)\.md$|\.template\.|^specs\/[^/]+\/(checklists|contracts)\//i;
+const words = (s) => s.replace(/\s+/g, "");
+const specTouched = (cap) =>
+  files.some((f) => {
+    if (!f.startsWith(`specs/${cap}/`) || !f.endsWith(".md") || NOT_A_SPEC.test(f)) return false;
+    const now = afterOf(f);
+    if (now === null) return false;
+    const before = gitShow(`${beforeRef}:${f}`);
+    if (before === null && f !== `specs/${cap}/spec.md`) return false;
+    return words(now) !== words(before ?? "");
+  });
+
+const couplesTo = (entries, f) =>
+  // A content-coupled glob wins over a shape-coupled one matching the same file.
+  entries.filter((e) => !e.excludes && e.re.test(f)).some((e) => e.couples !== "shape" || shapeChanged(f, e.dataKeys ?? []));
+
 const violations = [];
 const dataOnly = new Set();
 for (const [cap, entries] of Object.entries(compiled)) {
-  const specTouched = files.some((f) => f.startsWith(`specs/${cap}/`));
   const codeTouched = files.some((f) => {
     if (f.startsWith("specs/")) return false;
     if (!claimed(entries, f)) return false; // not this capability's, or handed to a sibling
-    const matched = entries.filter((e) => !e.excludes && e.re.test(f));
-    // A content-coupled glob wins over a shape-coupled one matching the same file.
-    const couples = matched.some((e) => e.couples !== "shape" || shapeChanged(f, e.dataKeys ?? []));
+    const couples = couplesTo(entries, f);
     if (!couples) dataOnly.add(f);
     return couples;
   });
-  if (codeTouched && !specTouched) violations.push(cap);
+  if (codeTouched && !specTouched(cap)) violations.push(cap);
 }
 
 // Changed code the map does not describe at all. The loop above can only fire on a file
@@ -458,7 +475,7 @@ if (violations.length === 0 && unclaimedChanges.length === 0) {
 
 if (violations.length) {
   console.error("\nspec-guard: code changed in these capabilities without a spec update:");
-  for (const v of violations) console.error(`  - ${v}   (update specs/${v}/ or state why no change is needed)`);
+  for (const v of violations) console.error(`  - ${v}   (update specs/${v}/spec.md - scaffolding, a deletion or whitespace is not an update)`);
 }
 
 if (unclaimedChanges.length) {

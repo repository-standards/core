@@ -382,7 +382,7 @@
       "profile": "core",
       "since": "0.3.0",
       "rule": "R11",
-      "sha256": "06a1bacc939f53fc6f7dfb273c9ce86223079067b8ae928c55bac4c997b1eb45"
+      "sha256": "83635d377daacf5699087b90e0e2406f12da0dfc71bd819effd466e77a9d5270"
     },
     {
       "path": ".github/workflows/spec-guard.yml",
