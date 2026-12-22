@@ -54,6 +54,7 @@ that check is part of the review.
 | core pull request 193 | skills: `spec-specify` no longer overwrites a spec, the pre-PR review is as strict as CI, nothing is published or sent without a yes to the exact text (ADR-075), one adoption prompt everywhere |
 | core pull request 194 | `release-tag` runs only from main, a registry error fails the publish instead of reading as "not published", `MultiEdit` is gated like `Edit`, the remaining consent wording |
 | node pull request 36 | the starter findings: secret scan, spec guard, boot |
+| the push, CI secret and elicitation guards | a push or CI secret command that takes its arguments from stdin is refused; the elicitation guard finds its declaration from the work tree's root, so a subdirectory is not a way out |
 | the versioning rule | a pull request no longer moves the version or writes the changelog; the maintainer cuts one release when the work is finished and accepted |
 | settings | secret scanning, push protection and Dependabot security updates enabled on both repositories |
 
@@ -62,8 +63,8 @@ Known to be open:
 - A well-formed forged `human` row in the elicitation ledger still passes, and `self-verify.mjs`
   can be edited in the same pull request that it judges.
 - Without the npm package, a manifest entry deleted by the adopter is undetectable.
-- The hooks do not see arguments arriving on stdin (`xargs`) or a script that writes internally.
-- The elicitation guard finds `points.json` relative to the working directory.
+- The hooks do not see a script that writes internally. A push or a CI secret command fed
+  from stdin (`xargs`, `parallel`) is now refused; the database guard does not have that rule.
 - Organisation-wide two-factor enforcement and the unscoped npm name are untouched.
 - The six points under "What this audit did not question" have no recorded answer.
 - Everything under "Still not done" in the second pass.

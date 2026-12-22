@@ -44,6 +44,16 @@ judge_gh() { # judge_gh <index of the gh word>
       *) bare+=("${word}") ;;
     esac
   done
+  # Under xargs the rest of the line arrives on stdin, where nothing here can read it, so only a
+  # line that already names a read is let through.
+  case "${words[0]##*/}" in
+    xargs|parallel)
+      case "${bare[0]:-}" in
+        "") refuse ;;
+        secret|variable) case "${bare[1]:-}" in list|get) ;; *) refuse ;; esac ;;
+        api) if [ -z "${bare[1]:-}" ] || [[ "${bare[1]}" =~ ${API_PATH_RE} ]]; then refuse; fi ;;
+      esac ;;
+  esac
   case "${bare[0]:-}" in
     secret|variable)
       case "${bare[1]:-}" in set|delete|remove) refuse ;; esac ;;

@@ -347,11 +347,11 @@
       "since": "0.8.0",
       "rule": "R19",
       "sha256": {
-        "elicitation-guard.mjs": "08e32bae13c49736f8c5f9325d81ac2ee49bd56dc663a0559b118a9ec2817063",
+        "elicitation-guard.mjs": "910bfba5e01c9ea9d5943d46adbd1b33e434a07f388b2b3e7c2e6c1058e07e65",
         "guards.sh": "e2cb07f370a7875f10f3f5eef5529fe6be1ab85b7ccf52027dffac564d9b188e",
         "lib.sh": "b5ed5d5541bd060bc9192f42f1dc9830186e779701e0539ead515b392182f6ed",
-        "no-ci-secret-writes.sh": "8ea8c96b08fbb9973707cdf8bcb0c79de5916762338e35d742bee7a7cad5c31a",
-        "no-force-push.sh": "2e063aee500cee828f3ee3152fa4ac2a9c3e2b68278f5e1969187480dd4eb979",
+        "no-ci-secret-writes.sh": "35a576fd26fe53de7dd607db577d387b2d7972a1c6142a00cff7b42fefb01851",
+        "no-force-push.sh": "3a5ea9e40b82280a5fb1c2c9b1eb9147786e58ac8832c199453627e4f9e02fb8",
         "no-remote-db-writes.sh": "e947c340d92750552b4e98905bb9b193d60ca8663b0308c8a8f970b90ccbefbc"
       }
     },
@@ -363,7 +363,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R19",
-      "sha256": "0c71d7b02faf49eb25278926888800bb5420253eeec57bf60538be7e393f95ea"
+      "sha256": "26640241680c915a8fa1985e85fadb2860ddfdf86a692bc3db8e6361b7aee744"
     },
     {
       "path": "docs/PRINCIPLES.md",
@@ -630,7 +630,7 @@
       "profile": "core",
       "since": "0.9.23",
       "rule": "R28",
-      "sha256": "08e32bae13c49736f8c5f9325d81ac2ee49bd56dc663a0559b118a9ec2817063"
+      "sha256": "910bfba5e01c9ea9d5943d46adbd1b33e434a07f388b2b3e7c2e6c1058e07e65"
     },
     {
       "path": "docs/adoption-provenance.md",

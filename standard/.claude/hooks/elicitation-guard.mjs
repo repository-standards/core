@@ -71,10 +71,16 @@ import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path";
 
 // Core keeps the shipped tree under standard/; an adopting repo unpacks it at the root.
 // Try both rather than assume, so the guard behaves the same on either side of adoption.
+// A session that has moved into a subdirectory still belongs to the same repository, so the
+// declaration is looked for from the working directory first and from the work tree's root next.
+const TOP = (() => {
+  const r = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() : "";
+})();
 const POINTS = [
   "standard/.claude/elicitation/points.json",
   ".claude/elicitation/points.json",
-];
+].flatMap((p) => (TOP && resolve(TOP) !== resolve(".") ? [p, join(TOP, p)] : [p]));
 
 function allow() { process.exit(0); }
 function deny(reason) {
@@ -441,7 +447,10 @@ process.stdin.on("end", () => {
     const path = String(call.tool_input?.file_path ?? call.tool_input?.notebook_path ?? "").replace(/\\/g, "/");
     if (!path) allow();
     touched = [{
-      label: path, abs: resolve(path), points: pointsFor(posix.normalize(path)), verb: "writing",
+      label: path, abs: resolve(path), verb: "writing",
+      // Both spellings: as given, and resolved, so a relative path written from a subdirectory
+      // is the same file it would be from the root.
+      points: [...new Set([...pointsFor(posix.normalize(path)), ...pointsFor(resolve(path))])],
       text: String(call.tool_input?.content ?? call.tool_input?.new_string ?? call.tool_input?.new_source
         ?? (call.tool_input?.edits ?? []).map((e) => e?.new_string ?? "").join("\n")),
     }];

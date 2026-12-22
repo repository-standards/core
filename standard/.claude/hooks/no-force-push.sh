@@ -18,6 +18,7 @@ CMD=$(read_command)
 [ -n "${CMD}" ] || exit 0
 
 FORCE_REASON="Blocked by repository policy: never force-push or rewrite published history (--force, --force-with-lease, --force-if-includes, -f, +refspec, --mirror, --prune). A normal git push is allowed. If a force-push is genuinely needed, hand the exact command to a human."
+STDIN_REASON="Blocked by repository policy: this push takes its arguments from stdin (xargs, parallel), so nothing could check it for a force-push or a branch deletion. Write the push as a plain command."
 DELETE_REASON="Blocked by repository policy: never delete a remote branch (git push --delete, git push -d, git push origin :branch). Whoever still has work based on it loses the ref, and nothing on the remote records that it existed. A normal git push is allowed. If the branch genuinely has to go, hand the exact command to a human."
 
 # git accepts any unambiguous abbreviation of a long option, so the patterns stop at the shortest
@@ -46,6 +47,11 @@ judge_git() { # judge_git <index of the git word>
     esac
     i=$((i + 1))
   done
+  # Under xargs the rest of the line arrives on stdin, where nothing here can read it: a bare
+  # `xargs git` or `xargs git push` may be handed `--force` by the pipe in front of it.
+  case "${words[0]##*/}" in
+    xargs|parallel) case "${words[i]:-}" in push|send-pack|"") deny "${STDIN_REASON}" ;; esac ;;
+  esac
   case "${words[i]:-}" in push|send-pack) ;; *) return 0 ;; esac
 
   # A refspec or mirror mode handed over as configuration pushes the same way as one on the line.
