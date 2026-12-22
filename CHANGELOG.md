@@ -17,6 +17,35 @@ changes, MINOR = new standards/modules, PATCH = fixes/clarifications.
 > reasoning behind them are
 > [`docs/open-questions/genesis-history.md`](docs/open-questions/genesis-history.md).
 
+## 1.1.1 - 2026-12-23
+
+The fixes from the full audit of 2026-12-22 (`docs/audits/2026-12-22-full-audit.md`, which also
+lists what stays open), the Claude Code plugin, and a change to how this repository releases.
+
+- **Install as a Claude Code plugin.** The standard installs as the plugin `repositorystandards`
+  (ADR-074); its version is held to `VERSION`.
+- **Nothing leaves the machine without a yes.** A skill asks before anything is published or
+  sent, and shows the exact text (ADR-075). One adoption prompt everywhere.
+- **Guards that reported a false OK now fail.** Spec coupling sees code that moves out of a
+  capability and counts only a change to the spec as an update; the backlog archive, adoption
+  gates, decision records, discovery outcome, schema pair and facts checks refuse the inputs
+  they used to wave through.
+- **Agent hooks.** A push is judged by the words the shell would run, including one fed from
+  stdin; CI secret writes are seen behind flags, quotes and plain HTTP; an unresolved database
+  target is treated as remote, while a database variable that resolves to this machine is let
+  through.
+- **Elicitation.** An answer is required, not only a question; shell writes and `MultiEdit` to a
+  gated path are gated like `Edit`; a ledger row made of placeholders is refused; the gate holds
+  from a subdirectory.
+- **`self-verify` and publishing.** `self-verify` no longer trusts the manifest about its own
+  guards. The npm publish and the release tag run only from main, after the gates, and a registry
+  error fails the publish.
+- **Skills.** `spec-specify` no longer overwrites an existing spec; the pre-PR review is as strict
+  as CI.
+- **Releases.** A pull request in this repository no longer moves the version or writes here;
+  the maintainer cuts one release when the work is finished and accepted. Adopting repositories
+  keep the default.
+
 ## 1.1.0 - 2026-12-21
 
 ## 1.0.45 - 2026-12-21
