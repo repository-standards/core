@@ -155,7 +155,7 @@ it says.
    "reason": "..." }` - so a later update does
    not silently overwrite it and `self-verify` reports it as excepted rather than
    failing a required entry the repo consciously chose not to carry. Use `content` for a
-   `copy` file the repo deliberately changed (a different `.nvmrc`, an edited guard) and
+   `copy` file the repo deliberately changed (a different `.nvmrc`, a reworded template) and
    `key` for a declared key it will not carry. The reason is required, an exception never
    raises the adoption percentage, and a guard's own script cannot be excepted at all -
    waiving a live check removes it rather than recording a deviation from it.
