@@ -61,11 +61,19 @@ jobs:
           set -euo pipefail
           name="$(node -p 'require("./package.json").name')"
           version="$(tr -d '[:space:]' < VERSION)"
-          if ! npm view "$name" name >/dev/null 2>&1; then
+          # Only a 404 means "not there". A registry or network error must fail the run,
+          # not read as an unpublished package or an unpublished version.
+          seen() {
+            local out
+            if out="$(npm view "$1" version 2>&1)"; then printf '%s' "$out"; return 0; fi
+            case "$out" in *E404*) return 0 ;; esac
+            echo "::error::npm view $1 failed: $out"; exit 1
+          }
+          if [ -z "$(seen "$name")" ]; then
             echo "::notice::$name is not on npm yet - publish the first version by hand, then add this workflow as its trusted publisher"
             exit 0
           fi
-          if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
+          if [ -n "$(seen "$name@$version")" ]; then
             echo "$name@$version is already published - nothing to do"
             exit 0
           fi
