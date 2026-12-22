@@ -579,7 +579,7 @@
       "profile": "core",
       "since": "1.0.25",
       "rule": "R5",
-      "sha256": "d2e9e9fb9a86cc7468e358a716da21395bfe0adef0f6ed001dc9222a4a47fe8f"
+      "sha256": "b98bc8481c6b31f249b901301ea866dfc39f1b1501b0762dc0d1b8bfef645ae7"
     },
     {
       "path": "scripts/generate-dashboard",

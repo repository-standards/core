@@ -61,6 +61,17 @@ const cases = [
   ["linked record id in a stream passes", { [ENTRY]: entry("[ADR-037](../../decision-records/adr/ADR-037-refunds.md)"), "docs/decision-records/adr/ADR-037-refunds.md": "#\n" }, 0],
   ["spec dir passes", { [ENTRY]: entry("`specs/refunds`"), "specs/refunds/spec.md": "# spec\n" }, 0],
   ["closed row plus its target passes", { [ENTRY]: entry("`DISC-refunds` -> `ADR-012`"), "docs/backlog-archive.md": archive(["DISC-refunds"]), "docs/decision-records/ADR-012-x.md": "#\n" }, 0],
+  ["an absolute path fails", { [ENTRY]: entry("`/etc/hosts`") }, 1, /no backlog row, record or path/],
+  ["a path outside the repository fails", { [ENTRY]: entry("`../../../../../../../../etc/hosts`") }, 1, /no backlog row, record or path/],
+  ["the root README fails", { [ENTRY]: entry("`README.md`"), "README.md": "# x\n" }, 1, /could have become/],
+  ["a source file fails", { [ENTRY]: entry("`src/a.ts`"), "src/a.ts": "\n" }, 1, /could have become/],
+  ["a bare directory fails", { [ENTRY]: entry("`docs/ideas/`"), "docs/ideas/x.md": "#\n" }, 1, /could have become/],
+  ["the entry itself fails", { [ENTRY]: entry(`\`${ENTRY}\``) }, 1, /could have become/],
+  ["the pool without a row fails", { [ENTRY]: entry("`docs/backlog.md`"), "docs/backlog.md": pool([{ id: "PAY-1" }]) }, 1, /name the row's id/],
+  ["a row linked to the pool passes", { [ENTRY]: entry("[DISC-refunds](../../backlog.md)"), "docs/backlog.md": pool([{ id: "DISC-refunds" }]) }, 0],
+  ["a product document passes", { [ENTRY]: entry("`docs/roles.md`"), "docs/roles.md": "# Roles\n" }, 0],
+  ["a file not named like an entry fails", { "docs/discovery/refunds/kickoff-notes.md": entry("`none yet`") }, 1, /not named like an entry/],
+  ["the dossier README is not an entry", { "docs/discovery/refunds/README.md": "# Refunds\n" }, 0],
   ["template placeholder fails", { [ENTRY]: entry("`<DISC-topic>`") }, 1, /Outcome is/],
 ];
 
