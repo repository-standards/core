@@ -25,15 +25,28 @@ tightening the loop early, not being the gate. (The gate is CI + human review.)
    - no merge commit rode in - `git log --merges origin/main..HEAD` is empty;
    - every commit listed belongs to *this* PR and stands on its own. Another PR's
      commits in that range means you are stacked on its branch: rebase onto
-     `main`, or land the parent first. Squash the wip/fixup noise now
-     (`git rebase -i origin/main`), before review, not after.
+     `main`, or land the parent first. Squash the wip/fixup noise now,
+     before review, not after - without an editor, which an agent cannot drive. Commit
+     everything first, then either `git reset --soft "$(git merge-base origin/main HEAD)"`
+     and recommit in the pieces you want, or `git commit --fixup <sha>` followed by
+     `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash origin/main`. Both rewrite
+     history: only on a branch nobody else has pulled, and if it is already pushed, ask
+     before going further.
 
 3. **Run the repo's local checks** (whatever this repo defines - do not invent):
    format, lint, typecheck, and the unit tests the repo expects before a PR.
    That includes the repo's **full audits**, not only diff-scoped checks - in a
-   repo on the standard, run the exact invocation the PR gate runs, flags
-   included: `node scripts/self-verify.mjs`, `node scripts/spec-guard.mjs --base
-   origin/main --block` **and** `node scripts/spec-guard.mjs --audit --block`.
+   repo on the standard, run the exact invocations the PR gate runs, flags
+   included:
+
+   ```bash
+   node scripts/self-verify.mjs
+   node scripts/spec-structure.mjs --base origin/main --block
+   node scripts/spec-guard.mjs --base origin/main --block
+   node scripts/spec-guard.mjs --audit --block
+   node scripts/backlog-archive-check.mjs --base origin/main --block
+   ```
+
    Naming `--audit` without `--block`, or dropping `--base` entirely, makes the
    local run advisory where CI is not - everything this step names can come back
    green while CI goes red on the same branch. (At core profile the shipped
