@@ -9,6 +9,9 @@
 # no other workflow. Idempotent for the same reason release-tag.yml is - every push
 # that does not move VERSION must be a no-op.
 #
+# The gates run here again because checks.yml runs beside this file on the same push, and
+# nothing makes one workflow wait for another.
+#
 # No token: npm trusted publishing (OIDC) authenticates this exact workflow file, and
 # provenance ties each tarball to the commit it was built from. The very first version
 # has to be published by hand, because npm only accepts a trusted publisher for a
@@ -21,15 +24,32 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: npm-publish
   cancel-in-progress: false
 
 jobs:
-  publish:
+  gates:
+    # workflow_dispatch offers every branch and tag.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: "24.18.0"
+      - run: node tools/gates.mjs --base ""
+
+  publish:
+    needs: gates
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
