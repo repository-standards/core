@@ -1,6 +1,6 @@
 ---
 name: spec-clarify
-description: Use right after a spec is drafted, or whenever one still has open questions in it - "let's clarify this spec", "answer the open questions before we plan it". Asks one question at a time, each leading with a recommended answer you can accept by saying yes, and writes every answer into the spec - including a deliberate "decide that later", which is an answer and gets recorded as one. Planning and building refuse to start until this reaches zero open questions.
+description: Use right after a spec is drafted, or whenever one still has open questions in it - "let's clarify this spec", "answer the open questions before we plan it". Asks in short rounds of up to four related questions, each leading with a recommended answer you can accept by saying yes, and writes every answer into the spec - including a deliberate "decide that later", which is an answer and gets recorded as one. Planning and building refuse to start until this reaches zero open questions.
 ---
 
 <!-- Vendored from github/spec-kit v0.13.2 (MIT - scripts/spec/LICENSE). PATCHED(repository-standards) hunks are marked inline; CHERRY-PICKED hunks name the upstream commit they came from. -->
@@ -153,8 +153,14 @@ Execution steps:
       words; that is fine for "which auth model?" and useless for "what does the payload look
       like?". Ask for the shape the section needs - a field list, an enum, a rule.
     - After each answer:
-       - **A deferral is an answer.** "Decide later", "ask the architect", "the designer owes us
-         that" - record it, and write the matching typed marker so the gate holds it.
+       <!-- PATCHED(repository-standards): R12 - a recorded deferral is an answer. Writing a
+            marker for it as well made the gate refuse the spec the rule says passes. -->
+       - **A deferral is an answer.** "Decide that later", "leave it to the architect" - record it
+         under `## Clarifications` with who decides and when, and write **no** marker: the gate
+         passes it. Say in the section it affects what building may assume until then.
+       - **Something the build cannot start without is not a deferral.** A design nobody has
+         drawn, credentials nobody has issued, a decision the contract depends on - that is a
+         typed marker with its owner, and it holds the gate until it lands.
        - If the answer is ambiguous, ask once for disambiguation - it is the same question, not a
          new one.
        <!-- PATCHED(repository-standards): ADR-033 -->
@@ -210,13 +216,20 @@ Execution steps:
 7. Validation (performed after EACH write plus final pass):
    - Clarifications session contains exactly one bullet per accepted answer (no duplicates).
    - Every open item is either answered in `## Clarifications` or present as a typed marker - nothing unresolved exists only in the conversation.
-   - `## Open questions` exists and reads `None known.` unless something is genuinely outstanding. The gate reads that section and passes only on that line, so live content there - prose, a statement, a table, or an item answered above and still listed below - keeps the spec out of ready-to-develop. Each open thing belongs in exactly one place: a typed marker in the section it affects.
+   - `## Open questions` exists and reads `None known.` The gate reads that section and passes only on that line, so live content there - prose, a statement, a table, or an item answered above and still listed below - keeps the spec out of ready-to-develop. Each open thing belongs in exactly one place: a typed marker in the section it affects.
    - Updated sections contain no lingering vague placeholders the new answer was meant to resolve.
    - No contradictory earlier statement remains (scan for now-invalid alternative choices removed).
    - Markdown structure valid; only allowed new headings: `## Clarifications`, `### Session YYYY-MM-DD`.
    - Terminology consistency: same canonical term used across all updated sections.
 
 8. Write the updated spec back to `FEATURE_SPEC`.
+
+   <!-- PATCHED(repository-standards): no skill ever wrote ready-to-develop. -->
+   **Then set `Status` from the gate.** Run `bash scripts/spec/check-spec-clarified.sh
+   <FEATURE_SPEC>`. If it exits 0 and the status is `in-refinement`, set it to
+   `ready-to-develop`. If it exits non-zero, set `in-refinement`, unless the spec is `retired`. Leave
+   `in-development`, `live` and `retired` as they are when the gate passes, and never set
+   `ready-to-develop` from your own reading of the spec.
 
 9. **Re-validate Spec Quality Checklist** (if it exists):
    - Check if `FEATURE_DIR/checklists/requirements.md` exists.
@@ -250,4 +263,7 @@ skill must make. Step 5 reads it as the loop runs, not here at the end.
 
 - [ ] Spec ambiguities identified and clarifications integrated into spec file
 - [ ] Spec quality checklist re-validated against updated spec (if `FEATURE_DIR/checklists/requirements.md` exists)
+- [ ] The gate was run, and `Status` says what it returned
 - [ ] Completion reported to user with questions answered, sections touched, checklist status, and coverage summary
+
+**Next:** gate passed -> `/spec-plan`. Gate refused -> report the markers and who owes each one, and stop.

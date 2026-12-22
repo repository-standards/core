@@ -121,3 +121,5 @@ Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated 
 
 - [ ] Plan workflow executed and design artifacts generated
 - [ ] Completion reported to user with branch, plan path, and generated artifacts
+
+**Next:** `/spec-tasks`.

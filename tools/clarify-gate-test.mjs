@@ -228,6 +228,28 @@ const CASES = [
     body: `# Payments\n\n${CLARIFIED}\n## Requirements\n\n- The system MUST capture.\n\n${templateOpenQuestions()}`,
   },
 
+  // What the skills write has to be what the gate accepts. A deferral recorded as an answer
+  // passes; a build input that does not exist yet does not.
+  {
+    name: "a deferral recorded under Clarifications passes",
+    fails: false,
+    says: "PASS",
+    body: clean().replace("the currency of the capture.\n", "the currency of the capture.\n- Q: which ledger holds refunds? -> A: deferred to the architect, decided in planning.\n"),
+  },
+  {
+    name: "a missing input fails even beside a recorded deferral",
+    fails: true,
+    says: "open [NEEDS ...] marker",
+    body: clean("- [NEEDS INPUT: refund screen design; owner: designer]\n"),
+  },
+  {
+    name: "a spec seeded from code is held by its review marker",
+    fails: true,
+    says: "open [NEEDS ...] marker",
+    body: `> [NEEDS REVIEW] drafted by the adoption run on 2026-09-03 from the routes. Backlog: PAY-1.\n\n${clean()}`,
+  },
+  { name: "the same seeded spec passes once a person has read it", fails: false, says: "PASS", body: clean() },
+
   // A gate that cannot read its spec must not report on it.
   { name: "a spec file that does not exist fails", fails: true, says: "not found", absent: true },
 ];

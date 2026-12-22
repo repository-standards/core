@@ -13,7 +13,8 @@ import { join } from "node:path";
 
 const flat = (path) => readFileSync(join(process.cwd(), path), "utf8").replace(/\s+/g, " ");
 
-const SPECIFY = "standard/.claude/skills/spec-specify/SKILL.md";
+const skill = (name) => `standard/.claude/skills/${name}/SKILL.md`;
+const SPECIFY = skill("spec-specify");
 
 const CASES = [
   {
@@ -28,6 +29,44 @@ const CASES = [
     has: [/`SPECIFY_FEATURE_DIRECTORY\/spec\.md` already exists, stop\*\*/, /`cp -n`/],
     order: [/spec\.md` already exists, stop/, /- Copy `specs\/capability-spec\.template\.md`/],
   },
+  {
+    name: "specify says it asks its three declared points, and never that it asks nothing",
+    file: SPECIFY,
+    has: [/Three real `AskUserQuestion` calls and no others/],
+    lacks: [/specify does not ask/, /do not ask the user here/],
+  },
+  {
+    name: "clarify records a deferral without a marker",
+    file: skill("spec-clarify"),
+    has: [/A deferral is an answer\.\*\*[^*]*under `## Clarifications`[^*]*write \*\*no\*\* marker/],
+    lacks: [/record it, and write the matching typed marker/],
+  },
+  {
+    name: "clarify sets ready-to-develop from the gate, after writing the spec",
+    file: skill("spec-clarify"),
+    order: [/8\. Write the updated spec back/, /check-spec-clarified\.sh <FEATURE_SPEC>`\. If it exits 0/, /`ready-to-develop`\. If it exits non-zero/],
+  },
+  {
+    name: "clarify describes the batching it does",
+    file: skill("spec-clarify"),
+    has: [/up to four related questions/, /up to four questions in one call/],
+    lacks: [/one question at a time/],
+  },
+  {
+    name: "reconcile never writes an open item under Open questions",
+    file: skill("spec-reconcile"),
+    has: [/`## Open questions` only ever reads `None known\.`/],
+    lacks: [/written into `## Open questions`/, /unresolved question in the spec's \*\*Open questions/],
+  },
+  {
+    name: "a spec seeded at adoption takes the shape the gate reads",
+    file: "skills/align-to-standards/onboard.md",
+    has: [/`## Clarifications` section too/, /not a line under `## Open questions`/],
+    lacks: [/goes in the spec's \*\*Open questions\*\*/],
+  },
+  ...[["spec-clarify", "/spec-plan"], ["spec-plan", "/spec-tasks"], ["spec-tasks", "/spec-implement"], ["spec-implement", "/spec-reconcile"], ["spec-reconcile", "pre-pr-review"]].map(
+    ([from, to]) => ({ name: `${from} names ${to} as the next step`, file: skill(from), has: [new RegExp(`\\*\\*Next:\\*\\*[^\\n]{0,40}\`${to}\``)] }),
+  ),
 ];
 
 let failures = 0;

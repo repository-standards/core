@@ -44,11 +44,17 @@ truth - so the spec, the code, and the tests must agree.
    compatibility policy gets a backlog item (`add-to-backlog`) or a record of its
    own, and this step does not settle it by writing prose that implies one.
 
-4. **Flip the Open questions the change resolved (SD-7).** Specs drift in BOTH
-   directions: if this change fixes something the spec lists under `## Open
-   questions`, mark it resolved **in the same change** and update the affected
-   Data / Interface / Acceptance sections - otherwise the spec keeps describing a
-   bug that no longer exists (a fixed defect masquerading as a known gap).
+4. **Close the gaps the change resolved (SD-7).** Specs drift in BOTH
+   directions: if this change fixes something the spec marks as open, remove the
+   marker **in the same change** and update the affected Data / Interface /
+   Acceptance sections - otherwise the spec keeps describing a bug that no longer
+   exists (a fixed defect masquerading as a known gap).
+
+   **`## Open questions` only ever reads `None known.`** The gate refuses anything
+   else there, a resolved item included. A gap still open is a typed marker
+   (`[NEEDS DECISION: ...; owner: ...]`) in the section it affects; a known gap the
+   repo will not block on is a backlog row (`add-to-backlog`) linked from that
+   section. Move whatever an older spec lists there to one of the two.
 
 5. **Cross-spec consistency.** Once spec == code == tests, check the affected specs
    against each other: shared terms, invariants and contracts must not contradict
@@ -81,8 +87,9 @@ truth - so the spec, the code, and the tests must agree.
    genuinely belongs to no capability. A map whose globs match nothing is a guard watching an
    empty set, and it looks exactly like a guard that is working.
 
-8. **Set the `Status` field, and prove it.** This step owns the status: nothing else in the
-   loop writes it, which is how `ready-to-develop` came to sit on specs whose gate fails.
+8. **Set the `Status` field, and prove it.** This step owns the status after the
+   build; the one value written earlier is `ready-to-develop`, by `spec-clarify` when the
+   gate passes.
    Everything above this point can still move a spec's content - cross-spec fixes, citation
    repoints, a map correction - so status is set last, once spec == code == tests == map ==
    citations is actually true, not assumed. For each spec this change touched, run
@@ -106,14 +113,16 @@ truth - so the spec, the code, and the tests must agree.
    quality record - `spec-specify` writes it when the spec is minted and `spec-clarify`
    re-validates it on every later round, so it belongs to the spec and not to this piece of
    work), and anything the scaffolding recorded that is still true - a decision belongs in a
-   record, an unfinished thread in the backlog, an unresolved question in the spec's
-   **Open questions**. Move it before deleting; a task list kept "just in case" is a second,
+   record, an unfinished thread in the backlog, an unresolved question as a typed marker in the
+   spec section it affects (step 4). Move it before deleting; a task list kept "just in case" is a second,
    staler description of a capability that already has a living one, and the next reader
    cannot tell which is current.
 
    If the work is not finished, say so and stop - the scaffolding stays until it is.
 
 No knowingly-contradicting spec merges (rule 8: no silent drift).
+
+**Next:** `pre-pr-review`, before anything is pushed.
 
 ## Questions this skill must ask
 
@@ -137,7 +146,7 @@ Call `AskUserQuestion` for point `[spec.acceptance]` - header **Acceptance**, `m
 change to match what was built, or does the code change to match the criterion?* Say which
 divergences you found, one option per resolution, and say what each costs.
 
-Options, in order: **tell me now** (`human`) / **suggest it, I will check later** (`provisional`, plus a backlog row naming this point) / **leave a stub, do not guess** (`absent`, the divergence written into `## Open questions` rather than resolved)
+Options, in order: **tell me now** (`human`) / **suggest it, I will check later** (`provisional`, plus a backlog row naming this point) / **leave a stub, do not guess** (`absent`, the divergence written as a typed marker beside the criterion rather than resolved)
 
 Acceptance criteria written by the party that will satisfy them are not criteria - and at this
 step, that party is this skill.

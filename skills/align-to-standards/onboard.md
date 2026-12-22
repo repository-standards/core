@@ -310,8 +310,11 @@ guards are green - not when every file has a paragraph.
    from that extract. Write it **buildable** - do not drop to `behavioral` to save
    effort (writing the contracts is exactly what surfaces the bugs, and peripheral
    capabilities benefit most; ADR-003). Never invent behavior the code does not show; a
-   spec<->code discrepancy or an unclear branch goes in the spec's **Open questions**
-   (and becomes a tracked issue), not a guess. Write its `## Job stories` from the served
+   spec<->code discrepancy or an unclear branch becomes a typed marker
+   (`[NEEDS CLARIFICATION: ...; owner: ...]`) in the section it affects, plus a backlog
+   row - not a guess, and not a line under `## Open questions`, which the clarify gate
+   accepts only as `None known.`. Give the spec a `## Clarifications` section too, after
+   `## Purpose`, whose first entry says it was read out of the code and names the commit. Write its `## Job stories` from the served
    role's jobs in `docs/roles.md` - 1-3, each with a GIVEN/WHEN/THEN scenario naming the
    acceptance criterion that proves it. A capability you are **not** specing this
    pass is a backlog item - not a behavioral placeholder written to look done.
@@ -319,7 +322,8 @@ guards are green - not when every file has a paragraph.
    Nobody asked a dedicated question before this write - a synthesized spec is agent
    work standing in for a review that has not happened yet, the same shape as `suggest`
    elsewhere. Open it with the `[NEEDS REVIEW]` marker (ADR-057/058), naming a backlog
-   row. `spec-clarify`'s open questions are a different, narrower thing: they track what
+   row, and set `Status: in-refinement`: the marker holds the clarify gate on purpose, until a
+   person has read the spec and taken it off. `spec-clarify`'s open questions are a different, narrower thing: they track what
    the extraction could not answer, not whether the synthesis as a whole has been read by
    a person.
 

@@ -39,7 +39,7 @@ a. **Create Spec Quality Checklist**: Generate a checklist file at `SPECIFY_FEAT
          and every state transition
    - [ ] Edge cases are identified
    - [ ] Scope and Out of scope are bounded, and Out of scope names the owning capability
-   - [ ] Open questions records what is genuinely unresolved, or says "None known."
+   - [ ] Open questions says "None known." - anything unresolved is a typed marker in its own section
 
    ## Feature Readiness
 
@@ -66,14 +66,14 @@ c. **Handle Validation Results**:
      3. Re-run validation until all items pass (max 3 iterations)
      4. If still failing after 3 iterations, document remaining issues in checklist notes and warn user
 
-   <!-- PATCHED(repository-standards): specify does not ask - it hands off. Upstream asks
-        up to three questions presented together; clarify asks up to five, one at a time,
+   <!-- PATCHED(repository-standards): a marker is handed off, not asked about here. Upstream asks
+        up to three questions presented together; clarify asks in its own loop,
         each with a recommended answer. Running both meant the same gaps were raised twice
         under two protocols, and answers given here landed outside the `## Clarifications`
         section the gate actually reads. -->
    - **If `[NEEDS ...]` markers remain**: leave them exactly where they are and finish.
      Clarify runs next in the same session and owns the question protocol end to end -
      it is what writes answers into `## Clarifications`, and that section plus zero open
-     markers is what earns `Status: ready-to-develop`. Do not ask the user here.
+     markers is what earns `Status: ready-to-develop`. Do not ask about them here.
 
 d. **Update Checklist**: After each validation iteration, update the checklist file with current pass/fail status

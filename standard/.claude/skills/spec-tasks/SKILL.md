@@ -190,3 +190,5 @@ Every task MUST strictly follow this format:
 - [ ] tasks.md generated with all phases, task IDs, and file paths
 - [ ] Completion reported to user with task count, the per-slice breakdown, the first
       increment, and any acceptance criterion left without a verifying task
+
+**Next:** `/spec-implement`.

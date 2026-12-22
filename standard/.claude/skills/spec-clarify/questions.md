@@ -52,7 +52,7 @@ Call `AskUserQuestion` for point `[spec.scope]` - header **Scope**, `metadata.so
 
 Options, in order: **tell me now** / **suggest it, I will check later** (`provisional`, plus a backlog row naming this point) / **leave a stub, do not guess** (`absent`)
 
-This skill's own description promises it asks one question at a time. Until this call existed, it had no way to ask anything.
+This skill's description promises to ask. Until this call existed, it had no way to ask anything.
 
 Records to `docs/adoption-provenance.md`: the `spec.scope` row takes the state, who answered, the date, and `the spec's Requirements section` as where the answer landed.
 

@@ -54,7 +54,7 @@ Given that feature description, do this:
      - "Fix payment processing timeout bug" → "fix-payment-timeout"
 
 <!-- PATCHED(repository-standards): ADR-002 - collision detection was exact-string on the
-     generated slug, in the one skill barred from asking the user. A request whose slug did
+     generated slug, in a skill that does not ask about it. A request whose slug did
      not string-match an existing capability it functionally overlapped therefore minted a
      sibling in silence: `manager-shift-reassignment` beside an existing `shift-swap-request`
      that already described the same behaviour - the split-by-wording failure standard ADR-002 exists
@@ -79,9 +79,9 @@ Given that feature description, do this:
       a guess. Splitting a capability the wrong way produces two valid specs no guard can
       compare, and nothing downstream will ever notice.
 
-    This is how the step surfaces a boundary call without breaking the rule that specify does
-    not ask: the marker blocks the clarify gate, and `/spec-clarify` - which owns the question
-    protocol - settles it before plan. Report every near-miss you considered, including the
+    This is how the step surfaces a boundary call without adding a question to the three
+    declared below: the marker blocks the clarify gate, and `/spec-clarify` - which owns every
+    other question - settles it before plan. Report every near-miss you considered, including the
     ones you ruled out and why.
 
 2. **Create the spec feature directory**:
@@ -195,12 +195,12 @@ Given that feature description, do this:
    [`validation.md`](validation.md) and run it. It creates
    `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md`, checks the spec against every item,
    and fixes what fails (max 3 iterations). `[NEEDS ...]` markers stay where they are: clarify
-   owns the questions, so do not ask the user here.
+   owns those questions, so do not ask about them here.
 
 ## Questions this skill must ask
 
-Three real `AskUserQuestion` calls - the boundary, what done means, and whatever the description
-leaves undetermined. [`questions.md`](questions.md) says where each fires and what it offers; read
+Three real `AskUserQuestion` calls and no others - the boundary, what done means, and whatever
+the description leaves undetermined. Every other gap becomes a marker for `/spec-clarify`. [`questions.md`](questions.md) says where each fires and what it offers; read
 it at steps 5.3, 5.4 and 5.7, not afterwards. The guard refuses the write until they have fired.
 
 ## Completion Report
