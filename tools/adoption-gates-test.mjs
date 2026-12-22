@@ -261,6 +261,48 @@ check("the shipped template, scaffolded and never filled, does not pass for an a
   expect: ["expected one of absent / partial / solid"],
 });
 
+check("a template with only its maturity words filled is still a template", {
+  files: {
+    ...good,
+    "docs/adoption-assessment.md": readFileSync(join(process.cwd(), "standard/docs/adoption-assessment.md"), "utf8")
+      .replace("{{absent / partial / solid}}", "solid")
+      .replace(/^(\| \d \| [^|]+ \| )\{\{\.\.\.\}\}/gm, "$1solid"),
+  },
+  code: 1,
+  expect: ["template slot(s) never filled"],
+});
+
+check("braces quoted as code are not unfilled slots", {
+  files: { ...good, "docs/adoption-assessment.md": `${assessment()}\nThe CI file interpolates \`{{ github.ref }}\`.\n` },
+  code: 0,
+  expect: ["OK"],
+});
+
+check("a maturity word may carry a qualifier", {
+  files: { ...good, "docs/adoption-assessment.md": assessment({ maturities: ["partial (tests only)", "solid - bar one job"] }) },
+  code: 0,
+  expect: ["OK"],
+});
+
+check("a qualifier does not make an unknown word a maturity", {
+  files: { ...good, "docs/adoption-assessment.md": assessment({ maturities: ["partially (tests only)", "solid / absent"] }) },
+  code: 1,
+  expect: ['maturity is "partially (tests only)"', 'maturity is "solid / absent"'],
+});
+
+const example = backlog({ title: "Alignment scope for <repo> -> standard@<version>" });
+check("the shipped example block is not this repo's count", {
+  files: { ...good, "backlog.md": example },
+  code: 1,
+  expect: ["the shipped example"],
+});
+
+check("a real count below the shipped example is the one that is read", {
+  files: { ...good, "backlog.md": `${example}\n${backlog({ total: 12 })}` },
+  code: 1,
+  expect: ["claims 12"],
+});
+
 check("without --block a violation warns and does not fail the build", {
   files: { ...good, "backlog.md": backlog({ total: 12 }) },
   block: false,

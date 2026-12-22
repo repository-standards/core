@@ -63,6 +63,8 @@ const fixture = () => {
   cpSync(TREE, dir, { recursive: true });
   writeFileSync(join(dir, ".standards-version"), `${VERSION}\n`);
   writeFileSync(join(dir, "docs/adoption-assessment.md"), FILLED_ASSESSMENT);
+  const pool = join(dir, "docs/backlog.md");
+  writeFileSync(pool, readFileSync(pool, "utf8").replace("Alignment scope for <repo> -> standard@<version>", "Alignment scope for fixture -> standard@1.0"));
   answeredProvenance(dir);
   return dir;
 };
