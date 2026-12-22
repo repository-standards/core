@@ -204,7 +204,7 @@ it as the known gap rather than claiming coverage.
 | Input | Format | Whose shape it is |
 |---|---|---|
 | `.claude/elicitation/points.json` | JSON | this capability's. `points[]` with `id`, `asks`, `skill`, `required`, `allowed_provenance[]`, `gate_globs[]`, `gate_alternatives[]`, `delegates`, `why`, `evidence`. |
-| the `PreToolUse` payload | JSON on stdin | Claude Code's: `tool_name`, `tool_input.file_path` (or `tool_input.notebook_path` - NotebookEdit's name for its target), `tool_input.content`, `tool_input.new_string`, `tool_input.new_source`, `transcript_path`. No other field is read. |
+| the `PreToolUse` payload | JSON on stdin | Claude Code's: `tool_name`, `tool_input.file_path` (or `tool_input.notebook_path` - NotebookEdit's name for its target), `tool_input.content`, `tool_input.new_string`, `tool_input.new_source`, `tool_input.command`, `transcript_path`. No other field is read. |
 | the session transcript | JSONL | Claude Code's. Read structurally: an entry whose `message.role` is `assistant` and whose `content[]` holds a `tool_use` named `AskUserQuestion`, and the `user` entry whose `tool_result` carries the same `tool_use_id`: not `is_error`, with one non-empty `"question"="answer"` pair per question put. Textual matching is explicitly not used - see Invariants. |
 | `docs/adoption-provenance.md` | markdown table | this capability's: six cells, `point / state / who / when / landed in / backlog row`. Parsed by position. |
 | `standard.manifest.json` | JSON | [verify-engine](../verify-engine/spec.md)'s; read here for `files[].path` and `files[].sha256` only, to tell a shipped template from an adopter's artifact. Never written. |
@@ -215,7 +215,7 @@ it as the known gap rather than claiming coverage.
 | Tool | Exit | Condition |
 |---|---|---|
 | elicitation-guard | 0, silent | the tool is neither a write nor a move, the path is gated by nothing, the moved path is untracked, the point's question was answered, or the content declares a stub the point permits |
-| elicitation-guard | 0, deny JSON | a gated path, or a `Bash` move of a tracked path, with no answered question and no permitted stub; or no transcript to check against |
+| elicitation-guard | 0, deny JSON | a write to a gated path from the editor or a `Bash` command, or a `Bash` move of a tracked path, with no answered question and no permitted stub; or no transcript to check against |
 | elicitation-provenance | 0 | every required point has a row with a permitted state, every `provisional` names a backlog row that exists, every `human` names who, a calendar date and where the answer landed |
 | elicitation-provenance | 1 | a missing ledger, a missing or malformed row, a forbidden state, a named backlog row that is not there, an orphan row, a required point still `pending` once this adoption has written a non-template artifact at a path it gates, a Gate artifact that reached a commit before the guard's own landing commit did, or a `[NEEDS REVIEW]` marker naming no backlog row or one that does not exist |
 | elicitation-provenance | 0, warning printed | a `provisional` row whose gated files carry no `[NEEDS REVIEW]` marker - reported, never counted against exit status |
@@ -276,6 +276,11 @@ it as the known gap rather than claiming coverage.
   refused, never read as a call with nothing to check.
 - The guard MUST read the transcript structurally. Compaction replays the model's own summary
   of a session back as a user turn, so any textual scan lets the agent vouch for itself.
+- A write MUST be judged by where it lands, not by the tool that makes it. The guard reads a
+  `Bash` command for the paths it writes - redirects, copies, in-place edits, nested shells and
+  the write calls of an inline script - and MUST read quoted text and heredoc bodies as data. It
+  does not run the command, so a script file, a loop variable, a glob, `xargs`, a patch or a
+  directory copied whole is out of its sight, and review carries those.
 - A question MUST count only once it was answered. A card that was rejected, is still waiting,
   or came back with a question left blank settles none of the points it names, and the refusal
   MUST say that it was put and not answered.
@@ -363,6 +368,9 @@ it as the known gap rather than claiming coverage.
   replayed as a user turn - WHEN the agent writes the gated artifact THEN the guard refuses.
 - GIVEN a session in which each point's question was answered before its write THEN no write is
   refused.
+- GIVEN `cat > PRODUCT.md` or any other shell write to a gated path THEN it is refused exactly as
+  the editor's write is, and a stub declared in the heredoc lets it through the same way; GIVEN a
+  command that reads the file, or quotes such a write in a message THEN it is left alone.
 - GIVEN a question that was rejected, left waiting, or answered only in part THEN the write it
   gates is refused.
 - GIVEN the recorded stayget adoption transcript WHEN replayed past the guard THEN all five
