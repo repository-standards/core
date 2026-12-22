@@ -194,6 +194,18 @@ const CASES = [
         "> [NEEDS REVIEW] drafted by the adoption run on 2026-09-03 from the route table and\n> `roles.js`. Backlog: PERSONAS-1.\n\n" +
         "> [NEEDS REVIEW] nothing written here yet; should hold the datastore decision and why.\n> Backlog: ADR-013-1.\n" } },
     PASS],
+  // docs/quick-start.md unpacks the standard into .repository-standards/, whose own specs carry
+  // live markers naming rows in the standard's backlog, not the adopter's.
+  ["the standard's checkout in .repository-standards/ is not read as the adopter's own files",
+    { ledger: FULLY_ANSWERED,
+      files: { ".repository-standards/specs/dashboard/spec.md":
+        "# Dashboard\n\n> [NEEDS REVIEW] scope drafted by the run. Backlog: DASHBOARD-SCOPE-1.\n" } },
+    PASS],
+  ["the same file anywhere else in the repository still counts",
+    { ledger: FULLY_ANSWERED,
+      files: { "specs/dashboard/spec.md":
+        "# Dashboard\n\n> [NEEDS REVIEW] scope drafted by the run. Backlog: DASHBOARD-SCOPE-1.\n" } },
+    FAIL, "which is not in the backlog"],
   // Non-fatal companion: a `provisional` row promises the artifact it produced carries the
   // marker, but the row is only a promise. This warns - never fails - when none of the
   // point's gated paths actually carry it; the marker is how a person finds the gap later,
