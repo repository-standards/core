@@ -182,6 +182,10 @@ Written, all of it generated and none of it hand-edited:
   animation to the text it was quoting, which is why declaring the fact is the fix and
   correcting the string is not. The terminal's `aria-label` describes the same session, so it
   moves with it.
+- **`llms.txt` MUST quote the same entry line.** An agent reads that file instead of the landing,
+  so a different line there teaches a different product. The README and the quick start also share
+  one variant for an agent that cannot browse, and one update line. `skill-contract-test` holds
+  all four files to this; the byte copy of `llms.txt` is included.
 - **A `$` prompt on the landing MUST introduce something a shell can run.** What you say to an
   agent is prefixed `>` instead. The page mixed the two - `$ scaffold from
   repository-standards` and `$ assess -> align -> onboard` are sentences and phase lists, not
@@ -239,6 +243,7 @@ Written, all of it generated and none of it hand-edited:
 - **Broken internal link.** GIVEN a generated page hrefs `nope.html` and `site/docs/nope.html` does not exist WHEN site-check runs THEN it FAILs naming page and target, exit 1.
 - **Re-phrased one-liner.** GIVEN the landing paraphrases the one-liner WHEN site-check runs THEN the verbatim check FAILs and exits 1.
 - **A landing that teaches the wrong command.** GIVEN the README ships `adopt this repo to repositorystandards.com` and the hero animation types anything else WHEN facts-check runs THEN it FAILs on the `entry-line` fact, naming `site/index.html` - either the capture disagrees with the README or the pattern matches nothing at all, and a claim that matches nothing is a failure here for exactly this case: the surface was reworded past the thing that was covering it.
+- **An `llms.txt` with its own entry line.** GIVEN `llms.txt` or `site/llms.txt` quotes any entry command other than `adopt this repo to repositorystandards.com` WHEN skill-contract-test runs THEN it FAILs naming that file.
 - **A stale file map fails.** GIVEN a manifest entry whose purpose changed and a `docs/file-map.md` that still carries the old text WHEN `tools/file-map.mjs --check` runs THEN it exits 1 naming the file, so the map cannot describe a tree that has moved on.
 - **A regenerated map is byte-identical.** GIVEN an unchanged manifest WHEN the map is rendered twice THEN the output is identical - the render carries no timestamp or ordering that would produce a diff on every run and train reviewers to ignore it.
 - **Dash ban.** GIVEN an em dash anywhere in `site/index.html` WHEN site-check runs THEN it FAILs with the offset and surrounding text.
