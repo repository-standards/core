@@ -280,8 +280,8 @@ a fact about your repo, never a compatibility problem.
 
 ```
 /plugin marketplace add repository-standards/core
-/plugin install repository-standards@repository-standards
-/repository-standards:align-to-standards
+/plugin install repositorystandards@repositorystandards
+/repositorystandards:align-to-standards
 ```
 
 The plugin is this repository, so there is nothing to fetch by hand. It adds two skills:
