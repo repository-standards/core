@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Denies any write against a database that is not on this machine: a SQL client, a dump restore,
-# or a migration/seed runner judged by the host its environment would hand it.
+# Denies any write against a database that is not on this machine: a database client, a dump
+# restore, inline code that opens a connection, or a migration/seed runner judged by the host its
+# environment would hand it.
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,28 +29,35 @@ CMD=$(read_command)
 # from here, and a guard that cannot read what it would run has not checked it.
 WRITE_RE='\b(insert|update|delete|drop|alter|create|truncate|grant|revoke|merge|vacuum|reindex|cluster|refresh)\b|\bcopy\b.*\bfrom\b|\bcomment[[:space:]]+on\b|\breassign[[:space:]]+owned\b|\bpg_(terminate|cancel)_backend\b|(^|[[:space:]])-f|--file|\.sql([[:space:]]|["'"'"')]|$)|(^|[^<])<($|[^<])'
 
-# Every SQL client, not only the Postgres ones.
+# Every client a repo is likely to have, not only the Postgres ones: a guard that only prints on
+# refusal makes a client it does not know look exactly like an approved command.
 #
-# This guard shipped Postgres-only for its whole life - psql, pgcli, `postgres://` - and a repo
-# that runs MySQL got no protection at all. `mysql -h db.prod.example.com -e "DROP TABLE users"`
-# ran straight through, and so did a `mysql2://` connection string, because neither the client
-# name nor the scheme appeared in any pattern. A guard that only prints on refusal makes that
-# indistinguishable from approval. Found by probing it during a Rails adoption, not by reading.
+# WRITE_RE is SQL vocabulary. MongoDB and Redis write with verbs of their own, so each has its own
+# test below - for Redis the other way round, naming the reads, because a command this list has
+# never heard of is more likely a write than a guard's list is likely to be complete.
 #
-# Scope, said plainly so it is not read as more: WRITE_RE above is SQL vocabulary, so this covers
-# the SQL family. A document or key-value store reached remotely is NOT covered - `mongosh` and
-# `redis-cli` write with verbs this pattern does not know, and implying otherwise here would be
-# worse than the gap itself.
+# Out of reach, said plainly so this is not read as more: a stored function called by a SELECT, a
+# tunnel opened to a local port, and a script file whose name says nothing about a database.
 SQL_CLIENT_RE='psql|pgcli|mysql|mysqlsh|mysqladmin|mariadb|mariadb-admin'
-SQL_SCHEME_RE='postgres(ql)?|mysql2?|mariadb'
+MONGO_CLIENT_RE='mongosh|mongo'
+REDIS_CLIENT_RE='redis-cli|valkey-cli'
+DB_CLIENT_RE="${SQL_CLIENT_RE}|${MONGO_CLIENT_RE}|${REDIS_CLIENT_RE}"
+DB_SCHEME_RE='postgres(ql)?|mysql2?|maria(db)?|sqlserver|cockroach(db)?|clickhouse|mongodb([+]srv)?|rediss?|valkeys?'
+MONGO_WRITE_RE='\.(insert|update|delete|replace|remove|drop|rename|create|bulkWrite|findOneAnd|findAndModify|save|shutdownServer)[A-Za-z]*[[:space:]]*\(|\$(out|merge)\b|\bload\(|\.js([[:space:]]|$)'
+REDIS_READ_RE='^(get|mget|getrange|strlen|exists|ttl|pttl|expiretime|pexpiretime|type|keys|scan|[hsz]scan|dbsize|info|ping|echo|time|hget|hmget|hgetall|hkeys|hvals|hlen|hexists|hstrlen|lrange|llen|lindex|lpos|smembers|scard|sismember|smismember|srandmember|sinter|sunion|sdiff|zrange|zrevrange|zrangebyscore|zrevrangebyscore|zrangebylex|zcard|zcount|zscore|zmscore|zrank|zrevrank|xlen|xrange|xrevrange|xinfo|xpending|object|memory|randomkey|lastsave|role|command|bitcount|getbit|pfcount|geodist|geohash|geopos|geosearch|monitor|subscribe|psubscribe|json\.get|json\.mget)$'
+REDIS_READ_PAIR_RE='^(config get|(client|acl) (list|info|getname|id|whoami|cat)|cluster (info|nodes|slots|shards|myid|keyslot)|slowlog (get|len)|latency (latest|history|doctor)|pubsub [a-z]+|script exists)$'
 # Loading a dump is the one remote write that names no statement and no file flag of its own:
 # `pg_restore -d <remote> dump.tar` carries every verb in WRITE_RE without spelling out any of
 # them, so the verb scan has nothing to find and the client list above does not know the name.
-RESTORE_RE='pg_restore|mysqlimport'
+RESTORE_RE='pg_restore|mysqlimport|mongorestore|mongoimport'
 
-# What may precede a client name. The old anchor was `[[:space:];|&]`, which rejected a preceding
-# `/` or quote, so `/usr/local/bin/psql` and `bash -c "psql ..."` were not clients at all and every
-# remote write through either shape ran unchecked. The trailing `([[:space:]]|$)` is what keeps
+# Code handed to an interpreter on the command line that opens a database connection itself. The
+# library has to be loaded, not merely named, so `m.delete(k)` in a one-liner stays a one-liner.
+CODE_DB_RE="(require\\(|import\\(|from |import |require )[[:space:]]*[\"']?(pg|postgres|mysql2?|mariadb|mongodb|mongoose|ioredis|redis|knex|sequelize|typeorm|@prisma/client|psycopg2?|asyncpg|pymysql|MySQLdb|sqlalchemy|pymongo)([^[:alnum:]_-]|$)"
+CODE_REDIS_WRITE_RE='\.(set|setex|getdel|del|unlink|flush(all|db)|hm?set|hdel|[lr]push|[lr]pop|sadd|srem|zadd|zrem|incr|decr|expire|xadd)\('
+
+# What may precede a client name: anything that cannot be part of a longer name, so a path in front
+# still leaves a client. The trailing `([[:space:]]|$)` is what keeps
 # `mysqldump` and `mariadb-dump` out of the client list, so loosening the front costs nothing.
 CLIENT_BOUNDARY='(^|[^[:alnum:]_.-])'
 
@@ -82,6 +90,8 @@ printf '%s' "${CMD}" | grep -qE '\$\(|`' && OPAQUE=1
 # vouch for a `psql` two segments on that reads a different host. A segment that names its own
 # host is judged on that host instead, so `-h localhost` still wins.
 CLIENT_ENV_VARS='PGHOST PGHOSTADDR MYSQL_HOST'
+# Names an entry in a file this guard does not read, so where it points is unknown.
+SERVICE_VAR=PGSERVICE
 
 # Migration and seed runners: a package runner or interpreter followed anywhere by the migrate or
 # seed verb, or by an entry file under migrate/ or seed/. Tools whose write verb is a word too
@@ -101,8 +111,13 @@ CLIENT_ENV_VARS='PGHOST PGHOSTADDR MYSQL_HOST'
 # cannot see the target has not checked it - the same reasoning that makes a missing jq a denial.
 RUNNER_TOOLS='pnpm|npm|yarn|npx|bun|bunx|deno|node|tsx|ts-node|python[0-9.]*|php|bundle|rake|rails|mix|knex|prisma|drizzle-kit|sequelize(-cli)?|typeorm'
 RUNNER_VERB_RE='(db:)?migrate(:[a-z-]+)*|(db:)?seed(-with-reset)?(:[a-z-]+)*|migration:(run|revert)|ecto\.(migrate|rollback)|db[[:space:]]+(push|seed)|([^[:space:]]*/)?(migrate|seed)/[^[:space:]]+'
+# A migrate or seed script handed straight to an interpreter. Anchored to the interpreter's first
+# argument, because `npx eslint scripts/seed.js` only reads it.
+RUNNER_FILE_RE="${CLIENT_BOUNDARY}(node|tsx|ts-node|bun|deno|python[0-9.]*|php|ruby)([[:space:]]+(-[^[:space:]]+|run))*[[:space:]]+([^[:space:]]*/)?(migrate|seed)\.(js|ts|mjs|cjs|mts|cts|py|php|rb)([[:space:]]|$)"
 RUNNER_RE="${CLIENT_BOUNDARY}(${RUNNER_TOOLS})[[:space:]]+([^[:space:]]+[[:space:]]+)*(${RUNNER_VERB_RE})([[:space:]]|$)"
-RUNNER_NAMED_RE="${CLIENT_BOUNDARY}(alembic[[:space:]]+(upgrade|downgrade)|flask[[:space:]]+db[[:space:]]+(upgrade|downgrade)|flyway[[:space:]]+(migrate|undo|clean|baseline|repair)|liquibase[[:space:]]+(update|rollback)[[:alnum:]-]*|dotnet[[:space:]]+ef[[:space:]]+database[[:space:]]+(update|drop))([[:space:]]|$)"
+# Flags, each with an optional separate value, between a tool and its verb.
+FLAGS_RE='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+'
+RUNNER_NAMED_RE="${CLIENT_BOUNDARY}(drizzle-kit${FLAGS_RE}(push|migrate)(:[a-z]+)?|supabase${FLAGS_RE}(db${FLAGS_RE}(push|reset)|migration${FLAGS_RE}(up|down|repair))|atlas${FLAGS_RE}(schema${FLAGS_RE}(apply|clean)|migrate${FLAGS_RE}(apply|down|set))|dbmate${FLAGS_RE}(up|migrate|rollback|down|drop|create|load)|alembic[[:space:]]+(upgrade|downgrade)|flask[[:space:]]+db[[:space:]]+(upgrade|downgrade)|flyway${FLAGS_RE}(migrate|undo|clean|baseline|repair)|liquibase[[:space:]]+(update|rollback)[[:alnum:]-]*|dotnet[[:space:]]+ef[[:space:]]+database[[:space:]]+(update|drop))([[:space:]]|$)"
 # The runners' read-only modes: reading a remote database is allowed, so these pass regardless
 # of host - unless `--reset` rides along, which is a write whatever else the line says. A
 # read-only name is trusted anywhere; a read-only flag only where it reaches the program it
@@ -113,6 +128,10 @@ RUNNER_READ_NAMED_RE='migrate:(status|verify|list|current[a-z]*|check[a-z-]*)([[
 RUNNER_READ_FLAG_RE='--(status|verify|dry-run|plan)([[:space:]]|$)'
 PM_SCRIPT_RE="${CLIENT_BOUNDARY}(pnpm|npm|yarn|bun)[[:space:]]+([^[:space:]]+[[:space:]]+)*((db:)?migrate(:[a-z-]+)*|(db:)?seed(-with-reset)?(:[a-z-]+)*)([[:space:]]|$)"
 RUNNER_HOST_VARS='DB_HOST DATABASE_HOST POSTGRES_HOST PGHOST PGHOSTADDR MYSQL_HOST DATABASE_URL DB_URL'
+# A connection string given to a runner as a flag, which beats every variable. `-u` means that only
+# to the two tools named here; to a container CLI in front of a runner it is a user.
+URL_FLAG_RE='--?(url|db-url|database-url|connection-string)'
+SHORT_URL_TOOLS_RE="${CLIENT_BOUNDARY}(atlas|dbmate)[[:space:]]"
 # A tunnel terminates on loopback and still ends at a remote database.
 RUNNER_TUNNEL_VARS='DB_SSL_TUNNEL PGSSLTUNNEL'
 RUNNER_ENV_FILES="${REMOTE_DB_ENV_FILES:-.env .env.local database/.env}"
@@ -123,7 +142,7 @@ REPO_ROOT="$(cd "${DIR}/../.." && pwd)"
 host_of() { # host_of <NAME> <value>
   case "$1" in
     *URL)
-      if printf '%s' "$2" | grep -qiE "^(${SQL_SCHEME_RE})://"; then
+      if printf '%s' "$2" | grep -qiE "^(${DB_SCHEME_RE})://"; then
         printf '%s' "$2" | sed -E 's#^[^:]+://([^@/]*@)?##; s#/.*$##'
       elif printf '%s' "$2" | grep -qiE '^(sqlite|file):'; then
         printf 'localhost'
@@ -167,46 +186,136 @@ runner_values() { # runner_values <NAME> <segment>
   return 0
 }
 
-while IFS= read -r segment; do
-  [ -n "${segment}" ] || continue
+# Where a client is told to connect when no host flag says so: its connection-string argument, one
+# per line. Only arguments that can hold one are printed - `psql -c "$SQL"` names no target.
+client_targets() { # client_targets <client> - reads words[]
+  local client="$1" i word seen=0 positional=0 dflag="" short="" cluster
+  case "${client}" in
+    psql|pgcli) positional=1; dflag=d; short='cdfFhLopPRTUv' ;;
+    pg_restore) dflag=d; short='dfFhIjLnNpPStTU' ;;
+    mongosh|mongo) positional=1; short='fup' ;;
+    mysqlsh) positional=1; short='uhPpDSef' ;;
+    redis-cli|valkey-cli) dflag=u; short='hpsaurindDt' ;;
+  esac
+  for ((i = 1; i < ${#words[@]}; i++)); do
+    word="${words[i]}"
+    if [ "${seen}" = 0 ]; then
+      [ "$(printf '%s' "${word##*/}" | LC_ALL=C tr '[:upper:]' '[:lower:]')" = "${client}" ] && seen=1
+      continue
+    fi
+    case "${word}" in
+      "${EXTRA}"*) return ;;
+      --dbname=*|--uri=*) printf '%s\n' "${word#*=}" ;;
+      --dbname|--uri) i=$((i + 1)); printf '%s\n' "${words[i]:-}" ;;
+      --command|--file|--field-separator|--host|--log-file|--output|--port|--pset|--record-separator|--table-attr|--username|--user|--set|--variable|--eval|--password|--pass|--authenticationDatabase|--db) i=$((i + 1)) ;;
+      --*) ;;
+      -?*)
+        # A cluster ends at the first letter that takes a value: the rest of the word, or the next.
+        cluster="${word#-}"
+        while [ -n "${cluster}" ] && [ -n "${short}" ]; do
+          case "${short}" in
+            *"${cluster:0:1}"*)
+              word="${cluster:1}"
+              [ -n "${word}" ] || { i=$((i + 1)); word="${words[i]:-}"; }
+              [ "${cluster:0:1}" = "${dflag}" ] && printf '%s\n' "${word}"
+              break ;;
+          esac
+          cluster="${cluster:1}"
+        done ;;
+      [0-9]*[\<\>]*|[\<\>]*) ;;
+      *)
+        [ "${positional}" = 1 ] && printf '%s\n' "${word}"
+        positional=0 ;;
+    esac
+  done
+}
+# True when a target is a value nobody can read from here, or names a host that is not this one.
+# A variable named for a database rather than a connection (`-d "$POSTGRES_DB"`) is only a name.
+target_is_remote() { # target_is_remote <client> <target>
+  if [[ "$2" == *"${DYN}"* ]]; then
+    ! printf '%s' "${2#"${DYN}"}" | grep -qiE '^(PGDATABASE|POSTGRES_DB|[A-Z_]*(DB|DATABASE)_?NAME)$'
+    return
+  fi
+  case "$1" in mongosh|mongo) ;; *) return 1 ;; esac
+  case "$2" in
+    *://*|*.js) return 1 ;;
+    *[./:]*) host_is_remote "${2%%/*}" ;;
+    *) return 1 ;;
+  esac
+}
+# True unless the command redis-cli is given is a known read. With none at all it runs whatever
+# arrives on stdin.
+redis_writes() { # reads words[]
+  local i seen=0 command=""
+  for ((i = 1; i < ${#words[@]}; i++)); do
+    if [ "${seen}" = 0 ]; then
+      case "${words[i]##*/}" in redis-cli|valkey-cli) seen=1 ;; esac
+      continue
+    fi
+    case "${words[i]}" in
+      --scan|--bigkeys|--memkeys|--hotkeys|--stat|--latency*|--intrinsic-latency|--rdb|--version|--help) return 1 ;;
+      -[hpsaurindDt]|--user|--pass|--sni|--cacert|--cacertdir|--cert|--key|--pattern|--count) i=$((i + 1)) ;;
+      -*|[0-9]*[\<\>]*|[\<\>]*) ;;
+      *) command="${words[i]} ${words[i + 1]:-}"; break ;;
+    esac
+  done
+  command="$(printf '%s' "${command}" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
+  [[ "${command%% *}" =~ ${REDIS_READ_RE} || "${command}" =~ ${REDIS_READ_PAIR_RE} ]] && return 1
+  return 0
+}
+
+read_commands "${CMD}"
+while IFS= read -r line; do
+  [ -n "${line}" ] || continue
+  IFS="${US}" read -r -a words <<WORDS
+${line}
+WORDS
+  # What git and gh are given is text: a commit message or an issue body that quotes a remote
+  # psql call does not make one.
+  case "${words[0]}" in git|gh) continue ;; esac
+  segment="${line#*"${US}"}"
+  segment="${segment//"${US}"/ }"
 
   # A segment that is nothing but assignments runs nothing, so there is nothing to judge here;
   # what it hands to the segments after it is recorded and the loop moves on.
   if printf '%s' "${segment}" | grep -qE "${ASSIGNMENT_ONLY_RE}"; then
-    for name in ${RUNNER_HOST_VARS} ${RUNNER_TUNNEL_VARS}; do
+    for name in ${RUNNER_HOST_VARS} ${RUNNER_TUNNEL_VARS} ${SERVICE_VAR}; do
       ref="CARRY_${name}"
       printf -v "${ref}" '%s' "$(carried_value "${name}" "${segment}" "${!ref:-}" "$(unsafe_fn_for "${name}")")"
     done
     continue
   fi
-  # A segment that searches for text is not a segment that runs it, so documenting a remote psql
-  # call does not read as making one. The write signals above are still taken from the whole
-  # command, so a search piped into a client is judged on the client's segment.
-  segment_is_search "${segment}" && continue
 
   remote=0
+  write="${WRITE_PRESENT}"
 
   # A connection URI whose host is not loopback.
-  urls=$(printf '%s' "${segment}" | grep -oiE "(${SQL_SCHEME_RE})://[^[:space:]\"']+" || true)
+  urls=$(printf '%s' "${segment}" | grep -oiE "(${DB_SCHEME_RE})://[^[:space:]\"']+" || true)
   if [ -n "${urls}" ]; then
     if printf '%s\n' "${urls}" \
-      | sed -E "s#^(${SQL_SCHEME_RE})://([^@/]*@)?##" \
+      | sed -E "s#^(${DB_SCHEME_RE})://([^@/]*@)?##" \
       | grep -viE "^${LOCAL_HOST_RE}" \
       | grep -q .; then
       remote=1
     fi
   fi
 
-  # A SQL client invocation whose host is not loopback. Three spellings, because libpq accepts
+  # A client invocation whose host is not loopback. Three spellings, because libpq accepts
   # three: the flag (`-h HOST`, `-hHOST`, `--host=HOST`), keyword-value conninfo
   # (`psql "host=HOST dbname=app"`), and the environment. The flag match is case-sensitive on
   # purpose: psql takes a lowercase -h, while -H is curl's header flag, and reading one as the
   # other denies a local psql whose argument merely came from a curl call. mysql and mariadb
   # take the same lowercase -h, so the same reasoning covers them.
   #
+  # With no host named, the connection string decides, and one held in a variable that resolves to
+  # nothing here counts as remote: `psql "$DATABASE_URL"` is how a production database is reached.
+  #
   # `pg_dump` and `mysqldump` are deliberately absent from the client list: a dump is a read.
   # The restore clients join it here so their `-h` host is read the same way.
-  if printf '%s' "${segment}" | grep -qiE "${CLIENT_BOUNDARY}(${SQL_CLIENT_RE}|${RESTORE_RE})([[:space:]]|$)"; then
+  client="$(printf '%s' "${segment}" \
+    | grep -oiE "${CLIENT_BOUNDARY}(${DB_CLIENT_RE}|${RESTORE_RE})([[:space:]]|$)" \
+    | head -1 | LC_ALL=C tr '[:upper:]' '[:lower:]' | LC_ALL=C tr -cd 'a-z_-')"
+  if [ -n "${client}" ]; then
     # `^[^-]*` rather than `.*` so a host containing `-h` (`-h my-host`) is not re-split on itself.
     flag_hosts=$(printf '%s' "${segment}" \
       | grep -oE '(^|[^[:alnum:]_-])(-h[[:space:]]*|--host[[:space:]=]+)[^[:space:]]+' \
@@ -233,7 +342,42 @@ while IFS= read -r segment; do
         if [ -z "${value}" ]; then ref="CARRY_${name}"; value="${!ref:-}"; fi
         if [ -n "${value}" ] && host_is_remote "${value}"; then remote=1; fi
       done
+      while IFS= read -r target; do
+        if [ -n "${target}" ] && target_is_remote "${client}" "${target}"; then remote=1; fi
+      done <<TARGETS
+$(client_targets "${client}")
+TARGETS
+      if [ -n "$(inline_value "${SERVICE_VAR}" "${segment}")${CARRY_PGSERVICE:-}" ] \
+        || printf '%s' "${segment}" | grep -qE '(^|[[:space:]?&])service=[^[:space:]]'; then
+        remote=1
+      fi
     fi
+    case "${client}" in
+      mongosh|mongo) printf '%s' "${CMD}" | grep -qE "${MONGO_WRITE_RE}" && write=1 ;;
+      redis-cli|valkey-cli) if redis_writes; then write=1; else write=0; fi ;;
+    esac
+  fi
+
+  # A hosted database's own console: the flag names an app, never a local server.
+  if printf '%s' "${segment}" | grep -qE "${CLIENT_BOUNDARY}(fly|flyctl)[[:space:]]+(postgres|pg|mpg)[[:space:]]+connect([[:space:]]|$)"; then
+    remote=1
+  fi
+
+  # Inline code. A host it spells out is judged; a connection whose host it does not spell out is
+  # read from somewhere this guard cannot see. Judged on the interpreter's own line, which holds the
+  # code whole: in the flattened copy the import and the host are on different lines.
+  if [ "${words[0]}" != - ] && printf '%s' "${segment}" | grep -qE "${CODE_DB_RE}"; then
+    code_hosts="$(printf '%s' "${segment}" \
+      | grep -oE "(^|[^[:alnum:]_])host(name)?[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[^[:space:]\"',;)}]+" \
+      | sed -E "s/^.*host(name)?[\"']?[[:space:]]*[:=][[:space:]]*[\"']?//" || true)"
+    if [ -n "${code_hosts}" ]; then
+      while IFS= read -r value; do host_is_remote "${value}" && remote=1; done <<HOSTS
+${code_hosts}
+HOSTS
+    elif [ -z "${urls}" ] && ! printf '%s' "${segment}" | grep -qE 'sqlite:'; then
+      remote=1
+    fi
+    printf '%s' "${segment}" | grep -qE "${MONGO_WRITE_RE}|${CODE_REDIS_WRITE_RE}" && write=1
   fi
 
   if [ "${remote}" = 1 ]; then
@@ -242,7 +386,7 @@ while IFS= read -r segment; do
     if printf '%s' "${segment}" | grep -qiE "${CLIENT_BOUNDARY}(${RESTORE_RE})([[:space:]]|$)"; then
       deny "Blocked by repository policy: restoring a dump writes to the database, and this one is not local. Restore into a local database instead, or hand the dump to a human to load."
     fi
-    if [ "${WRITE_PRESENT}" = 1 ]; then
+    if [ "${write}" = 1 ]; then
       deny "Blocked by repository policy: never WRITE to a remote database - no DDL, no DML, no migration CLI, no executing .sql files. Read-only SELECT is fine. Ship a schema change as a reviewed .sql file under database/schema/ for a human to apply."
     fi
     if [ "${OPAQUE}" = 1 ]; then
@@ -250,7 +394,7 @@ while IFS= read -r segment; do
     fi
   fi
 
-  if printf '%s' "${segment}" | grep -qE "${RUNNER_RE}|${RUNNER_NAMED_RE}"; then
+  if printf '%s' "${segment}" | grep -qE "${RUNNER_RE}|${RUNNER_FILE_RE}|${RUNNER_NAMED_RE}"; then
     read_only=0
     printf '%s' "${segment}" | grep -qiE "${RUNNER_READ_NAMED_RE}" && read_only=1
     if [ "${read_only}" = 0 ] && printf '%s' "${segment}" | grep -qE -- "${RUNNER_READ_FLAG_RE}" \
@@ -259,6 +403,33 @@ while IFS= read -r segment; do
     fi
     printf '%s' "${segment}" | grep -qE -- '--reset([[:space:]]|$)' && read_only=0
     [ "${read_only}" = 1 ] && continue
+
+    # The Supabase CLI picks its database by flag: `db push` and `migration repair` go to the
+    # linked project unless told otherwise, `db reset` and `migration up` to the local one.
+    if printf '%s' "${segment}" | grep -qE "${CLIENT_BOUNDARY}supabase[[:space:]]" \
+      && ! printf '%s' "${segment}" | grep -qE -- '--db-url'; then
+      printf '%s' "${segment}" | grep -qE -- '--local([[:space:]]|$)' && continue
+      if printf '%s' "${segment}" | grep -qE -- '--linked([[:space:]]|$)|[[:space:]](push|repair)([[:space:]]|$)'; then
+        deny "Blocked by repository policy: this Supabase command writes to the linked remote project. Never WRITE to a remote database - a migration is a write. Add --local to run it against the local database, or ship the schema change as a reviewed .sql under database/schema/ for a human to apply."
+      fi
+      continue
+    fi
+
+    url_flag="${URL_FLAG_RE}"
+    printf '%s' "${segment}" | grep -qE "${SHORT_URL_TOOLS_RE}" && url_flag="(${URL_FLAG_RE}|-u)"
+    flag_urls="$(printf '%s' "${segment}" \
+      | grep -oE "(^|[[:space:]])${url_flag}[=[:space:]]+[^[:space:]]+" \
+      | sed -E "s/^[[:space:]]*${url_flag}[=[:space:]]+//; s/^jdbc://" || true)"
+    if [ -n "${flag_urls}" ]; then
+      while IFS= read -r value; do
+        if url_is_remote "${value}"; then
+          deny "Blocked by repository policy: this migration runner would write to $(host_of DATABASE_URL "${value}") (from its connection flag), which is not known to be a local database. Never WRITE to a remote database - a migration is a write. Point the flag at the local database, or ship the schema change as a reviewed .sql under database/schema/ for a human to apply."
+        fi
+      done <<URLS
+${flag_urls}
+URLS
+      continue
+    fi
     for name in ${RUNNER_TUNNEL_VARS}; do
       while IFS=$'\t' read -r value source; do
         [ -n "${value}" ] || continue
@@ -287,7 +458,7 @@ VALUES
     fi
   fi
 done <<EOF
-$(split_segments_quoted "${CMD}")
+${COMMANDS}
 EOF
 
 exit 0
