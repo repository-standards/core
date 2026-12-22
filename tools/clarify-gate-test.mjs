@@ -859,7 +859,7 @@ const JOB_STORY_CASES = [
 ];
 
 // The diff form: the spec this change touches is held to the section.
-const changeSpec = (before, after) => {
+const changeSpec = (before, after, renameTo) => {
   const dir = mkdtempSync(join(tmpdir(), "spec-job-story-test-"));
   const git = (...a) =>
     spawnSync("git", ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8" });
@@ -871,13 +871,20 @@ const changeSpec = (before, after) => {
   git("add", "-A");
   git("commit", "-qm", "seed");
   git("checkout", "-qb", "change");
-  writeFileSync(join(dir, "specs", "payments", "spec.md"), after);
+  if (renameTo) {
+    mkdirSync(dirname(join(dir, renameTo)), { recursive: true });
+    git("mv", "specs/payments/spec.md", renameTo);
+  } else writeFileSync(join(dir, "specs", "payments", "spec.md"), after);
   git("commit", "-qam", "change");
   const r = spawnSync("node", [STRUCTURE, "--base", "main", "--block"], { cwd: dir, encoding: "utf8" });
   rmSync(dir, { recursive: true, force: true });
   return { code: r.status ?? 1, out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
 };
 const JOB_STORY_DIFF_CASES = [
+  { name: "deleting the job stories section fails the change that does it", fails: true, says: "changed without job stories", before: withStatus("in-refinement", story(GOOD_STORY) + AC), after: withStatus("in-refinement", AC) },
+  { name: "renaming spec.md to a sub-spec name fails", fails: true, says: "without their spec.md", before: withStatus("in-refinement", story(GOOD_STORY) + AC), renameTo: "specs/payments/overview.md" },
+  { name: "renaming spec.md to a template name fails", fails: true, says: "without their spec.md", before: withStatus("in-refinement", story(GOOD_STORY) + AC), renameTo: "specs/payments/spec.template.md" },
+  { name: "renaming the whole capability directory passes", fails: false, says: "OK", before: withStatus("in-refinement", story(GOOD_STORY) + AC), renameTo: "specs/payments-capture/spec.md" },
   { name: "a spec a change touches without job stories fails", fails: true, says: "changed without job stories", before: withStatus("in-refinement", AC), after: withStatus("in-refinement", `${AC}- **Capture fails.** GIVEN a declined card WHEN it is captured THEN nothing settles.\n`) },
   { name: "a spec a change brings up to the section passes", fails: false, says: "OK", before: withStatus("in-refinement", AC), after: withStatus("in-refinement", story(GOOD_STORY) + AC) },
   { name: "a change that only renames the role in Serves is not held to the section", fails: false, says: "no `## Job stories` section yet", before: withStatus("in-refinement", AC), after: withStatus("in-refinement", AC).replace("`Owner-operator Olga`", "`Owner-operator Olga` (renamed)") },
@@ -889,7 +896,7 @@ const JOB_STORY_DIFF_CASES = [
 ];
 
 for (const c of [...JOB_STORY_CASES.map((x) => ({ ...x, kind: "tree" })), ...JOB_STORY_DIFF_CASES.map((x) => ({ ...x, kind: "diff" }))]) {
-  const { code, out } = c.kind === "diff" ? changeSpec(c.before, c.after) : structure(c.body, c.personas ?? ROSTER, c);
+  const { code, out } = c.kind === "diff" ? changeSpec(c.before, c.after, c.renameTo) : structure(c.body, c.personas ?? ROSTER, c);
   const want = c.fails ? 1 : 0;
   if (code !== want) {
     failures++;
