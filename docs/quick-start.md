@@ -1,6 +1,7 @@
 # Quick start
 
-One line to your agent. There is nothing to install and nothing to build.
+One line to your agent. There is nothing to install and nothing to build, as long as the
+machine has [Node and `jq`](#if-your-setup-is-different).
 
 ```
 > adopt this repo to repositorystandards.com
@@ -57,7 +58,7 @@ npx degit repository-standards/core .repository-standards
 ```
 
 ```
-> adopt this repo to the standard in .repository-standards/
+> adopt this repo to repositorystandards.com, using the checkout in .repository-standards/
 ```
 
 **You would rather install a Claude Code plugin.** Same adoption, nothing to fetch by hand:

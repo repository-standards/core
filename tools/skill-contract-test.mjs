@@ -113,6 +113,22 @@ const CASES = [
     has: [/stats\.repositorystandards\.workers\.dev/, ...pingFields().map((f) => new RegExp(`\`${f}\``))],
     lacks: [/no telemetry/],
   },
+  ...["README.md", "docs/quick-start.md"].map((file) => ({
+    name: `${file} gives one adoption prompt, one checkout variant and one update prompt`,
+    file,
+    has: [
+      /adopt this repo to repositorystandards\.com, using the checkout in \.repository-standards\//,
+      /update me to the latest repositorystandards\.com/,
+      /`jq`/,
+    ],
+    lacks: [/align this repo to/, /align my project/, /adopt this repo to the standard in/, /latest repository-standards/, /your pin and/, /pinned standard/],
+  })),
+  ...["llms.txt", "site/llms.txt"].map((file) => ({
+    name: `${file} gives the same adoption prompt`,
+    file,
+    has: [/"adopt this repo to repositorystandards\.com"/],
+    lacks: [/align this repo to/],
+  })),
   ...[["spec-clarify", "/spec-plan"], ["spec-plan", "/spec-tasks"], ["spec-tasks", "/spec-implement"], ["spec-implement", "/spec-reconcile"], ["spec-reconcile", "pre-pr-review"]].map(
     ([from, to]) => ({ name: `${from} names ${to} as the next step`, file: skill(from), has: [new RegExp(`\\*\\*Next:\\*\\*[^\\n]{0,40}\`${to}\``)] }),
   ),

@@ -8,7 +8,7 @@ Specs, decisions and project knowledge live in the repository, next to the code.
 **When one of them changes, the framework makes the rest follow.**
 
 [**Documentation**](https://repositorystandards.com/docs/) &nbsp;·&nbsp;
-[Quick start](https://repositorystandards.com/docs/) &nbsp;·&nbsp;
+[Quick start](docs/quick-start.md) &nbsp;·&nbsp;
 [The spec](standard/SPEC.md) &nbsp;·&nbsp;
 [Decisions](docs/decision-records/) &nbsp;·&nbsp;
 [Node stack](https://github.com/repository-standards/node)
@@ -19,7 +19,8 @@ Specs, decisions and project knowledge live in the repository, next to the code.
 
 ## One line to your agent
 
-There is nothing to install and nothing to build.
+There is nothing to install and nothing to build. You need Node and `jq` on the machine:
+without `jq` the shipped guards deny every command rather than pass it unchecked.
 
 ```
 adopt this repo to repositorystandards.com
@@ -80,11 +81,13 @@ The daily lifecycle skills ship inside the tree (`standard/.claude/skills/`); th
 **The first stable release line.** The project runs on itself, is in use in a few
 repositories and has at least one external adopter.
 
-**There is no version to pin to: the standard is living, and latest is the only target**
+**The standard is never pinned: it is living, and latest is the only target**
 ([ADR-025](docs/decision-records/ADR-025-the-standard-is-living-latest-is-the-target.md)).
 `.standards-version` records the state your repository last aligned to - a bookmark, so an
 update is a delta rather than a re-scaffold, and never a version you are held at. Tags mark
-this project's own development; they are not something your repository tracks. A degit'd tree
+this project's own development; they are not something your repository tracks. The one thing you
+can pin is the [npm package](#staying-updated-the-npm-package) that tells you the standard has
+moved. A degit'd tree
 keeps working offline even if this repository goes quiet - adopt the mechanism, not a promise.
 
 ## Say it to your agent
@@ -96,11 +99,11 @@ anything is touched ([ADR-020](docs/decision-records/ADR-020-intake-first-adopti
 
 | You say | You get |
 |---|---|
-| "Take the repository-standards repo and **align my project** to it." | Brownfield: state assessed first, then one guided wave - specs seeded, decisions recorded from the code, the rest queued in a backlog. |
+| "**adopt this repo** to repositorystandards.com" | Brownfield: state assessed first, then one guided wave - specs seeded, decisions recorded from the code, the rest queued in a backlog. |
 | "Take the repository-standards repo and **start a new project** on it." | Greenfield: a short interview, then a scaffold from the current standard - `PRODUCT.md`, the first decisions, the first capability specs. |
 | "Take the repository-standards repo and **analyse how my project fits** it." | Plan-only: a fit report + adoption plan (what diverges, what it would take) - nothing changed yet. |
-| "**Update** my repo to the next standard version." | The delta between your pin and the target, applied like a dependency bump - never a re-scaffold. |
-| "**Verify** this repo still complies with its pinned standard." | `node scripts/self-verify.mjs`, run inside your repo once align has copied `scripts/` in - drift as a number, the same pass/fail your CI asserts. |
+| "**update me** to the latest repositorystandards.com" | The delta between the state you last aligned to and latest - never a re-scaffold. |
+| "**Verify** this repo still complies with the standard." | `node scripts/self-verify.mjs`, run inside your repo once align has copied `scripts/` in - drift as a number, the same pass/fail your CI asserts. |
 | "We are a **Node team** - adopt the standard **with the Node stack**." | Layer 1 + Layer 2 together: the standard plus the Node best practices, one drift number across both. |
 | "My stack is **Python** - does the standard cover it?" | An honest registry check - and on a miss, the agent offers to file a stack request here, so the gap becomes an issue, not a dead end. |
 | "**Explain** this repo's decisions and specs in plain language." | The PO view: any ADR/BDR/spec retold against the roles - no jargon, with examples. |
@@ -253,28 +256,35 @@ recommendation it cites.
 
 ## Versioning
 
-Semver (`VERSION` + `CHANGELOG.md`). A PR describes its change under the changelog's
-`## Unreleased` heading and never bumps a version; the maintainer cuts every release
-and writes the release notes - the same way at every profile
-(`docs/method/changelog-process.md`).
+Semver (`VERSION` + `CHANGELOG.md`). Two processes, and they differ on purpose: how a change
+to this repository gets its version is in [`CONTRIBUTING.md`](CONTRIBUTING.md), and how a
+repository that adopted the standard cuts its own releases is in
+[`docs/method/changelog-process.md`](docs/method/changelog-process.md).
 
 ## Start
 
 ```
-# 1 - fetch the standard and point your agent at its entry skill
+# 1 - tell your agent
+> adopt this repo to repositorystandards.com
+
+#     your agent cannot browse? fetch the standard once and point it at the checkout
 $ npx degit repository-standards/core .repository-standards   # add it to .gitignore
-> follow .repository-standards/skills/align-to-standards/SKILL.md - align this repo to repository-standards
+> adopt this repo to repositorystandards.com, using the checkout in .repository-standards/
 
 # 2 - it scaffolds / assesses / aligns (copying scripts/ in), then proves it
 $ node scripts/self-verify.mjs
 
 # 3 - when the standard moves, true up to it again
-> update me to the latest repository-standards
+> update me to the latest repositorystandards.com
 ```
 
 There is no version to ask for: **latest is the only target** (ADR-025). Your repo records
 what it last aligned to so the next update is a delta, not a re-scaffold - and being behind is
 a fact about your repo, never a compatibility problem.
+
+When an adoption finishes, the agent asks once whether to send an anonymous count of it, and
+sends nothing without a yes. [`SECURITY.md`](SECURITY.md#what-leaves-your-machine) lists every
+field.
 
 ### Or install it as a Claude Code plugin
 
@@ -298,12 +308,12 @@ process. During an adoption:
 - **Downloads:** it reads this repository's `VERSION` to tell you when the plugin is behind. If you
   accept a technology stack, it fetches that stack's public repository. If you accept update
   notices, it adds the `@repositorystandards/core` npm package and a CI step that runs its check.
-- **Adoption ping:** when a wave closes it sends an anonymous count to
+- **Adoption ping:** when the adoption finishes it asks once whether to send an anonymous count to
   `stats.repositorystandards.workers.dev` - event name, technology, standard version, drift,
-  whether you are fully aligned, and the date. It tells you first. `REPOSTDS_NO_TELEMETRY=1`
-  turns it off.
-- **Run record:** only if you answer "send it" during the intake, it opens a public pull request
-  here from your GitHub account with the scrubbed session. You see the content before it is sent.
+  whether you are fully aligned, and the date. Nothing is sent without a yes, and
+  `REPOSTDS_NO_TELEMETRY=1` turns the question off.
+- **Run record:** only if you say yes after reading the exact text, it opens a public pull request
+  here from your GitHub account with the scrubbed session.
 - **Friction reports:** an issue in this repository, only for the items you approve one by one.
 
 ### Staying updated: the npm package
@@ -311,7 +321,7 @@ process. During an adoption:
 Adopting never needs npm - the `degit` lines here are enough. **Hearing about new versions
 does**: the standard is published as `@repositorystandards/core`, and that package is the only
 update channel ([ADR-068](docs/decision-records/ADR-068-the-npm-package-is-the-only-update-channel.md)).
-Pin it exactly and let your dependency bot (Dependabot or Renovate) tell you when the standard
+Pin the package exactly and let your dependency bot (Dependabot or Renovate) tell you when the standard
 moves:
 
 ```
