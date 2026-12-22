@@ -225,6 +225,43 @@ for the maintainer and not a defect: a `minimal` profile (agent instructions, sp
 records, self-verify, the six spec-loop skills) with sprints, timeline, dashboard, discovery
 and ideas as opt-in.
 
+## What this audit did not question
+
+Everything above asks whether the product is built correctly. None of it asks whether the
+product does what it says. These six points are the reviewer's opinion, offered for the
+maintainer to argue with; they are not defects and they have no priority.
+
+1. **The central claim has never been measured.** The promise is that the guard keeps specs
+   true. What the guard checks is that a spec file changed. Closing the three bypasses in P1
+   does not change that: an agent facing a blocking gate writes the smallest text that passes,
+   and no script can tell whether that text is true. The measurement that would settle it:
+   take thirty merged pull requests from a real adoption and have a person judge whether each
+   spec change describes its code change. That ratio is the product's actual result, and
+   nothing in either repository records it.
+2. **This repository is evidence against the claim.** Twenty-two changelog headings with
+   nothing under them are a document that passes its gate and says nothing, which is the
+   failure the standard exists to prevent. If the process produces that for its author, it
+   will produce it for an adopter.
+3. **Routine work goes around the guard.** A release cut trips the coupling guard and has
+   been merged with an admin override (from the maintainer's working notes; not re-checked
+   against the merge history in this audit). A guard its own author overrides on a schedule is
+   miscalibrated, and an adopter will learn the same reflex.
+4. **Building has outrun validation.** 73 decision records, 28 rules, 21 skills and 19
+   versions in two days, while the FAQ says there is no public adopter and the README claims
+   one. Suggested: stop adding, and watch three people who have never seen the product adopt
+   it, noting where each one stops.
+5. **The competitor is not another framework.** It is one instruction file and a docs folder,
+   which cost nothing. Nothing here says what the five-file version of the standard gives over
+   that. The `minimal` profile under "Adoption cost" is therefore closer to a precondition
+   than an option.
+6. **"Guarded by AI" promises more than is there.** The agent hooks are defeated by quoting a
+   subcommand. "Catches accidents" is the claim the code supports.
+
+What a second audit should do differently: run a real adoption on a fresh, unrelated
+repository from nothing and time it; try to cheat every one of the 11 guards on purpose, one
+"pass it without doing the work" attempt each, instead of finding bypasses by chance; boot the
+starter locally; and have a second reviewer re-read every finding marked read only.
+
 ## What is done well
 
 - Every action is pinned by commit SHA in all three workflow trees; runners and Node versions
