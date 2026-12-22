@@ -12,7 +12,8 @@ spec honest. Honest scope - only part of this is mechanical; the rest needs an A
   the method reads as "this is settled", and nothing read or wrote it: `ready-to-develop`
   sat on specs whose gate fails with every other guard green. `spec-reconcile` owns writing
   it; this owns proving it. A gate that cannot be run is not a gate that passed, so that
-  case fails too.
+  case fails too. The first word is what counts, in any letter case: `Live (since May)`
+  claims what `live` does.
 - **Structure lint (shipped):** no ticket-numbered spec paths - `specs/<capability>/`,
   never `specs/NNN-feature/` or `specs/<cap>/NNN-*` (a common leak from upstream
   Spec Kit's native specify). Shipped as `spec-structure.mjs`, runs standalone (no
@@ -21,14 +22,25 @@ spec honest. Honest scope - only part of this is mechanical; the rest needs an A
   each with something under the heading - the template marked them REQUIRED and nothing
   read the template, so a buildable spec shipped without its contracts and they were
   retrofitted by hand months later. A section that genuinely does not apply keeps its
-  heading and says so; `behavioral` remains the escape hatch (R9), and a spec declaring
-  no tier at all is warned about rather than blocked. Link resolution stays a lighter
-  follow-on, not yet mechanical.
+  heading and says so; `behavioral` remains the escape hatch (R9), a value that is
+  neither tier (`tbd`) fails, and a spec declaring no tier at all is warned about rather
+  than blocked. A change that takes a capability's `spec.md` away and keeps the rest of its
+  directory fails too - under another name most of these checks do not read it. Link
+  resolution stays a lighter follow-on, not yet mechanical.
 - **Coupling guard (the key one):** if a PR changes code in a capability's domain
   but does **not** touch that capability's spec, block (or warn) - "you changed
   `<capability>` code without touching `specs/<capability>/`; update it or state
   why not." This makes source-of-truth rule 5 (same-PR spec coupling) mechanical. It cannot prove
-  the spec is correct - it forces the author to touch the spec or acknowledge.
+  the spec is correct - it forces the author to touch the spec or acknowledge. Three things
+  it does not take for an update or a release:
+  - **Only the spec counts** - changed words in `spec.md`, or in a named sub-spec that was
+    already there. Not `plan.md` or other scaffolding, a new file beside the spec, a
+    deletion, or whitespace.
+  - **A moved file is asked about at both ends** - by the capability it left and by the one
+    it joined.
+  - **The map cannot excuse the change that edits it.** A changed file the map claimed on
+    the base, and that no capability claims any more, is still held to the capability that
+    had it. Handing it to another capability is fine: that one's spec answers for it.
 - **Map audit (same guard):** the map is what makes the coupling guard mean anything,
   and it can rot in four ways - each of them silent, which is why all four are checked
   by `spec-guard.mjs --audit`, full-tree in CI rather than on the diff. Full-tree means
@@ -55,7 +67,8 @@ spec honest. Honest scope - only part of this is mechanical; the rest needs an A
 - **Clarify gate (standard ADR-010; field-proven in production, 2026-07):** a spec may not reach
   plan / tasks / the tracker mirror unless **all four** hold - it has a `## Clarifications`
   section; **zero** open markers of the `[NEEDS ...` family - CLARIFICATION, DECISION,
-  INPUT and ASSET alike, which is what the gate script counts, so a missing decision blocks
+  INPUT and ASSET alike, which is what the gate script counts (a bare marker name in a code
+  span is a mention, not a gap), so a missing decision blocks
   planning exactly like an open question; **nothing merely shaped like a marker** (a
   translated family name, an invented type - a gap the gate cannot read has to fail, not
   pass); and a `## Open questions` section that **says there are none**. That last one is
