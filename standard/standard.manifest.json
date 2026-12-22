@@ -624,7 +624,7 @@
     },
     {
       "path": ".claude/hooks/elicitation-guard.mjs",
-      "purpose": "refuses a write to a gated artifact until that point's question actually fired - read from the transcript structurally, so prose about having asked does not count",
+      "purpose": "refuses a write to a gated artifact until that point's question was actually answered - read from the transcript structurally, so prose about having asked does not count",
       "adapt": "copy",
       "required": true,
       "profile": "core",

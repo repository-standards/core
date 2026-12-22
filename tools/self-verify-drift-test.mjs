@@ -76,7 +76,7 @@ const fixture = () => {
 // there, and every case here would then be measuring that finding rather than its own.
 function answeredProvenance(dir) {
   const points = JSON.parse(readFileSync(join(dir, ".claude/elicitation/points.json"), "utf8")).points || [];
-  const rows = points.map((p) => `| \`${p.id}\` | human | fixture | 2026-08-19 | docs/x.md | - |`).join("\n");
+  const rows = points.map((p) => `| \`${p.id}\` | human | fixture | 2026-08-19 | docs/adoption-provenance.md | - |`).join("\n");
   writeFileSync(
     join(dir, "docs/adoption-provenance.md"),
     `# Adoption provenance\n\n| Point | State | Answered by | When | Landed in | Backlog row |\n|---|---|---|---|---|---|\n${rows}\n\n## Questions this run asked that no point declares\n`,
