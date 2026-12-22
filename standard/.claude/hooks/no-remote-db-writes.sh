@@ -231,10 +231,26 @@ client_targets() { # client_targets <client> - reads words[]
 }
 # True when a target is a value nobody can read from here, or names a host that is not this one.
 # A variable named for a database rather than a connection (`-d "$POSTGRES_DB"`) is only a name.
+variable_is_local() { # variable_is_local <NAME> - true when every place NAME is set names this machine
+  local value source found=0
+  [[ "$1" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || return 1
+  while IFS=$'\t' read -r value source; do
+    [ -n "${value}" ] || continue
+    found=1
+    host_is_remote "$(host_of DATABASE_URL "${value}")" && return 1
+  done <<VALUES
+$(runner_values "$1" "${segment}")
+VALUES
+  [ "${found}" = 1 ]
+}
 target_is_remote() { # target_is_remote <client> <target>
+  local name
   if [[ "$2" == *"${DYN}"* ]]; then
-    ! printf '%s' "${2#"${DYN}"}" | grep -qiE '^(PGDATABASE|POSTGRES_DB|[A-Z_]*(DB|DATABASE)_?NAME)$'
-    return
+    name="${2#"${DYN}"}"
+    printf '%s' "${name}" | grep -qiE '^(PGDATABASE|POSTGRES_DB|[A-Z_]*(DB|DATABASE)_?NAME)$' && return 1
+    # A variable the repo's own env files or the environment set to this machine is local work.
+    variable_is_local "${name}" && return 1
+    return 0
   fi
   case "$1" in mongosh|mongo) ;; *) return 1 ;; esac
   case "$2" in
@@ -375,7 +391,17 @@ TARGETS
 ${code_hosts}
 HOSTS
     elif [ -z "${urls}" ] && ! printf '%s' "${segment}" | grep -qE 'sqlite:'; then
+      # The usual shape is a connection read from the environment: judge the variables it names.
+      code_vars="$(printf '%s' "${segment}" \
+        | grep -oE "(process\.env\.|process\.env\[[\"']|environ(\.get\()?[\[(]?[\"']|getenv\([\"'])[A-Za-z_][A-Za-z0-9_]*" \
+        | grep -oE '[A-Za-z_][A-Za-z0-9_]*$' | sort -u || true)"
       remote=1
+      if [ -n "${code_vars}" ]; then
+        remote=0
+        while IFS= read -r name; do variable_is_local "${name}" || remote=1; done <<VARS
+${code_vars}
+VARS
+      fi
     fi
     printf '%s' "${segment}" | grep -qE "${MONGO_WRITE_RE}|${CODE_REDIS_WRITE_RE}" && write=1
   fi
