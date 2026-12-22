@@ -47,6 +47,12 @@ column set, not part of R15's mandated shape - `standard/scripts/generate-dashbo
 as optional and defaults any row without one to `task`, so an adopter's unmodified
 `backlog.md` renders exactly as it does today.
 
+## Epic: Full audit 2026-12-22 - a human reads it before anything is acted on
+
+| id | type | title | why | DoD | status |
+|----|------|-------|-----|-----|--------|
+| AUDIT-1 | task | A human reviews the full audit of both repositories | An audit of `core` 1.1.0 and `node` 0.4.0 found no critical hole but 13 findings to fix before promoting further: three reproduced ways to get a false `OK` out of the shipped guards, a publish path that does not wait for the gates, an unclaimed npm name in the documented command, and public claims (telemetry, versioning, adopters) that contradict each other. The findings were produced by agents and only partly re-verified, so none of them is acted on until a person has read them. Full report: [`2026-12-22-full-audit`](docs/audits/2026-12-22-full-audit.md) | the maintainer has read the report, and every P1 and P2 finding is fixed, filed as its own row here, or rejected with a one-line reason written into the report; the report's status line says so | todo |
+
 ## Epic: Layer 2 - Node/TS stack
 
 | id | type | title | why | DoD | status |
