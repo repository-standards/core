@@ -77,7 +77,9 @@ const ROOT = (LEDGER.endsWith(SUFFIX) ? LEDGER.slice(0, -SUFFIX.length) : "").re
 const at = (rel) => (ROOT === "." ? rel : `${ROOT}/${rel}`);
 
 // Directories no repo wants walked, and a cap so a monorepo cannot turn a guard into a wait.
-const SKIP = new Set([".git", "node_modules", ".next", "dist", "build", "coverage", "vendor", "target", ".venv"]);
+// `.repository-standards` is where the adoption docs put the checkout of the standard: its
+// specs and records are the standard's own, and their markers name rows in its backlog.
+const SKIP = new Set([".git", ".repository-standards", "node_modules", ".next", "dist", "build", "coverage", "vendor", "target", ".venv"]);
 const WALK_CAP = 50000;
 
 function tracked() {

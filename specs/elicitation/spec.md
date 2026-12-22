@@ -413,6 +413,8 @@ it as the known gap rather than claiming coverage.
 - GIVEN the shipped elicitation README's own two illustrative marker blocks THEN they are not
   read as live markers - scaffolding is skipped, so an adopter who has not touched the file is
   never failed by it.
+- GIVEN a checkout of the standard unpacked in `.repository-standards/`, where the adoption docs
+  put it, THEN nothing inside it is read: its markers name rows in the standard's own backlog.
 - GIVEN a marker quoted inside a fenced code block THEN it is not read as a live marker: the
   marker is read through the same `scripts/lib/needs-review.mjs` that `self-verify` counts with,
   and a fence holds an example of one.
