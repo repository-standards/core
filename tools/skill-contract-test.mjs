@@ -16,6 +16,14 @@ const flat = (path) => readFileSync(join(process.cwd(), path), "utf8").replace(/
 const skill = (name) => `standard/.claude/skills/${name}/SKILL.md`;
 const SPECIFY = skill("spec-specify");
 
+// Read from the workflow, so a check added there fails here until the skill runs it too.
+const shippedChecks = () => {
+  const workflow = readFileSync(join(process.cwd(), "standard/.github/workflows/spec-guard.yml"), "utf8");
+  const found = [...workflow.matchAll(/node scripts\/([a-z-]+)\.mjs[^\n]*--block/g)].map((m) => m[1]);
+  if (!found.length) throw new Error("no blocking check found in the shipped workflow");
+  return [...new Set(found)];
+};
+
 const CASES = [
   {
     name: "specify stops on a matched capability and hands it to spec-update",
@@ -63,6 +71,17 @@ const CASES = [
     file: "skills/align-to-standards/onboard.md",
     has: [/`## Clarifications` section too/, /not a line under `## Open questions`/],
     lacks: [/goes in the spec's \*\*Open questions\*\*/],
+  },
+  {
+    name: "pre-pr-review squashes without opening an editor",
+    file: skill("pre-pr-review"),
+    has: [/GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash/],
+    lacks: [/\(`git rebase -i origin\/main`\)/],
+  },
+  {
+    name: "pre-pr-review runs every check the shipped pull request workflow blocks on",
+    file: skill("pre-pr-review"),
+    has: shippedChecks().map((script) => new RegExp(`node scripts/${script}\\.mjs --(?:base \\S+|audit) --block`)),
   },
   ...[["spec-clarify", "/spec-plan"], ["spec-plan", "/spec-tasks"], ["spec-tasks", "/spec-implement"], ["spec-implement", "/spec-reconcile"], ["spec-reconcile", "pre-pr-review"]].map(
     ([from, to]) => ({ name: `${from} names ${to} as the next step`, file: skill(from), has: [new RegExp(`\\*\\*Next:\\*\\*[^\\n]{0,40}\`${to}\``)] }),
