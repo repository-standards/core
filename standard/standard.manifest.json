@@ -352,7 +352,7 @@
         "lib.sh": "b5ed5d5541bd060bc9192f42f1dc9830186e779701e0539ead515b392182f6ed",
         "no-ci-secret-writes.sh": "8ea8c96b08fbb9973707cdf8bcb0c79de5916762338e35d742bee7a7cad5c31a",
         "no-force-push.sh": "2e063aee500cee828f3ee3152fa4ac2a9c3e2b68278f5e1969187480dd4eb979",
-        "no-remote-db-writes.sh": "c755a7c1a794c0b3a258c8ca0ea3f3a713f9b7b8b770e04c749de232ae400e2a"
+        "no-remote-db-writes.sh": "e947c340d92750552b4e98905bb9b193d60ca8663b0308c8a8f970b90ccbefbc"
       }
     },
     {
@@ -363,7 +363,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R19",
-      "sha256": "0a3378069feea17efdac31f9558b4aa34c15aa4530092ca94e69117b3ef5f152"
+      "sha256": "0c71d7b02faf49eb25278926888800bb5420253eeec57bf60538be7e393f95ea"
     },
     {
       "path": "docs/PRINCIPLES.md",

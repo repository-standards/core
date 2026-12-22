@@ -345,6 +345,22 @@ else
   runner - - DENY  'docker compose exec app pnpm migrate'
   runner - - allow 'pnpm migrate:status'
 
+# A client or inline code handed a variable: the repo's env files and the environment say where
+# it points. Local is local work; remote, mixed or unset stays denied.
+echo "== remote-database write guard: a variable resolved through the env files"
+runner url-local.env - allow 'psql "$DATABASE_URL" -c "DELETE FROM users"'
+runner url-local.env - allow 'psql "$DATABASE_URL" -f migration.sql'
+runner url-local.env - allow 'psql "$DATABASE_URL" < dump.sql'
+runner url.env - DENY  'psql "$DATABASE_URL" -c "DELETE FROM users"'
+runner "url-local.env url.env" - DENY  'psql "$DATABASE_URL" -c "DELETE FROM users"'
+runner - - DENY  'psql "$DATABASE_URL" -c "DELETE FROM users"'
+runner url-local.env - DENY  'psql "$OTHER_URL" -c "DELETE FROM users"'
+runner - DATABASE_URL=postgres://u:p@localhost/app allow 'psql "$DATABASE_URL" -c "DELETE FROM users"'
+runner - DATABASE_URL=postgres://u:p@prod.example.com/app DENY  'psql "$DATABASE_URL" -c "DELETE FROM users"'
+runner url-local.env - allow "node -e \"const {Client}=require('pg'); const c=new Client(process.env.DATABASE_URL); c.query('DELETE FROM users')\""
+runner url.env - DENY  "node -e \"const {Client}=require('pg'); const c=new Client(process.env.DATABASE_URL); c.query('DELETE FROM users')\""
+runner url-local.env - allow $'python3 - <<EOF\nimport psycopg2, os\npsycopg2.connect(os.environ[\'DATABASE_URL\']).cursor().execute(\'DROP TABLE x\')\nEOF'
+
   rm -f "${ENVDIR}"/*.env
   rmdir "${ENVDIR}"
 fi
@@ -455,6 +471,7 @@ runner - - allow 'npx eslint scripts/seed.js'
 runner - - DENY  'DATABASE_URL=postgres://u:p@prod.example.com/app npx prisma migrate deploy'
 runner - - allow 'DATABASE_URL=postgres://u:p@localhost/app npx prisma migrate dev'
 runner - - DENY  'env DATABASE_URL=postgres://u:p@prod.example.com/app dbmate up'
+
 
 echo "== force-push guard: malformed payload fails closed"
 assert "force-push guard denies a payload that does not parse as JSON" \
