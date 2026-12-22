@@ -201,10 +201,10 @@ it says.
    now, as the intake round does, before assembling anything. Under **send it**,
    `record-run` assembles the full run, scrubs it, shows all of it and asks once
    whether to publish it, because a pull request is public the moment it opens
-   (ADR-074). Nothing here is per item (ADR-061), and a no at either point costs the
+   (ADR-075). Nothing here is per item (ADR-061), and a no at either point costs the
    user nothing.
 
-9. **Offer the adoption ping, once per adoption (ADR-047, ADR-074).** Not at every wave: only
+9. **Offer the adoption ping, once per adoption (ADR-047, ADR-075).** Not at every wave: only
    at the close where drift reaches 0, or where the user says the adoption stops here. Skip it,
    without asking, when `REPOSTDS_NO_TELEMETRY` is set or when the **Re-entry log** in
    `docs/adoption-intake.md` already carries an `adoption ping:` line. Otherwise fill in the

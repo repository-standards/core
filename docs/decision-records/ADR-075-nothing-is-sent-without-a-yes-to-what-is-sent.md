@@ -1,4 +1,4 @@
-# ADR-074: Nothing is sent without a yes to what is sent
+# ADR-075: Nothing is sent without a yes to what is sent
 
 | | |
 | --- | --- |

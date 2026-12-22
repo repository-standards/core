@@ -78,7 +78,7 @@ it.
    inside a sentence the user typed, or inside a reply the agent wrote, needs a human read,
    and step 4 is where the person gets one, before anything is public.
 
-4. **Show all of it, then ask, then send (ADR-074).** Print exactly what would become public:
+4. **Show all of it, then ask, then send (ADR-075).** Print exactly what would become public:
    the `prompts.md` rows and the `runs/*.json` content, whole and never summarised, plus the
    branch name, the commit subject and the pull request title and body. Say plainly what
    sending means:

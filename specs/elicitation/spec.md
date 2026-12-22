@@ -162,7 +162,7 @@ cross-references what a marker names.
 ### Session 2026-12-22
 
 - Q: Does the `adopt.evidence` yes still cover publishing the record, with the pull request as the
-  review (session 2026-09-16)? A: No (ADR-074). A public pull request is readable the moment it
+  review (session 2026-09-16)? A: No (ADR-075). A public pull request is readable the moment it
   opens and stays readable after it is closed, so it cannot be the review. The point still decides
   whether a record is assembled, with the same two answers and the same recommended default.
   `record-run` then shows the exact text and asks once before publishing. That question is not a

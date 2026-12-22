@@ -1,5 +1,5 @@
 ---
-status: Accepted, revised by ADR-074 (one question before publishing; the pull request is not the review)
+status: Accepted, revised by ADR-075 (one question before publishing; the pull request is not the review)
 date: 2026-09-16
 ---
 
