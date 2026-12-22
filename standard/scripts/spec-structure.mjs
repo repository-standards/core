@@ -520,6 +520,19 @@ for (const f of files.filter(isCapSpec)) {
   else if (problems.length) storyBroken.push({ file: f, problems });
 }
 
+// --- check 6b: a change does not take a capability's spec.md away and keep the rest -----
+// Renamed to `overview.md` it reads as a sub-spec, exempt from the tier and job-story checks;
+// renamed to `spec.template.md` it is not read at all. Only a diff can tell that from a
+// directory that never had the file, so a full-tree run has no opinion. A directory removed or
+// renamed whole leaves nothing tracked behind it and is not this.
+const specGone =
+  staged || base
+    ? sh(`${GIT} diff ${staged ? "--cached" : ""} --name-only --no-renames --diff-filter=D ${staged ? "" : `${base}...HEAD`} -- specs`)
+        .split("\n")
+        .filter((f) => /^specs\/[^/]+\/spec\.md$/.test(f))
+        .filter((f) => sh(`${GIT} ls-files -- specs`).split("\n").some((t) => t.startsWith(f.replace(/spec\.md$/, ""))))
+    : [];
+
 // --- check 7 (warn only): committed engine scaffolding - ephemeral by rule -------
 // plan.md/tasks.md are working scaffolds the engine writes and the close removes.
 // Full-tree mode only (mid-work diffs legitimately carry them); never a violation.
@@ -625,6 +638,7 @@ if (
   duplicated.length === 0 &&
   thin.length === 0 &&
   badTier.length === 0 &&
+  specGone.length === 0 &&
   storyless.length === 0 &&
   storyBroken.length === 0 &&
   !rosterMissing &&
@@ -681,6 +695,13 @@ if (badTier.length) {
   console.error("\nspec-structure: capability specs whose `**Spec tier:**` is not a tier (R9):");
   for (const { file, tier } of badTier) console.error(`  - ${file}   says "${tier}"`);
   console.error("\nThe tiers are `buildable` and `behavioral`. Anything else would hold the spec to neither.");
+}
+
+if (specGone.length) {
+  console.error("\nspec-structure: capability directories this change leaves without their spec.md:");
+  for (const f of specGone) console.error(`  - ${f}`);
+  console.error("\nThe capability's spec is `spec.md`; under any other name most of these checks do not read it.");
+  console.error("Keep the name, or remove the directory if the capability is gone.");
 }
 
 if (storyless.length) {

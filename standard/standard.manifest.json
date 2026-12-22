@@ -160,7 +160,7 @@
       "profile": "core",
       "since": "0.3.0",
       "rule": "R16",
-      "sha256": "ee171a8f1df68ae2dd1aa33644f227ca88d807eb827358a074527b7056a70695"
+      "sha256": "7a879de0730c5368145fe39a08de2ce27419cf73495e90aa4d9d0a31125394fc"
     },
     {
       "path": "scripts/facts-check.mjs",
