@@ -350,7 +350,7 @@
         "elicitation-guard.mjs": "1c432cf74c5ebc48df83a30a792258da2883a5d9ff990447da0e4f9350230af0",
         "guards.sh": "e2cb07f370a7875f10f3f5eef5529fe6be1ab85b7ccf52027dffac564d9b188e",
         "lib.sh": "ab343671c80fce4771ec37bef50a41ca90a1011b40780382443427a9d167d4a6",
-        "no-ci-secret-writes.sh": "7170c2b57a1876c3a189e5be8fab115f47397c2589f5d68d4d5aae0113430467",
+        "no-ci-secret-writes.sh": "8ea8c96b08fbb9973707cdf8bcb0c79de5916762338e35d742bee7a7cad5c31a",
         "no-force-push.sh": "2e063aee500cee828f3ee3152fa4ac2a9c3e2b68278f5e1969187480dd4eb979",
         "no-remote-db-writes.sh": "78539ee38c79644103b0dd3315e838fecc5e019561fe43cee9b1b76e5d260185"
       }
@@ -363,7 +363,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R19",
-      "sha256": "11b40ac7ca1d3f3cf932764a327fe1ad0e03aa1206dabee577b01709a1c88ddb"
+      "sha256": "829c90fa4fade74c659efb18cc0414ec3034fbb0bbd08831b9eef75f556f7017"
     },
     {
       "path": "docs/PRINCIPLES.md",
