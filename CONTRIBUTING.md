@@ -155,10 +155,10 @@ inside, is worth more than anything the maintainer can write.
   it never ships into the adopted tree) - it assembles the session that just
   happened as one record, the full run (what you typed, what the agent replied,
   which tools ran in what order) with paths, identity and the repository's name
-  scrubbed out, and acts on the answer you already gave when the session asked at
-  intake: send it, as a pull request from your own account that you can still edit
-  or close, or send nothing. Nothing here is asked a second time once that choice
-  is made. **A failed or abandoned run is more valuable evidence than a clean
+  scrubbed out. If you said yes at intake, it shows you the exact text and asks
+  once more before anything is published (ADR-075): a public pull request is
+  readable the moment it opens, so the yes that counts is the one given to the
+  text. It goes out as a pull request from your own account, or not at all. **A failed or abandoned run is more valuable evidence than a clean
   one** - report it too.
 - **Report by hand.** Ran into something odd, or want to send a session `record-run`
   never got to close? [`docs/validation/human-prompting/reporting.md`](docs/validation/human-prompting/reporting.md)

@@ -4,10 +4,10 @@ You typed something, the standard did not do the right thing, and you want that 
 happening to the next person. This page says exactly what to send.
 
 **If an agent just ran `align-to-standards` for you, it already asked at intake whether to do this** - the
-`record-run` skill assembles the full session, anonymised, and acts on the answer you already
-gave at intake: sends it as a pull request from your own account, or does not fire at all.
-The pull request is yours to edit or close, so read it there instead of doing the extraction
-below by hand. This page is for everything else: a session `record-run` never got to close,
+`record-run` skill assembles the full session, anonymised. If you said yes at intake, it shows
+you the exact text and asks before publishing it as a pull request from your own account
+(ADR-075); with a no at either point nothing is sent. Read the text there instead of doing the
+extraction below by hand. This page is for everything else: a session `record-run` never got to close,
 or a report you would rather write yourself.
 
 **Every report earns a permanent row** in [`prompts.md`](prompts.md), and it keeps that row
