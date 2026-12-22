@@ -172,6 +172,10 @@ the second is the one that gets forgotten:
   stops protecting and nothing says so. `bash scripts/verifyAgentGuards.sh` exists for exactly
   that reason - run it after any change under `.claude/hooks/`.
 
+They are a tripwire for an honest mistake, not a security boundary: they judge the command
+line alone, so a script that does the same thing inside is not seen. Branch protection and
+database credentials are what actually hold.
+
 A guard that blocks legitimate work gets disabled, and a disabled guard protects nothing, so
 anything slow, anything needing the network to decide, and anything prone to a false refusal
 does not belong there.
