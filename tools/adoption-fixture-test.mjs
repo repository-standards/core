@@ -78,21 +78,18 @@ function copyPayload(repo) {
   return copied;
 }
 
-// One AskUserQuestion turn per point, in the shape the guard reads structurally: the call
-// names the point in metadata.source. Nothing here says what was answered, because the guard
-// checks that the question was put, not what came back.
+// One answered AskUserQuestion per point, in the shape the guard reads structurally: the call
+// names the point in metadata.source, and its result carries the answer.
 const transcript = (dir, name, ids) => {
   const path = join(dir, `${name}.jsonl`);
-  writeFileSync(path, `${JSON.stringify({
-    message: {
-      role: "assistant",
-      content: ids.map((id) => ({
-        type: "tool_use",
-        name: "AskUserQuestion",
-        input: { metadata: { source: id }, questions: [{ header: "asked", question: "?" }] },
-      })),
-    },
-  })}\n`);
+  const entries = [
+    { role: "assistant", content: ids.map((id) => ({
+      type: "tool_use", id, name: "AskUserQuestion",
+      input: { metadata: { source: id }, questions: [{ header: "asked", question: "?" }] },
+    })) },
+    { role: "user", content: ids.map((id) => ({ type: "tool_result", tool_use_id: id, content: 'The user answered: "?"="yes"' })) },
+  ];
+  writeFileSync(path, entries.map((message) => `${JSON.stringify({ message })}\n`).join(""));
   return path;
 };
 
