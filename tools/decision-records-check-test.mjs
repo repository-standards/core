@@ -327,6 +327,53 @@ check("a superseded record needs no signal - there is nothing left to reopen", {
   code: 0,
 });
 
+check("the word Superseded alone does not exempt a record", {
+  files: {
+    "docs/decision-records/adr/README.md": adrReadme(row("001", "ADR-001-first.md", "Superseded")),
+    "docs/decision-records/adr/ADR-001-first.md": "# ADR-001\n\n| | |\n| --- | --- |\n| **Status** | Superseded |\n",
+  },
+  code: 1,
+  expect: ["does not say by what"],
+});
+
+check("a successor named in the body is enough", {
+  files: {
+    "docs/decision-records/adr/README.md": adrReadme(row("001", "ADR-001-first.md", "Superseded")),
+    "docs/decision-records/adr/ADR-001-first.md":
+      "# ADR-001\n\n| | |\n| --- | --- |\n| **Status** | Superseded |\n\nSuperseded by [the gateway record](ADR-002-gateway.md).\n",
+  },
+  code: 0,
+});
+
+for (const name of ["adr-001-db.md", "ADR_001_db.md", "ADR-001.md", "001-db.md"]) {
+  check(`a record named ${name} is reported, not invisible`, {
+    files: {
+      "docs/decision-records/adr/README.md": adrReadme("| - | (none yet) | - |"),
+      [`docs/decision-records/adr/${name}`]: "# A decision nobody checked\n",
+    },
+    code: 1,
+    expect: ["whose name no check reads", name],
+  });
+}
+
+check("templates and other documents beside the records are not records", {
+  files: {
+    "docs/decision-records/adr/README.md": adrReadme("| - | (none yet) | - |"),
+    "docs/decision-records/adr/_template.md": "# ADR-000\n",
+    "docs/decision-records/adr/how-we-decide.md": "# How we decide\n",
+  },
+  code: 0,
+});
+
+check("a placeholder is not a reopening signal", {
+  files: {
+    "docs/decision-records/adr/README.md": adrReadme(row("001", "ADR-001-first.md")),
+    "docs/decision-records/adr/ADR-001-first.md": rec("# ADR-001", { revisit: "TBD." }),
+  },
+  code: 1,
+  expect: ["answers `## Revisit when` with the placeholder"],
+});
+
 // "Accepted (2026-07-22) - supersedes ADR-013" still binds. Matching the word anywhere in the
 // status would have exempted the record that does the superseding along with the one superseded.
 check("an accepted record that supersedes another one still needs its own signal", {
