@@ -403,7 +403,7 @@ this point). Neither answer may be inferred or stubbed: consent an agent supplie
 and `allowed_provenance` stays `human` alone - recommending an answer is not the same as choosing
 it for the person. There is no third answer (ADR-062): not a prompts-only record, not a named one,
 and not one parked for a later review. What this yes covers is
-assembling the record. `record-run` shows the exact text and asks before publishing it (ADR-074),
+assembling the record. `record-run` shows the exact text and asks before publishing it (ADR-075),
 because the text does not exist yet when this question is answered. Anonymisation is not an
 option because it is not optional: `record-run` scrubs paths, identity and the repository's name
 from every record it assembles.
@@ -412,7 +412,7 @@ The answer governs step 8 at the close and nothing else, and it governs the whol
 under **send it**, `record-run` assembles, scrubs, shows the whole record and asks one publish
 question - never one yes/no per item, the pattern ADR-061 replaced. Under **send nothing**,
 `record-run` does not fire. The adoption ping is not on this list: it carries no session content
-and step 9 asks about it separately, once per adoption (ADR-074). `REPOSTDS_NO_TELEMETRY` turns
+and step 9 asks about it separately, once per adoption (ADR-075). `REPOSTDS_NO_TELEMETRY` turns
 off the question and the ping.
 
 Records to `docs/adoption-provenance.md`: the `adopt.evidence` row takes the state, who answered,
