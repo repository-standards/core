@@ -18,12 +18,18 @@ asks for the spec whenever the code moved.
   is not silently unguarded.
 - `--block` makes a violation exit non-zero. Without it the guard only warns.
 
+What counts as an update is a change to the words of `spec.md`, or of a named sub-spec the
+capability already had. A `plan.md`, a new file beside the spec, a deletion or a blank line
+does not. A file moved from one capability to another needs both specs. And narrowing the map
+in the same change as the code it covered does not release that code: the capability that had
+it still has to say in its spec where the behaviour went.
+
 A map entry can be narrower than a glob: `{"glob": "...", "couples": "shape"}` fires only
 when a JSON file's keys change, not its values, and a glob starting with `!` excludes paths.
 
 ## What it is not for
 
-Proving the spec is right. Touching the spec file satisfies the guard; whether the new text
+Proving the spec is right. Any change to the spec's words satisfies the guard; whether the new text
 is true is still a reviewer's call.
 
 ## Decisions behind it

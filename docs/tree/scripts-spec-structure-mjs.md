@@ -13,8 +13,12 @@ the shape:
 - Specs are named by capability - `specs/<capability>/spec.md` - never by ticket number.
 - `**Serves:**` names a role from the roster. A roster the guard cannot read is reported,
   not treated as one that allows everything.
-- A spec claiming `ready-to-develop` or `live` must pass the clarify gate.
-- A spec declaring the buildable tier carries the sections that make it buildable.
+- A spec claiming `ready-to-develop` or `live`, in any letter case, must pass the clarify
+  gate.
+- A spec declaring the buildable tier carries the sections that make it buildable. A tier
+  that is neither `buildable` nor `behavioral` fails.
+- A change does not rename or delete a capability's `spec.md` and keep the rest of its
+  directory.
 - A spec carries 1-3 job stories, each with a GIVEN/WHEN/THEN scenario that names its
   acceptance criterion.
 - A section heading appears once.
