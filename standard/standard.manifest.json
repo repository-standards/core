@@ -199,7 +199,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R24",
-      "sha256": "4b0b30b774f507804e49b76c55b76430b1f08d464ec1520d665d98782f1c3c66"
+      "sha256": "8b30d082cdc3bad605478c8e75f374069f381005a3ed4d580b2005075c1cb468"
     },
     {
       "path": "scripts/decision-records-check.mjs",

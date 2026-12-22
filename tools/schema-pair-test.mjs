@@ -69,6 +69,7 @@ const CASES = [
     },
   },
   { name: "a schema file naming no counterpart fails", fails: true, says: "names no counterpart", files: { "database/schema/bookings.sql": DDL.split("\n").slice(1).join("\n") } },
+  { name: "a schema file paired with itself fails", fails: true, says: "names itself", files: { "database/schema/bookings.sql": DDL.replace("src/db/schema.ts", "database/schema/bookings.sql") } },
   { name: "a counterpart that does not exist fails", fails: true, says: "does not exist", files: { "database/schema/bookings.sql": DDL.replace("src/db/schema.ts", "src/db/gone.ts") } },
   { name: "a pair declared on one side only fails", fails: true, says: "does not name", files: { "src/db/schema.ts": TWIN.split("\n").slice(1).join("\n") } },
   { name: "no database means nothing to check", fails: false, says: "skipping", files: {}, drop: ["database/schema/bookings.sql"] },

@@ -198,6 +198,10 @@ for (const sqlPath of sqlFiles) {
     fail(`${sqlPath} names no counterpart - add a "pair: <path>" comment (R24)`);
     continue;
   }
+  if (normalize(twinPath) === normalize(sqlPath)) {
+    fail(`${sqlPath} names itself as its counterpart - point it at the typed definition the code reads`);
+    continue;
+  }
   if (!existsSync(twinPath)) {
     fail(`${sqlPath} names ${twinPath}, which does not exist`);
     continue;
