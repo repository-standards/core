@@ -745,6 +745,71 @@ const CASES = [
       write("specs/rates/spec.md", "# Rates\n");
     }),
   },
+
+  // The map is edited in the change it judges.
+  {
+    name: "an exclusion and an $unclaimed entry added beside the edit they cover do not release it",
+    fires: true,
+    says: "stopped claiming code in the same change",
+    ...onBranch(() => {
+      write("specs/capability-map.json", json({ ...MAP, payments: ["**/payment/**", "!payment/index.ts", "shared/**/payment*"], $unclaimed: [...UNCLAIMED, "payment/index.ts"] }));
+      editCapture();
+    }),
+  },
+  {
+    name: "the same exclusion is caught in the working tree, before a commit",
+    fires: true,
+    says: "stopped claiming code in the same change",
+    act: () => {
+      write("specs/capability-map.json", json({ ...MAP, payments: ["**/payment/**", "!payment/index.ts", "shared/**/payment*"] }));
+      editCapture();
+    },
+  },
+  {
+    name: "a glob repointed beside the edit it used to cover does not release it",
+    fires: true,
+    says: "payment/index.ts",
+    ...onBranch(() => {
+      write("specs/capability-map.json", json({ ...MAP, payments: ["shared/**/payment*"] }));
+      editCapture();
+    }),
+  },
+  {
+    name: "the same narrowing passes once the spec says where the behaviour went",
+    fires: false,
+    ...onBranch(() => {
+      write("specs/capability-map.json", json({ ...MAP, payments: ["**/payment/**", "!payment/index.ts", "shared/**/payment*"] }));
+      editCapture();
+      write("specs/payments/spec.md", "# Payments\n\nCapture is build tooling now.\n");
+    }),
+  },
+  {
+    name: "narrowing the map without touching the code it covers passes",
+    fires: false,
+    ...onBranch(() => write("specs/capability-map.json", json({ ...MAP, payments: ["**/payment/**", "!payment/index.ts", "shared/**/payment*"] }))),
+  },
+  {
+    name: "an exclusion already on the base branch holds",
+    fires: false,
+    ...onBranch(editCapture, () => write("specs/capability-map.json", json({ ...MAP, payments: ["**/payment/**", "!payment/index.ts", "shared/**/payment*"] }))),
+  },
+  {
+    name: "a capability renamed whole, map key and folder and code, passes",
+    fires: false,
+    ...onBranch(() => {
+      write("specs/capability-map.json", json({ "ui-widgets": ["ui/**", { glob: "data/*.json", couples: "shape" }], payments: MAP.payments }));
+      git("mv", "specs/widgets", "specs/ui-widgets");
+      git("mv", "src", "ui");
+    }),
+  },
+  {
+    name: "a capability removed whole, map entry and spec and code, passes",
+    fires: false,
+    ...onBranch(() => {
+      write("specs/capability-map.json", json({ payments: MAP.payments }));
+      git("rm", "-rq", "specs/widgets", "src", "data");
+    }),
+  },
 ];
 
 let failures = 0;
