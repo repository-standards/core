@@ -438,6 +438,42 @@ for (const [cap, entries] of Object.entries(compiled)) {
   if (codeTouched && !specTouched(cap)) violations.push(cap);
 }
 
+// The map is part of the change being checked, so it cannot be the only witness to who owns
+// the code: an exclusion, a repointed glob or a dropped entry added beside the edit it covers
+// would release that edit from its spec. A changed file the map claimed before this change
+// and nobody claims after it is held to the capability that had it. One handed to another
+// capability is that capability's now, and the loop above already asked for its spec.
+const baseClaims = () => {
+  let was;
+  try {
+    was = JSON.parse(gitShow(`${beforeRef}:${MAP}`));
+  } catch {
+    return [];
+  }
+  // Read leniently: a malformed earlier map is not something this change can fix.
+  return Object.entries(was ?? {})
+    .filter(([cap, entries]) => !cap.startsWith("$") && Array.isArray(entries))
+    .map(([cap, entries]) => [
+      cap,
+      entries
+        .map((e) => (typeof e === "string" ? { glob: e } : e))
+        .filter((e) => typeof e?.glob === "string")
+        .map((e) => {
+          const excludes = e.glob.startsWith("!");
+          return { ...e, excludes, dataKeys: Array.isArray(e.dataKeys) ? e.dataKeys : [], re: globToRegExp(excludes ? e.glob.slice(1) : e.glob) };
+        }),
+    ]);
+};
+const released = [];
+const orphaned = files.filter((f) => !f.startsWith("specs/") && !Object.values(compiled).some((entries) => claimed(entries, f)));
+for (const [cap, entries] of orphaned.length ? baseClaims() : []) {
+  const left = orphaned.filter((f) => claimed(entries, f) && couplesTo(entries, f));
+  if (!left.length || violations.includes(cap) || specTouched(cap)) continue;
+  // The whole capability removed - code, map entry and spec together - leaves no spec to update.
+  if (!(cap in map) && afterOf(`specs/${cap}/spec.md`) === null && left.every((f) => afterOf(f) === null)) continue;
+  released.push({ cap, left });
+}
+
 // Changed code the map does not describe at all. The loop above can only fire on a file
 // some glob matches, so a capability whose code does not sit where its globs say - the
 // commonest cause being a source layout the map was never rewritten for, e.g. an
@@ -468,7 +504,7 @@ const unclaimedChanges =
 for (const f of [...dataOnly].sort())
   console.log(`spec-guard: note - ${f} changed as data, key shape unchanged - no spec coupling`);
 
-if (violations.length === 0 && unclaimedChanges.length === 0) {
+if (violations.length === 0 && released.length === 0 && unclaimedChanges.length === 0) {
   console.log("spec-guard: OK");
   process.exit(0);
 }
@@ -476,6 +512,13 @@ if (violations.length === 0 && unclaimedChanges.length === 0) {
 if (violations.length) {
   console.error("\nspec-guard: code changed in these capabilities without a spec update:");
   for (const v of violations) console.error(`  - ${v}   (update specs/${v}/spec.md - scaffolding, a deletion or whitespace is not an update)`);
+}
+
+if (released.length) {
+  console.error(`\nspec-guard: ${MAP} stopped claiming code in the same change that touches it:`);
+  for (const { cap, left } of released)
+    console.error(`  - ${cap}   ${left.slice(0, 5).join(", ")}${left.length > 5 ? `, ... and ${left.length - 5} more` : ""}`);
+  console.error("Say in the capability's spec.md where that behaviour went, or narrow the map in a change of its own.");
 }
 
 if (unclaimedChanges.length) {
