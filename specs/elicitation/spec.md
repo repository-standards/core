@@ -216,7 +216,7 @@ it as the known gap rather than claiming coverage.
 |---|---|---|
 | elicitation-guard | 0, silent | the tool is neither a write nor a move, the path is gated by nothing, the moved path is untracked, the point's question fired, or the content declares a stub the point permits |
 | elicitation-guard | 0, deny JSON | a gated path, or a `Bash` move of a tracked path, with no fired question and no permitted stub; or no transcript to check against |
-| elicitation-provenance | 0 | every required point has a row with a permitted state, every `provisional` names a backlog row that exists, every `human` names who and when |
+| elicitation-provenance | 0 | every required point has a row with a permitted state, every `provisional` names a backlog row that exists, every `human` names who, a calendar date and where the answer landed |
 | elicitation-provenance | 1 | a missing ledger, a missing or malformed row, a forbidden state, a named backlog row that is not there, an orphan row, a required point still `pending` once this adoption has written a non-template artifact at a path it gates, a Gate artifact that reached a commit before the guard's own landing commit did, or a `[NEEDS REVIEW]` marker naming no backlog row or one that does not exist |
 | elicitation-provenance | 0, warning printed | a `provisional` row whose gated files carry no `[NEEDS REVIEW]` marker - reported, never counted against exit status |
 | elicitation-points-check | 0 / 1 | every declared point has a call site, against a baseline that may only shrink / the count grew or the baseline went stale |
@@ -280,6 +280,10 @@ it as the known gap rather than claiming coverage.
   currently prescribes. A remedy that omits an accepted path reads as though only the other
   one exists.
 - A `provisional` answer MUST name a backlog row that exists.
+- A `human` row MUST name who answered, a `YYYY-MM-DD` date that exists, and where the answer
+  landed. A placeholder in any of the three is no record. A landing cell that is one bare file
+  path MUST resolve; a section, a glob or prose is accepted as written. The row stays an
+  attestation: that the person really answered is what `elicitation-check` reads the transcript for.
 - Every `[NEEDS REVIEW]` marker MUST name a backlog row, and that row MUST exist - checked
   against every non-scaffolding markdown file, not only the artifacts a ledger row points at.
   The marker is a blockquote and the id is read from its **prose**: the `>` prefix is stripped
@@ -371,6 +375,9 @@ it as the known gap rather than claiming coverage.
 - GIVEN a call payload that does not parse as JSON - a truncated or malformed `PreToolUse`
   invocation - WHEN the agent writes any gated path THEN the guard refuses; it does not read
   the unparseable payload as a call with no command to check.
+- GIVEN a `human` row reading `x | x | x`, or dated `2026-02-31`, or landing in a file that does
+  not exist THEN `elicitation-provenance` exits 1 naming the cell; GIVEN a name, a date and prose
+  saying where the answer landed THEN it passes.
 - GIVEN a repo where this adoption wrote a record at a path `adopt.records` gates, and that
   row still reads `pending`, THEN `elicitation-provenance` exits 1.
 - GIVEN a repo whose decision records were committed before the adoption's own commit THEN it

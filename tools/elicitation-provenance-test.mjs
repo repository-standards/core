@@ -90,15 +90,16 @@ const TEMPLATE = "# Personas\n\n<who this repo is for>\n";
 // A fixture that writes a manifest has reached adopt.profile, which the manifest's top-level
 // `profile` is the artifact of. Cases about something else have to answer it or they fail for
 // a reason they are not testing.
+const LEDGER_FILE = "docs/adoption-provenance.md"; // the one path every fixture repo has
 const WROTE_MANIFEST = { "adopt.profile": ["human", "owner", "2026-08-19", "standard.manifest.json"] };
 const ANSWERED = {
-  "adopt.backlog": ["human", "owner", "2026-08-19", "backlog.md"],
-  "adopt.tracker": ["human", "owner", "2026-08-19", "backlog.md"],
+  "adopt.backlog": ["human", "owner", "2026-08-19", LEDGER_FILE],
+  "adopt.tracker": ["human", "owner", "2026-08-19", LEDGER_FILE],
 };
 
 // Every point answered, so the order cases below fail (or pass) on the order check alone -
 // none of them is also meant to exercise the pending rule `baseline()` feeds.
-const FULLY_ANSWERED = HEAD + DECLARED.map((p) => row(p.id, "human", "owner", "2026-08-19", "docs/x.md")).join("") + HARVEST;
+const FULLY_ANSWERED = HEAD + DECLARED.map((p) => row(p.id, "human", "owner", "2026-08-19", LEDGER_FILE)).join("") + HARVEST;
 
 const PASS = "PASS", FAIL = "FAIL";
 const CASES = [
@@ -115,7 +116,7 @@ const CASES = [
   // adopt.layout gates a rename, not a file. Nothing here can reach it, and the check must
   // say so by passing rather than by inventing a trigger it cannot observe.
   ["a point that gates no path stays pending even in a repo that has built things",
-    { ledger: HEAD + DECLARED.map((x) => (x.id === "adopt.layout" ? row(x.id, "pending") : row(x.id, "human", "owner", "2026-08-19", "docs/x.md"))).join("") + HARVEST,
+    { ledger: HEAD + DECLARED.map((x) => (x.id === "adopt.layout" ? row(x.id, "pending") : row(x.id, "human", "owner", "2026-08-19", LEDGER_FILE))).join("") + HARVEST,
       files: { "docs/decision-records/ADR-001-thing.md": "# ADR-001\n" } }, PASS],
 
   // The brownfield pair. A repository that already had decision records is not a repository
@@ -248,18 +249,27 @@ const CASES = [
 
   // adopt.delegate: each delegated point is an ordinary provisional row with its own backlog row.
   ["points delegated as provisional, one backlog row each, pass",
-    { ledger: baseline({ ...ANSWERED, "adopt.delegate": ["human", "owner", "2026-12-20", "docs/adoption-intake.md"],
+    { ledger: baseline({ ...ANSWERED, "adopt.delegate": ["human", "owner", "2026-12-20", LEDGER_FILE],
       "adopt.personas": ["provisional", "-", "2026-12-20", "docs/personas.md", "DEL-1"],
       "adopt.records": ["provisional", "-", "2026-12-20", "docs/decision-records/", "DEL-2"] }),
       backlog: "| DEL-1 | review the roles decided for you |\n| DEL-2 | review how records were handled |\n" }, PASS],
   ["a delegated point whose backlog row was never written fails",
-    { ledger: baseline({ ...ANSWERED, "adopt.delegate": ["human", "owner", "2026-12-20", "docs/adoption-intake.md"],
+    { ledger: baseline({ ...ANSWERED, "adopt.delegate": ["human", "owner", "2026-12-20", LEDGER_FILE],
       "adopt.personas": ["provisional", "-", "2026-12-20", "docs/personas.md", "DEL-1"],
       "adopt.records": ["provisional", "-", "2026-12-20", "docs/decision-records/", "DEL-2"] }),
       backlog: "| DEL-1 | review the roles decided for you |\n" }, FAIL],
   ["the delegation itself cannot be provisional - handing decisions away is the owner's call",
     { ledger: baseline({ "adopt.delegate": ["provisional", "-", "2026-12-20", "docs/adoption-intake.md", "DEL-0"] }), backlog: "| DEL-0 | x |\n" }, FAIL],
-  ["human naming who and when passes", { ledger: baseline({ "adopt.personas": ["human", "owner", "2026-08-19", "docs/personas.md"] }) }, PASS],
+  ["human naming who and when passes", { ledger: baseline({ "adopt.personas": ["human", "owner", "2026-08-19", "docs/personas.md"] }), files: { "docs/personas.md": "# Personas\n" } }, PASS],
+  ...[
+    ["a human row filled with placeholders fails", ["x", "x", "x"], FAIL, "does not say who"],
+    ["a human row answered by a question mark fails", ["?", "?", "?"], FAIL, "does not say who"],
+    ["a human row with a name but no real date fails", ["Ada", "x", "docs/roles.md (two roles)"], FAIL, "not a YYYY-MM-DD date"],
+    ["a human row dated on a day that does not exist fails", ["Ada", "2026-02-31", "docs/roles.md (two roles)"], FAIL, "not a YYYY-MM-DD date"],
+    ["a human row that does not say where the answer landed fails", ["Ada", "2026-08-19", "-"], FAIL, "where the answer landed"],
+    ["a human row naming a file that is not there fails", ["Ada", "2026-08-19", "docs/nowhere.md"], FAIL, "which does not exist"],
+    ["a human row that lands in a section, a glob or prose passes", ["Żaneta Ś. (by mail)", "2026-08-19", "`specs/*/spec.md` - Clarifications section"], PASS],
+  ].map(([name, cells, expected, wants]) => [name, { ledger: baseline({ "adopt.personas": ["human", ...cells] }) }, expected, wants]),
   ["a row for a point nobody declares fails rather than being ignored", { ledger: baseline().replace(HARVEST, row("adopt.renamed-away", "human", "owner", "2026-08-19") + HARVEST) }, FAIL],
   ["a row with the wrong number of cells is reported, not skipped", { ledger: baseline().replace(HARVEST, "| `adopt.gone` | human | owner |\n" + HARVEST) }, FAIL],
   // The harvest table names candidate ids in a four-cell row - which is what the rule above
@@ -267,7 +277,7 @@ const CASES = [
   ["a candidate id written into the harvest table is not read as a malformed record row",
     { ledger: baseline() + "\n| Question asked | Which answer led | What was chosen | Worth declaring? |\n|---|---|---|---|\n| `adopt.tracker` | fold it in | fold it in | yes |\n" }, PASS],
   ["a fully answered ledger passes on a repo that built things",
-    { ledger: HEAD + DECLARED.map((p) => row(p.id, "human", "owner", "2026-08-19", "docs/x.md")).join("") + HARVEST, files: { "docs/decision-records/ADR-001-thing.md": "# ADR-001\n" } }, PASS],
+    { ledger: FULLY_ANSWERED, files: { "docs/decision-records/ADR-001-thing.md": "# ADR-001\n" } }, PASS],
 
   // Order: the guard must reach a commit before any Gate artifact it exists to protect does.
   // A fully answered ledger keeps every one of these on the order check alone - nothing here
