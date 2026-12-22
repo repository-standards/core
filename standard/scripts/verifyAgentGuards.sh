@@ -350,6 +350,112 @@ else
 fi
 
 PUSH=no-force-push.sh
+# A connection string in a variable, a service file entry, and the clients and inline code whose
+# writes are not SQL. What cannot be resolved here is treated as remote; a local target passes.
+echo "== remote-database write guard: unresolved targets and other clients"
+check "${DB}" DENY  'psql $DATABASE_URL -c "DELETE FROM users"'
+check "${DB}" DENY  "psql \"\$DATABASE_URL\" -c 'DROP TABLE x'"
+check "${DB}" DENY  'psql "$PROD_URL" -c "UPDATE users SET admin=true"'
+check "${DB}" DENY  'psql -d "$DATABASE_URL" -f migration.sql'
+check "${DB}" DENY  'psql -tAc "DELETE FROM users" "${DATABASE_URL}"'
+check "${DB}" allow 'psql "$DATABASE_URL" -c "SELECT 1"'
+check "${DB}" allow 'export DATABASE_URL=postgres://u:p@localhost/app; psql "$DATABASE_URL" -c "DELETE FROM users"'
+check "${DB}" DENY  'export DATABASE_URL=postgres://u:p@prod.example.com/app; psql "$DATABASE_URL" -c "DELETE FROM users"'
+check "${DB}" allow 'psql -h localhost -U "$PGUSER" -c "DELETE FROM users"'
+check "${DB}" allow 'docker exec db psql -U postgres -d "$POSTGRES_DB" -c "DROP TABLE t"'
+check "${DB}" DENY  'source .env; psql "$DATABASE_URL" -c "DROP TABLE t"'
+check "${DB}" DENY  'psql service=prod -c "DELETE FROM users"'
+check "${DB}" DENY  'psql "service=prod" -c "DELETE FROM users"'
+check "${DB}" DENY  'PGSERVICE=prod psql -c "DELETE FROM users"'
+check "${DB}" DENY  'export PGSERVICE=prod; psql -c "DELETE FROM users"'
+check "${DB}" allow 'psql service=prod -c "SELECT 1"'
+check "${DB}" DENY  'mongosh "mongodb+srv://u:p@prod.example.com/app" --eval "db.users.drop()"'
+check "${DB}" DENY  'mongosh "mongodb+srv://u:p@prod.example.com/app" --eval "db.users.deleteMany({})"'
+check "${DB}" DENY  'mongosh "$MONGO_URL" --eval "db.users.deleteMany({})"'
+check "${DB}" DENY  'mongosh prod.example.com/app --eval "db.users.drop()"'
+check "${DB}" allow 'mongosh "mongodb://localhost:27017/app" --eval "db.users.drop()"'
+check "${DB}" allow 'mongosh app --eval "db.users.drop()"'
+check "${DB}" allow 'mongosh "mongodb+srv://u:p@prod.example.com/app" --eval "db.users.countDocuments()"'
+check "${DB}" DENY  'redis-cli -h cache.prod FLUSHALL'
+check "${DB}" DENY  'redis-cli -u "$REDIS_URL" DEL k'
+check "${DB}" DENY  'redis-cli -u redis://cache.prod:6379 SET a b'
+check "${DB}" DENY  'echo FLUSHALL | redis-cli -h cache.prod'
+check "${DB}" allow 'redis-cli -h cache.prod GET k'
+check "${DB}" allow 'redis-cli -h cache.prod INFO'
+check "${DB}" allow 'redis-cli FLUSHALL'
+check "${DB}" allow 'redis-cli -h 127.0.0.1 -n 2 FLUSHDB'
+check "${DB}" DENY  "node -e \"const {Client}=require('pg'); const c=new Client(process.env.DATABASE_URL); c.query('DELETE FROM users')\""
+check "${DB}" DENY  "node -e \"const {Client}=require('pg'); const c=new Client({host:'prod.example.com'}); c.query('DELETE FROM users')\""
+check "${DB}" allow "node -e \"const {Client}=require('pg'); const c=new Client({host:'localhost'}); c.query('DELETE FROM users')\""
+check "${DB}" allow "node -e \"const m=new Map(); m.delete('a')\""
+check "${DB}" DENY  "python3 -c \"import psycopg2; psycopg2.connect('host=prod.example.com').cursor().execute('DROP TABLE x')\""
+check "${DB}" DENY  $'python3 - <<EOF\nimport psycopg2, os\npsycopg2.connect(os.environ[\'DATABASE_URL\']).cursor().execute(\'DROP TABLE x\')\nEOF'
+check "${DB}" DENY  'fly postgres connect -a prod-db -c "DROP TABLE users"'
+check "${DB}" allow 'git commit -m "docs: never run psql -h prod.example.com -c DROP TABLE"'
+check "${DB}" DENY  'psql "postgres://$U:$P@prod.example.com/app" -c "DELETE FROM x"'
+check "${DB}" DENY  'psql "postgres://u:p@$HOST/app" -c "DELETE FROM x"'
+check "${DB}" DENY  'psql -h "$HOST" -c "DELETE FROM x"'
+check "${DB}" DENY  'psql -h $DB_HOST -d app -c "DELETE FROM x"'
+check "${DB}" allow 'psql -h "$HOST" -c "SELECT 1"'
+check "${DB}" DENY  'psql "$(cat url.txt)" -c "DELETE FROM x"'
+check "${DB}" DENY  'psql $(fly secrets get URL) -c "DELETE FROM x"'
+check "${DB}" DENY  'cat dump.sql | psql "$DATABASE_URL"'
+check "${DB}" DENY  'psql "$DATABASE_URL" < dump.sql'
+check "${DB}" DENY  $'psql "$DATABASE_URL" <<EOF\nDELETE FROM users;\nEOF'
+check "${DB}" allow $'psql -U postgres app <<EOF\nDELETE FROM users;\nEOF'
+check "${DB}" allow 'psql -h localhost app < dump.sql'
+check "${DB}" allow 'psql "postgres://localhost/app" -c "DELETE FROM x"'
+check "${DB}" allow 'docker exec -i db psql -U u -d app -c "INSERT INTO x VALUES (1)"'
+check "${DB}" allow 'psql -U "$PGUSER" -d app -c "DELETE FROM x"'
+check "${DB}" allow 'psql -v id="$ID" -d app -c "DELETE FROM x WHERE id=:id"'
+check "${DB}" allow 'createdb foo; psql foo -c "CREATE TABLE x()"'
+check "${DB}" DENY  'pg_restore -d "$DATABASE_URL" dump.tar'
+check "${DB}" allow 'pg_restore -d app dump.tar'
+check "${DB}" DENY  'mysql -h "$H" -e "DROP TABLE x"'
+check "${DB}" allow 'mysql -uroot app -e "DROP TABLE x"'
+check "${DB}" DENY  'mysqlsh "$MYSQL_URL" --sql -e "DROP TABLE x"'
+check "${DB}" DENY  'mongorestore --uri "$MONGO_URL" dump/'
+check "${DB}" DENY  'mongorestore --uri mongodb+srv://u:p@prod.example.com dump/'
+check "${DB}" allow 'mongorestore dump/'
+check "${DB}" DENY  'mongosh --host prod.example.com --eval "db.x.insertOne({})"'
+check "${DB}" allow 'mongosh --host localhost --eval "db.x.insertOne({})"'
+check "${DB}" DENY  'valkey-cli -h cache.prod SET a b'
+check "${DB}" DENY  "bash -c 'psql \"\$DATABASE_URL\" -c \"DROP TABLE x\"'"
+check "${DB}" DENY  "ssh prod \"psql -h db.prod.example.com -c 'DROP TABLE x'\""
+check "${DB}" allow 'psql "$DATABASE_URL" -c "SELECT count(*) FROM updates"'
+check "${DB}" allow 'grep -rn "mongosh" . | head'
+check "${DB}" allow 'redis-cli ping'
+check "${DB}" allow 'redis-cli -u redis://localhost:6379 SET a b'
+check "${DB}" allow 'node scripts/build.js'
+check "${DB}" allow "node -e \"console.log(require('./package.json').version)\""
+check "${DB}" allow "python3 -c \"import json; json.dump({}, open('x','w'))\""
+check "${DB}" allow $'git commit -m "$(cat <<\'EOF\'\ndocs: ban it\n\nDon\'t run git push --force; use gh secret set elsewhere.\npsql -h prod.example.com -c "DROP TABLE x"\nEOF\n)"'
+check "${DB}" allow "gh issue create --title \"x\" --body \"gh secret set is blocked; psql -h prod.example.com -c 'DROP TABLE x'\""
+
+echo "== remote-database write guard: migration CLIs judged by their own flags"
+runner - - DENY  'DATABASE_URL=postgres://u:p@prod.example.com/app npx drizzle-kit push'
+runner - - allow 'DATABASE_URL=postgres://u:p@localhost/app npx drizzle-kit push'
+runner - - allow 'npx drizzle-kit generate'
+runner - - DENY  'supabase db push --db-url postgres://u:p@prod.example.com/app'
+runner - - DENY  'supabase db push'
+runner - - allow 'supabase db push --local'
+runner - - allow 'supabase db reset'
+runner - - DENY  'supabase db reset --linked'
+runner - - DENY  'flyway -url=jdbc:postgresql://prod.example.com/app migrate'
+runner - - allow 'flyway -url=jdbc:postgresql://localhost/app migrate'
+runner - - DENY  'atlas schema apply -u postgres://u:p@prod.example.com/app --to file://schema.hcl'
+runner - - allow 'atlas schema apply -u postgres://u:p@localhost/app --to file://schema.hcl'
+runner - - DENY  'atlas migrate apply --url "$DATABASE_URL"'
+runner - - DENY  'dbmate -u postgres://u:p@prod.example.com/app up'
+runner - - DENY  'dbmate --url "$DATABASE_URL" up'
+runner - - allow 'dbmate -u postgres://u:p@localhost/app up'
+runner - - allow 'dbmate -u postgres://u:p@prod.example.com/app status'
+runner - - DENY  'DATABASE_URL=postgres://u:p@prod.example.com/app node scripts/seed.js'
+runner - - allow 'npx eslint scripts/seed.js'
+runner - - DENY  'DATABASE_URL=postgres://u:p@prod.example.com/app npx prisma migrate deploy'
+runner - - allow 'DATABASE_URL=postgres://u:p@localhost/app npx prisma migrate dev'
+runner - - DENY  'env DATABASE_URL=postgres://u:p@prod.example.com/app dbmate up'
+
 echo "== force-push guard: malformed payload fails closed"
 assert "force-push guard denies a payload that does not parse as JSON" \
   DENY "$(score_raw "${PUSH}" 'not json at all')"
@@ -622,8 +728,8 @@ fi
 # The regression this exists for: read_command() is jq, so without jq CMD came out empty,
 # every guard cleared its own `[ -n "${CMD}" ]` check and exited 0. Protection absent, output
 # identical to a clean pass. Runs one guard, then the dispatcher, on a PATH that has everything
-# except jq.
-echo "== fail-closed when jq is missing"
+# except jq. awk is what splits the command, so its absence gets the same treatment.
+echo "== fail-closed when jq or awk is missing"
 NOJQ="$(mktemp -d 2>/dev/null || printf '')"
 if [ -z "${NOJQ}" ] || [ ! -d "${NOJQ}" ]; then
   printf '  FAIL could not create a temp dir, so the jq-absent case never ran\n'
@@ -643,6 +749,13 @@ else
   nojq_out=$(printf '{"tool_input":{"command":"echo hello"}}' \
     | env -i PATH="${NOJQ}" "${NOJQ}/bash" "${HOOKS}/guards.sh" 2>/dev/null)
   assert "the dispatcher relays that denial" DENY "$(verdict "${nojq_out}")"
+  ln -sf "$(command -v jq)" "${NOJQ}/jq"
+  rm -f "${NOJQ}/awk"
+  for script in guards.sh no-remote-db-writes.sh no-force-push.sh no-ci-secret-writes.sh; do
+    nojq_out=$(printf '{"tool_input":{"command":"echo hello"}}' \
+      | env -i PATH="${NOJQ}" "${NOJQ}/bash" "${HOOKS}/${script}" 2>/dev/null)
+    assert "${script} denies a command it cannot split" DENY "$(verdict "${nojq_out}")"
+  done
   rm -rf "${NOJQ}"
 fi
 
