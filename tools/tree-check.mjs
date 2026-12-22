@@ -156,8 +156,8 @@ if (specVersion) {
 //
 // It is not a typo class. A `since` ahead of VERSION cannot match any real commit, so the
 // field stops being reconstructible from history - which is the whole reason it exists - and
-// the manifest quietly asserts a release nobody has actually cut yet: a PR bumps the version
-// itself by default in this repo (R25), but only the PR that actually lands the bump gets to name it.
+// the manifest quietly asserts a release nobody has actually cut yet: only the release commit
+// moves the version in this repo (R25), and only it gets to name the new one.
 // It shipped inside an unrelated fix and nothing said a word, which is what this check is for.
 function versionParts(v) {
   return /^\d+\.\d+\.\d+$/.test(v) ? v.split(".").map(Number) : null;
@@ -244,9 +244,8 @@ for (const s of FACT_SURFACES) {
 if (!factFails) ok("no hand-written derived facts on the checked surfaces (rule counts/ranges)");
 
 // --- 4c. the released version has a changelog entry ---------------------------------------
-// R18 makes a release one act: promote `## Unreleased` into a version heading, then bump
-// VERSION - a PR does both itself now, PATCH by default unless told otherwise, rather than
-// waiting on a separate maintainer step. Nothing checked the first half, and for
+// A release is one act: write the version heading, then bump VERSION - here in the
+// maintainer's release commit (R25). Nothing checked the first half, and for
 // thirteen bumps it did not happen - 32 commits between the 0.8.0 and 0.8.13 releases carry
 // no entry anywhere, found by reading rather than by any gate. The manifest already requires
 // the file and the `## Unreleased` heading to exist; only this ties the number in VERSION to

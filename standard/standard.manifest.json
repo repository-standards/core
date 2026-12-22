@@ -47,7 +47,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R2",
-      "sha256": "64ed7884bc51f460a2befda6cca410cac06a4c1b54231640109deceef9feabc3"
+      "sha256": "6e58f5e4bafef04847b43e4a704001236ec5b40fe80d642953a40f7d8af49699"
     },
     {
       "path": "CLAUDE.md",
@@ -262,7 +262,7 @@
         "sprint-close/SKILL.md": "363af24e8422cdc1b8799832490e0e7d3ff6dc220ee8465713c80288490eb57f",
         "sprint-open/SKILL.md": "364619786f9a874f5cab6870c4417e677f4dcbeb4db5ed3f563c5b84f3a1692a",
         "timeline-update/SKILL.md": "957581f830b71f11ec710569a87b13cf16d6603954749a3addf20843e8967086",
-        "update-to-latest/SKILL.md": "e3dcf466722373227ac829ed83022ebe8dcc246820925f8c7433866e60cc5ff4"
+        "update-to-latest/SKILL.md": "46e5e2b3cd9ae90e47f9f7b4355edbc0162048bd414a6a294256137e48eac766"
       }
     },
     {

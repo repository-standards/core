@@ -108,10 +108,10 @@ Nothing before this writes a version heading or touches `VERSION`. The release i
 deliberate act - and the release notes are the one place **editorial judgement** is
 expected, not mechanical assembly.
 
-One repository diverges by design: the standards repository itself. Its PRs bump PATCH
-by default and promote `Unreleased` as part of landing (R25, `CONTRIBUTING.md`) - the
-maintainer is the reviewer on every PR there, so the separate cut added nothing. That is
-its own workflow, never the rule this page describes for an adopting repo.
+One repository diverges by design: the standards repository itself. Its PRs write no
+changelog entry at all; the maintainer cuts a release once the work in flight is finished and accepted, and writes the
+heading from the commits then (R25, `CONTRIBUTING.md`). That is its own workflow, never the
+rule this page describes for an adopting repo.
 
 ## Mechanization
 

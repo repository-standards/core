@@ -70,11 +70,11 @@ took from where, and where it deliberately differs, is
   commit the manifest: every `copy` entry records the hash of what it ships, and that
   is what lets an adopted repo notice a file whose content stopped being the
   standard's. `tree-check` fails on a stale one, so this is a step, not a habit.
-- **Changelog:** a PR describes its change under `CHANGELOG.md`'s `## Unreleased`
-  heading and bumps the version itself - PATCH by default, unless the maintainer
-  directs a different bump or an explicit no-bump for that PR. This is this
-  repo's own workflow (R25); the shipped R18 keeps releases maintainer-cut in
-  adopting repos. The per-PR fragments folder was removed on 2026-08-02.
+- **Version and changelog:** a PR does not bump the version and does not write
+  to `CHANGELOG.md`. A release is cut only when the work in flight is finished and
+  accepted as a whole (R25): then one final `chore(release)` commit moves the version and writes its
+  heading. The shipped R18 keeps the per-PR `## Unreleased` entry in adopting
+  repos. The per-PR fragments folder was removed on 2026-08-02.
 - **The spec wins:** where any document appears to add a requirement,
   [`standard/SPEC.md`](standard/SPEC.md) is the normative text; the
   manifest cites the rule each entry enforces.

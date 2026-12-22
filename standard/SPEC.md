@@ -269,25 +269,24 @@ binds every repo, a solo one included.
   MAY be rewritten while it is the author's alone; once another person or branch
   builds on it, it MUST NOT be (standard ADR-026).
 
-- **R25.** A PR that changes what the standard ships describes that change under
-  `CHANGELOG.md`'s `## Unreleased` heading (R18's one home of history) and MUST
-  move the version itself, in the same PR - this repository's own workflow,
-  deliberately tighter than the R18 default it ships, because here the
-  maintainer reviews every PR (CONTRIBUTING.md) - and the version MUST be one
-  fact restated nowhere unchecked: every
-  surface that carries it is declared and verified against its single home (R4).
-  **Patch is the default and covers nearly everything** - the ordinary PR, however
-  much prose it moves, bumps patch with no request required. **Minor is a judgment,
-  not a trigger**: it is the requester's explicit, stated instruction on that PR,
-  never derived mechanically from "a rule was added" or "a path changed"; that
-  reasoning promotes routine work and inflates the number until it stops meaning
-  anything, and it is spent sparingly. A PR MAY be told explicitly not to bump at
-  all, leaving its entry under `Unreleased` for a later PR to promote; absent a
-  stated MINOR, MAJOR or no-bump instruction, patch is what ships. The patch
-  position is not a two-digit field: 1.0.12 is followed by 1.0.13, then
-  eventually 1.0.99, then 1.0.100 - each larger than the last, never resetting to a
-  two-digit assumption. Versions mark this standard's own development; an adopting
-  repo still tracks latest and never a pin (standard ADR-025).
+- **R25.** This repository cuts a release only when a body of work is finished and accepted. A PR MUST NOT move the
+  version and MUST NOT add a version heading, exactly as R18 says, and it is not
+  asked to write under `CHANGELOG.md`'s `## Unreleased` either - deliberately
+  looser than the R18 default it ships, because a release here covers many pull
+  requests and the commits and their descriptions already hold what each one
+  did. The maintainer cuts the release once all of that work is done and accepted as
+  a whole - not per pull request and not per group of them:
+  one final commit that moves the version and writes that version's changelog
+  heading from the commits it covers. The version MUST be one fact restated
+  nowhere unchecked: every surface that carries it is declared and verified
+  against its single home (R4). **Patch is the default** for a release; **minor is
+  a judgment, not a trigger** - the maintainer's stated call at the cut, never
+  derived mechanically from "a rule was added" or "a path changed", which
+  inflates the number until it stops meaning anything. The patch position is not
+  a two-digit field: 1.0.12 is followed by 1.0.13, then eventually 1.0.99, then
+  1.0.100 - each larger than the last, never resetting to a two-digit assumption.
+  Versions mark this standard's own development; an adopting repo still tracks
+  latest and never a pin (standard ADR-025).
 
 
 ## Data and schema
