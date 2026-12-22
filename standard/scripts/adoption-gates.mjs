@@ -42,7 +42,8 @@ const BACKLOG_CANDIDATES = args.includes("--backlog")
   ? [argValue("--backlog", "backlog.md")]
   : ["backlog.md", "docs/backlog.md"];
 
-const MATURITIES = new Set(["absent", "partial", "solid"]);
+// The word, alone or qualified: `partial (tests only)` rates the pass and says more.
+const MATURITY = /^(absent|partial|solid)(\s*[(,;:].*|\s+-\s.*)?$/;
 const ROLES = new Set(["product", "architect", "dev", "agent"]);
 const EXPECTED_PASSES = 8;
 
@@ -67,6 +68,18 @@ const plain = (cell) => cell.replace(/[*`]/g, "").trim().toLowerCase();
 
 const assessment = readFileSync(ASSESSMENT, "utf8");
 const lines = assessment.split("\n");
+
+// Code is where a report legitimately quotes a template's own braces.
+const slots = assessment
+  .replace(/<!--[\s\S]*?-->/g, "")
+  .replace(/^(```|~~~)[\s\S]*?^\1/gm, "")
+  .replace(/`[^`\n]*`/g, "")
+  .match(/\{\{[^{}]*\}\}/g);
+if (slots) {
+  problems.push(
+    `${ASSESSMENT}: ${slots.length} template slot(s) never filled, the first being ${slots[0]} - write what the assessment found, or delete the row`,
+  );
+}
 
 // The maturity table is found by its header, not by position: a heading above it can be
 // reworded without breaking this, which is the kind of edit a real repo makes.
@@ -99,7 +112,7 @@ if (headerIdx === -1) {
 
   for (const { line, n } of rows) {
     const value = plain(cells(line)[maturityCol] ?? "");
-    if (!MATURITIES.has(value)) {
+    if (!MATURITY.test(value)) {
       problems.push(
         `${ASSESSMENT}:${n}: maturity is "${value || "(empty)"}" - expected one of absent / partial / solid`,
       );
@@ -139,9 +152,15 @@ if (!backlogPath) {
 } else {
   const backlog = readFileSync(backlogPath, "utf8");
   const blocks = [...backlog.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
-  const scope = blocks.find((b) => /tasks? to full alignment/i.test(b));
+  const counted = blocks.filter((b) => /tasks? to full alignment/i.test(b));
+  // The shipped backlog documents the block with an example whose arithmetic is correct.
+  const scope = counted.find((b) => !/<repo>|<version>/.test(b));
 
-  if (!scope) {
+  if (!scope && counted.length) {
+    problems.push(
+      `${backlogPath}: the only alignment scope block is the shipped example (it still says <repo> or <version>) - count this repo's own work`,
+    );
+  } else if (!scope) {
     problems.push(
       `${backlogPath}: no alignment scope block - expected a fenced block ending in "N tasks to full alignment", which is the number the human says go or no-go on`,
     );
