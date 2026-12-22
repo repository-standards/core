@@ -153,3 +153,5 @@ Report final status with summary of completed work.
 - [ ] All tasks in tasks.md completed and marked `[X]`
 - [ ] Implementation validated against specification, plan, and test coverage
 - [ ] Completion reported to user with summary of completed work
+
+**Next:** `/spec-reconcile`, then `pre-pr-review`. The work is not finished until the spec agrees with it.
