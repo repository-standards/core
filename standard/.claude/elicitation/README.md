@@ -10,7 +10,7 @@ before it lets through:
 |---|---|---|
 | `elicitation-points-check` | every declared point has a call site somewhere in a skill | every pull request, against a baseline that may only shrink |
 | `elicitation-check` | the answers in a finished run were really given, and the quotes were really said | against a session transcript, after the fact |
-| `.claude/hooks/elicitation-guard.mjs` | the artifact is not written until its question fired | at the moment of the write, and it is not the agent's decision |
+| `.claude/hooks/elicitation-guard.mjs` | the artifact is not written until its question was answered | at the moment of the write, and it is not the agent's decision |
 
 Only the third is unskippable, and only the third is useless on its own: it knows a
 question happened, not whether the answer was honoured.
@@ -166,7 +166,7 @@ missing questions look like a working product.
 ## What the guard actually refuses
 
 A `Write` or `Edit` to a path some point gates is refused unless one of three things is true:
-that point's question already fired in this session; the content being written declares the
+that point's question was already answered in this session; the content being written declares the
 point `absent` (`adopt.personas: absent`, in frontmatter or as a JSON key - either spelling is
 read); or the point is repository-scoped and the committed ledger already records an answer to
 it, as above.
@@ -177,6 +177,9 @@ standard's layout is a legitimate and often useful thing to do, and the question
 the first answer. What is forbidden is doing it without asking, which is how seventy-eight
 files changed name and fifty-three links broke in a single unattended run. A file the
 adoption itself created is untracked, and moving it is nobody's business but the run's.
+
+Answered, not asked. A card that was rejected, dismissed or sent back with a question left
+blank opens nothing, because the person said nothing.
 
 It fails closed. No transcript to check against means refused, because a guard that waves
 work through when it has no evidence is the defect it was built to catch, wearing the
@@ -225,7 +228,9 @@ who the product is for, how its decision records are kept, which profile it runs
 tracked work lives. Once the ledger carries an answered row for it **and that row is
 committed**, later sessions write the artifact without asking again. Committed rather than
 merely written, because reading the file on disk would let a run add the row and the artifact
-in one breath - the same laundering the transcript check exists to close.
+in one breath - the same laundering the transcript check exists to close. The row has to name
+who answered and a real date; whether that person did is an attestation a reviewer reads, not
+something the hook can prove.
 
 A **work**-scoped question is asked every time, because the answer belongs to the piece of work
 in front of you: the scope of this specification, the materials behind this digest, the

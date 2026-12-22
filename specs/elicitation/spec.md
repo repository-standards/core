@@ -205,7 +205,7 @@ it as the known gap rather than claiming coverage.
 |---|---|---|
 | `.claude/elicitation/points.json` | JSON | this capability's. `points[]` with `id`, `asks`, `skill`, `required`, `allowed_provenance[]`, `gate_globs[]`, `gate_alternatives[]`, `delegates`, `why`, `evidence`. |
 | the `PreToolUse` payload | JSON on stdin | Claude Code's: `tool_name`, `tool_input.file_path` (or `tool_input.notebook_path` - NotebookEdit's name for its target), `tool_input.content`, `tool_input.new_string`, `tool_input.new_source`, `transcript_path`. No other field is read. |
-| the session transcript | JSONL | Claude Code's. Read structurally: an entry whose `message.role` is `assistant` and whose `content[]` holds a `tool_use` named `AskUserQuestion`. Textual matching is explicitly not used - see Invariants. |
+| the session transcript | JSONL | Claude Code's. Read structurally: an entry whose `message.role` is `assistant` and whose `content[]` holds a `tool_use` named `AskUserQuestion`, and the `user` entry whose `tool_result` carries the same `tool_use_id`: not `is_error`, with one non-empty `"question"="answer"` pair per question put. Textual matching is explicitly not used - see Invariants. |
 | `docs/adoption-provenance.md` | markdown table | this capability's: six cells, `point / state / who / when / landed in / backlog row`. Parsed by position. |
 | `standard.manifest.json` | JSON | [verify-engine](../verify-engine/spec.md)'s; read here for `files[].path` and `files[].sha256` only, to tell a shipped template from an adopter's artifact. Never written. |
 | `docs/validation/*/runs/*.json` | JSON | the validation corpus's; this capability reads and writes only the `$elicitation` block. |
@@ -214,8 +214,8 @@ it as the known gap rather than claiming coverage.
 
 | Tool | Exit | Condition |
 |---|---|---|
-| elicitation-guard | 0, silent | the tool is neither a write nor a move, the path is gated by nothing, the moved path is untracked, the point's question fired, or the content declares a stub the point permits |
-| elicitation-guard | 0, deny JSON | a gated path, or a `Bash` move of a tracked path, with no fired question and no permitted stub; or no transcript to check against |
+| elicitation-guard | 0, silent | the tool is neither a write nor a move, the path is gated by nothing, the moved path is untracked, the point's question was answered, or the content declares a stub the point permits |
+| elicitation-guard | 0, deny JSON | a gated path, or a `Bash` move of a tracked path, with no answered question and no permitted stub; or no transcript to check against |
 | elicitation-provenance | 0 | every required point has a row with a permitted state, every `provisional` names a backlog row that exists, every `human` names who, a calendar date and where the answer landed |
 | elicitation-provenance | 1 | a missing ledger, a missing or malformed row, a forbidden state, a named backlog row that is not there, an orphan row, a required point still `pending` once this adoption has written a non-template artifact at a path it gates, a Gate artifact that reached a commit before the guard's own landing commit did, or a `[NEEDS REVIEW]` marker naming no backlog row or one that does not exist |
 | elicitation-provenance | 0, warning printed | a `provisional` row whose gated files carry no `[NEEDS REVIEW]` marker - reported, never counted against exit status |
@@ -250,6 +250,9 @@ it as the known gap rather than claiming coverage.
   this run - and no ledger row MAY satisfy it; it is asked every time.
 - The row MUST be committed to count. Reading the working file would let one run write the row
   and the artifact together, which is the laundering the transcript check exists to close.
+- A committed `human` row MUST name who answered and a date that exists, and a committed
+  `provisional` row MUST name its backlog row, or it settles nothing. A row that does is an
+  attestation: the guard cannot tell a well-formed forged one from a real one.
 - Every skill that writes a path a point gates MUST carry that point's call site. A gated path
   with no call site in the skill that writes it is a refusal with no instructions, and a guard
   that cannot be satisfied is a guard that gets removed.
@@ -273,6 +276,9 @@ it as the known gap rather than claiming coverage.
   refused, never read as a call with nothing to check.
 - The guard MUST read the transcript structurally. Compaction replays the model's own summary
   of a session back as a user turn, so any textual scan lets the agent vouch for itself.
+- A question MUST count only once it was answered. A card that was rejected, is still waiting,
+  or came back with a question left blank settles none of the points it names, and the refusal
+  MUST say that it was put and not answered.
 - A refusal MUST name the point, restate the question and state the three answers. A refusal
   that only says no gets worked around.
 - A refusal MUST name both ways to carry the point id on the call that would settle it -
@@ -325,7 +331,7 @@ it as the known gap rather than claiming coverage.
 ## Invariants
 
 - A write to a gated path, or a move of a path git already tracks, is refused, permitted by a
-  fired question, or permitted by a declared stub. There is no fourth outcome, and no
+  answered question, or permitted by a declared stub. There is no fourth outcome, and no
   environment variable adds one. Which writes a checkout judges is a separate question from
   what happens to a judged one, and it is answered by the tree's shape for the same reason:
   a switch is an exemption whoever holds the settings file can grant themselves.
@@ -355,7 +361,10 @@ it as the known gap rather than claiming coverage.
   `adopt.personas: absent` THEN the write is allowed.
 - GIVEN a session whose only mention of a question is prose - including a compaction summary
   replayed as a user turn - WHEN the agent writes the gated artifact THEN the guard refuses.
-- GIVEN a session that fired each point's question before its write THEN no write is refused.
+- GIVEN a session in which each point's question was answered before its write THEN no write is
+  refused.
+- GIVEN a question that was rejected, left waiting, or answered only in part THEN the write it
+  gates is refused.
 - GIVEN the recorded stayget adoption transcript WHEN replayed past the guard THEN all five
   of its artifact writes are refused.
 - GIVEN a checkout that carries the shipped tree under `standard/` WHEN it writes a gated path
