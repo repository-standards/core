@@ -251,8 +251,10 @@ const statusOf = (body) => {
   if (value.includes("|")) return null; // the template's unfilled list of options
   return value.replace(/[`*._]/g, "").trim();
 };
-// The lifecycle word alone, for comparisons: `Retired - superseded by billing` is retired.
-const lifecycleOf = (body) => (statusOf(body) ?? "").split(/[\s(]/)[0].toLowerCase();
+// The first word alone, for comparisons: `Retired - superseded by billing` is retired, and
+// `Live (since May)` claims live as much as `live` does.
+const leadWord = (value) => (value.match(/\p{L}[\p{L}\p{N}-]*/u)?.[0] ?? "").toLowerCase();
+const lifecycleOf = (body) => leadWord(statusOf(body) ?? "");
 
 const unearned = [];
 let gateMissing = false;
@@ -263,7 +265,7 @@ if (!existsSync(gatePath)) {
     let body;
     try { body = readFileSync(f, "utf8"); } catch { continue; }
     const status = statusOf(body);
-    if (!status || !EARNED.has(status)) continue;
+    if (!EARNED.has(lifecycleOf(body))) continue;
     try {
       execSync(`bash ${JSON.stringify(gatePath)} ${JSON.stringify(f)}`, { stdio: "pipe" });
     } catch (e) {
@@ -341,13 +343,14 @@ for (const f of files.filter(isCapSpec)) {
 // `Algorithms & rules` is NOT in the list: the template requires it "where logic is
 // non-trivial", which is a judgment nothing here can make.
 const BUILDABLE_SECTIONS = ["Data contracts", "Interface contracts", "Acceptance criteria"];
+const TIERS = new Set(["buildable", "behavioral"]);
 const NO_TIER = "(none)";
 const tierOf = (body) => {
   const m = body.match(/^\*\*Spec tier:\*\*\s*(.+)$/m);
   if (!m) return NO_TIER;
   const value = m[1].replace(/<!--[\s\S]*$/, "").trim();
   if (value.includes("|")) return NO_TIER; // the template's unfilled list of tiers
-  return value.replace(/[`*.]/g, "").trim().toLowerCase();
+  return value.replace(/[`*]/g, "").trim() || NO_TIER;
 };
 
 // The content under `## <heading>`, up to the next heading of the same or a higher level -
@@ -379,6 +382,7 @@ const sectionIsFilled = (body, heading) => (sectionBody(body, heading) ?? "").tr
 
 const thin = [];
 const untiered = [];
+const badTier = []; // neither tier: skipping it as "not buildable" would hold the spec to nothing
 for (const f of files.filter(isCapSpec)) {
   let body;
   try { body = readFileSync(f, "utf8"); } catch { continue; }
@@ -389,7 +393,8 @@ for (const f of files.filter(isCapSpec)) {
     if (/\/spec\.md$/.test(f)) untiered.push(f);
     continue;
   }
-  if (tier !== "buildable") continue;
+  if (!TIERS.has(leadWord(tier))) badTier.push({ file: f, tier });
+  if (leadWord(tier) !== "buildable") continue;
   const missing = BUILDABLE_SECTIONS.filter((s) => !sectionIsFilled(body, s));
   if (missing.length) thin.push({ file: f, missing });
 }
@@ -619,6 +624,7 @@ if (
   unearned.length === 0 &&
   duplicated.length === 0 &&
   thin.length === 0 &&
+  badTier.length === 0 &&
   storyless.length === 0 &&
   storyBroken.length === 0 &&
   !rosterMissing &&
@@ -669,6 +675,12 @@ if (thin.length) {
   console.error("the same way `## Open questions` says \"None known.\" - a dropped heading and an empty one");
   console.error("read identically to everyone downstream. If the capability really cannot be specified to");
   console.error("that depth, declare `**Spec tier:** behavioral` and justify it in the spec (R9).");
+}
+
+if (badTier.length) {
+  console.error("\nspec-structure: capability specs whose `**Spec tier:**` is not a tier (R9):");
+  for (const { file, tier } of badTier) console.error(`  - ${file}   says "${tier}"`);
+  console.error("\nThe tiers are `buildable` and `behavioral`. Anything else would hold the spec to neither.");
 }
 
 if (storyless.length) {

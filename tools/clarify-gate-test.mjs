@@ -348,6 +348,12 @@ const STRUCTURE_CASES = [
     says: "says `ready-to-develop`",
     body: withStatus("ready-to-develop", `${CLARIFIED}\n## Open questions\n\nThe refund window is undecided.\n`),
   },
+  ...["Live", "LIVE", "Ready-to-develop", "live (shipped)", "**live** - since May"].map((status) => ({
+    name: `a status written \`${status}\` claims the gate as much as the plain word does`,
+    fails: true,
+    says: "claiming a status the clarify gate does not grant",
+    body: withStatus(status, "## Requirements\n\n- [NEEDS DECISION: refund window; owner: business]\n"),
+  })),
   {
     name: "an honest in-refinement draft with open questions is not a violation",
     fails: false,
@@ -557,6 +563,24 @@ const TIER_CASES = [
     fails: false,
     says: "declare no `**Spec tier:**`",
     body: withTier("buildable | behavioral", "## Purpose\n\nTake money.\n"),
+  },
+  ...["tbd", "buildable-ish"].map((tier) => ({
+    name: `a tier of \`${tier}\` is neither tier, and fails`,
+    fails: true,
+    says: `says "${tier}"`,
+    body: withTier(tier, "## Purpose\n\nTake money.\n"),
+  })),
+  {
+    name: "a buildable tier carrying a note is still held to its sections",
+    fails: true,
+    says: "missing: ## Data contracts",
+    body: withTier("Buildable (contracts to follow)", "## Purpose\n\nTake money.\n"),
+  },
+  {
+    name: "a behavioral tier carrying its justification is not a violation",
+    fails: false,
+    says: "OK",
+    body: withTier("behavioral - the processor owns the contract", "## Purpose\n\nTake money.\n"),
   },
   {
     name: "a named sub-spec is not held to the tier its capability's spec declares",
