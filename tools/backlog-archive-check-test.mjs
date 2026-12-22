@@ -191,7 +191,51 @@ const expect = (name, { code, out }, wantCode, wantText) => {
   expect("a row in both files fails", run(dir), 1, "is in both");
 }
 
+/* ---------- 1b: the base side has to be readable, and may be at the other path ---------- */
+
+for (const bad of ["origin/gone", "0000000000000000000000000000000000000000", "--all"]) {
+  const dir = history({ "backlog.md": pool([{ id: "PAY-1" }, { id: "INV-3" }]) }, { "backlog.md": pool([{ id: "PAY-1" }]) });
+  dirs.push(dir);
+  expect(`a base ref that does not resolve fails (${bad})`, run(dir, "--base", bad), 1, "does not resolve to a commit");
+}
+
+{
+  const dir = history(
+    { "backlog.md": pool([{ id: "PAY-1" }, { id: "INV-3" }]) },
+    { "backlog.md": null, "docs/backlog.md": pool([{ id: "PAY-1" }]) },
+  );
+  dirs.push(dir);
+  expect("a row dropped while the pool moves is still caught", run(dir, "--base", "base-ref"), 1, "INV-3 was removed from backlog.md");
+}
+
+{
+  const dir = history(
+    { "backlog.md": pool([{ id: "PAY-1" }]) },
+    { "backlog.md": null, "docs/backlog.md": pool([{ id: "PAY-1" }]) },
+  );
+  dirs.push(dir);
+  expect("moving the pool with every row intact passes", run(dir, "--base", "base-ref"), 0, "OK");
+}
+
+{
+  const dir = history({ "backlog.md": pool([{ id: "PAY-1" }]) }, { "backlog.md": null });
+  dirs.push(dir);
+  expect("deleting the pool is not a way to close every row", run(dir, "--base", "base-ref"), 1, "PAY-1 was removed");
+}
+
 /* ---------- 3: what a `where` cell points at ---------- */
+
+for (const [where, code] of [
+  ["done, everything is fine now", 1],
+  ["shipped", 1],
+  ["fixed in #158", 0],
+  ["commit d91cba8c", 0],
+  ["ADR-012", 0],
+]) {
+  const dir = fixture({ "backlog.md": pool([{ id: "PAY-1" }]), "docs/backlog-archive.md": archive([{ id: "INV-3", where }]) });
+  dirs.push(dir);
+  expect(`a where reading "${where}"`, run(dir), code, code ? "names nothing findable" : "OK");
+}
 
 // The archive lives at docs/backlog-archive.md, so a markdown link in it resolves from docs/ -
 // the way the rendered link does. Every pointer below was a failure when the cell was read
@@ -214,11 +258,11 @@ for (const [name, where] of [
   ["a link to a sibling of the archive resolves", "[`docs/dashboard.md`](dashboard.md) and the [`facts.json`](facts.json) fact"],
   ["a link into a folder beside the archive resolves", "[ADR-022](decision-records/adr/ADR-022-real.md) - the scope"],
   ["a link target's anchor is not part of its path", "[open questions](../specs/cms/spec.md#open-questions)"],
-  ["a module specifier is not a path", "moved the `<img>` tags to `next/image` and ran `pnpm --filter @my-brand/db reconcile`"],
+  ["a module specifier is not a path", "moved the `<img>` tags to `next/image` and ran `pnpm --filter @my-brand/db reconcile` (ADR-022)"],
   ["a pair of ids is not a path", "the decision and what it overrides in ADR-008/ADR-016, and/or later"],
   ["a glob resolves when something matches it", "`.claude/skills/spec-*` for the engine"],
   ["a bare file name in a code span names a file somewhere in the repository", "`auth.setup.ts` signs in"],
-  ["a bare file name in prose is a word, not a pointer", "the Next.js optimizer, wired in next.config.ts"],
+  ["a bare file name in prose is a word, not a pointer", "the Next.js optimizer, wired in next.config.ts (ADR-022)"],
 ]) {
   const dir = pointerRepo(where);
   dirs.push(dir);

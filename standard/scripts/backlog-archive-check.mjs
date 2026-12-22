@@ -12,6 +12,8 @@
 //      reaching the archive. This is the one that matters; it fires seventeen times on the
 //      commit that motivated the record.
 //   2. empty `where`         - "a row that cannot be relocated was not done", made mechanical.
+//      Prose that names nothing ("done, see above") is the same gap with words in it: the cell
+//      has to carry a path, an id, a URL, a pull request number or a commit.
 //   3. `where` points nowhere - a path named in the cell that is not in the repository. Same
 //      class of failure decision-records-check reports for an index row citing a missing file.
 //      The cell is markdown and is resolved the way its reader resolves it: a link target, or
@@ -33,7 +35,8 @@
 // skip on a missing archive, because the first closure is exactly when the archive is supposed
 // to appear; skipping there would exempt every repo that has never archived, which is every
 // repo the rule is written for. It skips where no base ref is given (nothing to diff) or where
-// the pool itself is absent.
+// there is no pool on either side. A base ref that does not resolve is a failure and not a skip:
+// in CI that is a shallow checkout, and it would otherwise pass every deletion.
 //
 // Checks 2-4 read every archived row on every run, `--base` or not, including rows archived
 // before this guard existed. A pointer that stops resolving because a later change renamed its
@@ -52,7 +55,7 @@
 //
 // No dependencies (Node built-ins only). Place at scripts/backlog-archive-check.mjs.
 
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize } from "node:path";
 import { globToRegExp } from "./lib/glob.mjs";
@@ -271,16 +274,40 @@ const pointersIn = (archiveDir, where) => {
   return out;
 };
 
+// A pointer that is not a path: a record or row id, a URL, a pull request, a commit.
+const NAMES_SOMETHING = /\b[A-Z][A-Z0-9]*-[A-Za-z0-9]|\b[a-z][a-z0-9+.-]*:\/\/\S|#\d+|\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/;
+
 const problems = [];
 const pool = firstThatExists(POOLS);
 const archivePath = firstThatExists(ARCHIVES);
 
-if (!pool) {
+const git = (...argv) => {
+  try {
+    return execFileSync("git", argv, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
+  } catch {
+    return null;
+  }
+};
+
+if (baseIdx >= 0 && (!base || base.startsWith("-") || git("rev-parse", "--verify", "--quiet", `${base}^{commit}`) === null)) {
+  console.error(
+    `backlog-archive-check: the base ref "${base ?? ""}" does not resolve to a commit here, so removed rows cannot be checked. In CI, check out with fetch-depth: 0 and fetch the base branch first.`,
+  );
+  process.exit(block ? 1 : 0);
+}
+
+// The merge base, not the base tip: diffing against a branch that moved on reports every row
+// somebody else archived meanwhile as this pull request's deletion.
+const mergeBase = base ? git("merge-base", base, "HEAD")?.trim() || base : null;
+// Both paths, because a change may move the pool from one to the other.
+const poolsBefore = base ? POOLS.map((p) => [p, git("show", `${mergeBase}:${p}`)]).filter(([, text]) => text !== null) : [];
+
+if (!pool && !poolsBefore.length) {
   console.log(`backlog-archive-check: no ${POOLS.join(" or ")} - skipping (no work ledger yet)`);
   process.exit(0);
 }
 
-const poolIds = idsIn(readFileSync(pool, "utf8"));
+const poolIds = pool ? idsIn(readFileSync(pool, "utf8")) : new Map();
 const archiveIds = archivePath ? idsIn(readFileSync(archivePath, "utf8")) : new Map();
 
 /* ---------- 2, 3, 4: the archive, where there is one ---------- */
@@ -303,7 +330,13 @@ if (archivePath) {
     // Read from the cell as written: `unwrap` takes the backticks off its ends, and those are
     // what tell a code span from prose.
     const archiveDir = dirname(archivePath);
-    for (const { path, bare } of pointersIn(archiveDir, row.where)) {
+    const pointers = pointersIn(archiveDir, row.where);
+    if (!pointers.length && !NAMES_SOMETHING.test(row.where)) {
+      problems.push(
+        `${archivePath}: ${id} has a \`where\` that names nothing findable ("${where}"). Name the record, spec, file, pull request or commit its content became.`,
+      );
+    }
+    for (const { path, bare } of pointers) {
       if (resolves(archiveDir, path) || (bare && nameExists(path))) continue;
       problems.push(
         bare
@@ -325,19 +358,7 @@ if (archivePath) {
 /* ---------- 1: rows that left the pool without reaching the archive ---------- */
 
 if (base) {
-  const sh = (cmd) => {
-    try {
-      return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    } catch {
-      return null;
-    }
-  };
-  // The merge base, not the base tip: diffing against a branch that moved on reports every row
-  // somebody else archived meanwhile as this pull request's deletion.
-  const mergeBase = sh(`git merge-base ${base} HEAD`)?.trim() || base;
-  const before = sh(`git show ${mergeBase}:${pool}`);
-
-  if (before === null) {
+  if (!poolsBefore.length) {
     console.log(`backlog-archive-check: ${pool} is new in this change - nothing to compare`);
   } else {
     const inSprints = new Set();
@@ -347,13 +368,14 @@ if (base) {
       }
     }
 
-    for (const [id, row] of idsIn(before)) {
+    const before = poolsBefore.flatMap(([path, text]) => [...idsIn(text)].map(([id, row]) => [id, row, path]));
+    for (const [id, row, was] of before) {
       if (poolIds.has(id) || archiveIds.has(id)) continue;
       if (inSprints.has(id)) continue; // it left the pool for a sprint - not a closure
       const split = SPLIT_AS.exec(unwrap(row.status ?? ""));
       if (split && (poolIds.has(split[1].toUpperCase()) || inSprints.has(split[1].toUpperCase()))) continue;
       problems.push(
-        `${id} was removed from ${pool} and is not in ${archivePath ?? ARCHIVES[0]}. Closing a row is a relocation: put its finding where findings live, what shipped in the CHANGELOG, and the row in the archive with a \`where\` (standard ADR-051).`,
+        `${id} was removed from ${was} and is not in ${archivePath ?? ARCHIVES[0]}. Closing a row is a relocation: put its finding where findings live, what shipped in the CHANGELOG, and the row in the archive with a \`where\` (standard ADR-051).`,
       );
     }
   }
