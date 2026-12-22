@@ -46,6 +46,8 @@ jobs:
         run: node tools/spec-guard-test.mjs
       - name: clarify-gate test (a spec that is not settled cannot reach plan or tasks)
         run: node tools/clarify-gate-test.mjs
+      - name: skill-contract test (a skill keeps the promises the rest of the loop relies on)
+        run: node tools/skill-contract-test.mjs
       - name: schema-pair test (the R24 pair check catches a drifted twin)
         run: node tools/schema-pair-test.mjs
       - name: sprint-guard test (an intent cannot be in two places)
