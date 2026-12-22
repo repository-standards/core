@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// elicitation-guard - a write to a gated artifact is refused until its question was asked.
+// elicitation-guard - a write to a gated artifact is refused until its question was answered.
 //
 // PreToolUse hook. Reads the tool call on stdin, and refuses Write/Edit to a path some
-// elicitation point gates unless that point's question already fired in this session.
+// elicitation point gates unless that point's question was already answered in this session.
 //
 // This exists because the two weaker mechanisms are not enough on their own. A sentence in
 // a skill telling the agent to ask has no force: the rule was written in onboard.md, in the
@@ -266,8 +266,10 @@ process.stdin.on("end", () => {
   //
   // Committed, not merely written. Reading the file on disk would let a run add the row and
   // the artifact in one breath, which is the laundering path the transcript check exists to
-  // close. `git show HEAD:` means the answer was recorded in a commit somebody can review, in
-  // a session that had to satisfy this guard to write the row at all.
+  // close. `git show HEAD:` means the answer was recorded in a commit somebody can review.
+  // That is an attestation, not proof: nothing gates the ledger itself, so a row naming a
+  // person and a date nobody can confirm still settles the point. What is refused here is the
+  // row that does not even claim that much.
   //
   // Work-scoped points are never settled this way. The scope of *this* specification is not
   // answered by a row somebody wrote about a different one.
@@ -280,17 +282,25 @@ process.stdin.on("end", () => {
       .join("\n");
     return committed;
   };
+  const names = (cell) => /\p{L}{2}/u.test(cell || "") && !/^<.*>$|\{\{/.test(cell);
+  const isDate = (cell) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cell || "")) return false;
+    const d = new Date(`${cell}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(cell);
+  };
   const settled = (p) => {
     if (p.scope !== "repository") return false;
     const led = committedLedger();
-    const k = p.id.replace(/\./g, "\\.");
     // An answer, not any recorded state: `absent` is a stub and `inferred` is a conclusion the
     // agent drew, and neither is somebody having decided. A recorded stub still passes, but one
     // line up, through the content declaration - which is where it belongs, because that path
     // says out loud that the write is standing on a gap rather than on an answer.
-    return ["human", "provisional"]
-      .filter((state) => (p.allowed_provenance || []).includes(state))
-      .some((state) => new RegExp(`\\|\\s*\`?${k}\`?\\s*\\|\\s*${state}\\s*\\|`, "m").test(led));
+    return led.split("\n").some((row) => {
+      const [id, state, who, when, , backlog] = row.split("|").slice(1).map((c) => c.trim().replace(/^`|`$/g, ""));
+      if (id !== p.id || !(p.allowed_provenance || []).includes(state)) return false;
+      if (state === "human") return names(who) && isDate(when);
+      return state === "provisional" && names(backlog);
+    });
   };
 
   // A point is met by its own answer or by one of its `gate_alternatives` - points that ask the
@@ -313,8 +323,9 @@ process.stdin.on("end", () => {
     );
   }
 
-  // Structural, not textual. A question counts when an assistant turn really called the
-  // tool - not when the model wrote the tool's name. Compaction replays the model's own
+  // Structural, not textual. A question counts when an assistant turn really called the tool
+  // and a person's answer came back for that very call - not when the model wrote the tool's
+  // name, and not when the card was put and then rejected or left partly blank. Compaction replays the model's own
   // summary of a session back as a user turn, so a summary saying it asked about personas
   // would otherwise vouch for the write it is summarising. That is the laundering path,
   // and it is the one an agent under pressure to finish would find first.
@@ -343,33 +354,52 @@ process.stdin.on("end", () => {
       return p === delegation || (p && ownedBy(p, skill) && (p.allowed_provenance || []).includes(provenance));
     }));
   };
-  let asked = new Set();
+  // An answered card comes back as `"question"="answer"` pairs, one per question. Ids are listed
+  // per call and not per question, so one unanswered question leaves the whole call unanswered.
+  const isAnswer = (result, questions) => {
+    if (result.is_error) return false;
+    const text = Array.isArray(result.content)
+      ? result.content.map((c) => c?.text || "").join("\n")
+      : String(result.content || "");
+    return (text.match(/"="(?!"(?:[.,\s]|$))/g) || []).length >= Math.max(questions, 1);
+  };
+  const put = new Map(); // tool_use id -> { ids, questions }
+  const answered = new Set();
   try {
     for (const line of readFileSync(transcript, "utf8").split("\n")) {
-      if (!line.includes("AskUserQuestion")) continue; // cheap prefilter; transcripts are large
+      if (!line.includes("AskUserQuestion") && !line.includes("tool_result")) continue; // cheap prefilter; transcripts are large
       let entry;
       try { entry = JSON.parse(line); } catch { continue; }
       const msg = entry.message || {};
-      if (msg.role !== "assistant" || !Array.isArray(msg.content)) continue;
+      if (!Array.isArray(msg.content)) continue;
       for (const b of msg.content) {
-        if (b.type !== "tool_use" || b.name !== "AskUserQuestion") continue;
-        for (const id of pointIds(b.input)) asked.add(id);
+        if (msg.role === "assistant" && b.type === "tool_use" && b.name === "AskUserQuestion" && b.id) {
+          put.set(b.id, { ids: pointIds(b.input), questions: (b.input?.questions || []).length });
+        } else if (msg.role === "user" && b.type === "tool_result" && put.has(b.tool_use_id)) {
+          const { ids, questions } = put.get(b.tool_use_id);
+          if (isAnswer(b, questions)) for (const id of ids) answered.add(id);
+        }
       }
     }
   } catch {
-    deny(`Refused: cannot read the session transcript, so ${target} cannot be shown to have been asked about.`);
+    deny(`Refused: cannot read the session transcript, so ${target} cannot be shown to have been answered for.`);
   }
 
-  const missing = unmet.filter((p) => !routes(p).some((q) => asked.has(q.id)));
+  const missing = unmet.filter((p) => !routes(p).some((q) => answered.has(q.id)));
   if (!missing.length) allow();
 
   const p = missing[0];
+  const unanswered = [...put.values()].some(({ ids }) => routes(p).some((q) => ids.has(q.id)));
   const alternatives = (p.gate_alternatives || []).map((id) => `[${id}]`);
   const stubStates = (p.allowed_provenance || []).filter((s) => s === "absent" || s === "inferred");
   deny(
     `Refused: ${verb} ${target} needs [${p.id}] answered first` +
     (alternatives.length ? ` - or ${alternatives.join(", ")}, which asks it on the other route` : "") + `.\n\n` +
     `  ${p.asks}\n\n` +
+    (unanswered
+      ? `It was put in this session and no answer came back: a card that was rejected, dismissed or\n` +
+        `left partly blank is not an answer. Ask again rather than writing without one.\n\n`
+      : "") +
     `Call AskUserQuestion for "${p.id}" - either metadata.source "${p.id}", or "[${p.id}]" in the\n` +
     `header; either alone is read. Three answers, always:\n` +
     `  - they answer now                      -> provenance human\n` +

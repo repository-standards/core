@@ -164,7 +164,7 @@ binds every repo, a solo one included.
   `.claude/elicitation/points.json` declares each point, its permitted provenance
   states and the paths it gates; a `PreToolUse` hook
   (`.claude/hooks/elicitation-guard.mjs`) MUST refuse a write to a gated path until
-  that point's question has actually fired, read from the transcript structurally
+  that point's question has actually been answered, read from the transcript structurally
   rather than trusted as prose; and `docs/adoption-provenance.md`, a required
   manifest entry, records what became of every point - state, who, when, where the
   answer landed, and the backlog row carrying a deferred one.

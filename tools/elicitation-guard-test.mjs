@@ -23,42 +23,32 @@ import { tmpdir } from "node:os";
 const GUARD = "standard/.claude/hooks/elicitation-guard.mjs";
 const dir = mkdtempSync(join(tmpdir(), "elicit-"));
 
-const line = (ids) =>
-  JSON.stringify({
-    message: {
-      role: "assistant",
-      content: ids.map((id) => ({
-        type: "tool_use", name: "AskUserQuestion",
-        input: { metadata: { source: id }, questions: [{ header: "asked", question: "?" }] },
-      })),
-    },
-  });
+// What came back for one call. The default is the shape an answered card really has: one
+// `"question"="answer"` pair per question put.
+const ANSWERED_CARD = (input) => ({ content: `The user answered: ${input.questions.map((q) => `"${q.question}"="yes"`).join(", ")}` });
+const REJECTED_CARD = () => ({ is_error: true, content: "The user doesn't want to proceed with this tool use. The tool use was rejected." });
 
-const withAsked = (name, ids) => {
+const transcript = (name, inputs, reply = ANSWERED_CARD) => {
   const p = join(dir, `${name}.jsonl`);
-  writeFileSync(p, line(ids) + "\n");
+  const uses = inputs.map((input, n) => ({ type: "tool_use", id: `${name}-${n}`, name: "AskUserQuestion", input }));
+  const results = reply ? uses.map((u) => ({ type: "tool_result", tool_use_id: u.id, ...reply(u.input) })) : [];
+  writeFileSync(p, [
+    { message: { role: "assistant", content: uses } },
+    ...(results.length ? [{ message: { role: "user", content: results } }] : []),
+  ].map((l) => JSON.stringify(l)).join("\n") + "\n");
   return p;
 };
+
+const withAsked = (name, ids, reply) =>
+  transcript(name, ids.map((id) => ({ metadata: { source: id }, questions: [{ header: "asked", question: "?" }] })), reply);
 
 // The two shapes the id may arrive in besides one-call-per-point above: a single call that
 // puts several questions and lists every id in metadata.source, and the bracketed header every
 // transcript before 1.0.4 carries - an adopted repo on an older skill still sends that one.
-const withOneCall = (name, ids) => {
-  const p = join(dir, `${name}.jsonl`);
-  writeFileSync(p, JSON.stringify({ message: { role: "assistant", content: [{
-    type: "tool_use", name: "AskUserQuestion",
-    input: { metadata: { source: ids.join(" ") }, questions: ids.map(() => ({ header: "asked", question: "?" })) },
-  }] } }) + "\n");
-  return p;
-};
-const withLegacyHeader = (name, ids) => {
-  const p = join(dir, `${name}.jsonl`);
-  writeFileSync(p, JSON.stringify({ message: { role: "assistant", content: ids.map((id) => ({
-    type: "tool_use", name: "AskUserQuestion",
-    input: { questions: [{ header: `[${id}] asked`, question: "?" }] },
-  })) } }) + "\n");
-  return p;
-};
+const withOneCall = (name, ids, reply) =>
+  transcript(name, [{ metadata: { source: ids.join(" ") }, questions: ids.map((_, n) => ({ header: "asked", question: `question ${n}?` })) }], reply);
+const withLegacyHeader = (name, ids) =>
+  transcript(name, ids.map((id) => ({ questions: [{ header: `[${id}] asked`, question: "?" }] })));
 
 // A second repository, because an adoption is driven from a checkout of the standard and
 // writes into a different tree - so the move it runs names a path this repository knows
@@ -114,6 +104,14 @@ const CASES = [
   ["personas after somebody else's question is still refused", { tool_name: "Write", tool_input: { file_path: "docs/personas.md" }, transcript_path: withAsked("other", ["adopt.guards"]) }, DENY],
   ["personas asked in one call beside other points is allowed", { tool_name: "Write", tool_input: { file_path: "docs/personas.md" }, transcript_path: withOneCall("bundled", ["adopt.intent", "adopt.personas"]) }, ALLOW],
   ["personas asked with the id in the header, as before 1.0.4, is still allowed", { tool_name: "Write", tool_input: { file_path: "docs/personas.md" }, transcript_path: withLegacyHeader("legacy", ["adopt.personas"]) }, ALLOW],
+  // Asking is not being answered. Each of these put the right question and got nothing back.
+  ...[
+    ["a question the person rejected", withAsked("rejected", ["adopt.personas"], REJECTED_CARD), DENY],
+    ["a question still waiting for its answer", withAsked("waiting", ["adopt.personas"], null), DENY],
+    ["a card sent back with an empty answer", withAsked("blank", ["adopt.personas"], () => ({ content: 'The user answered: "?"=""' })), DENY],
+    ["a card where one of two questions was answered", withOneCall("partly", ["adopt.intent", "adopt.personas"], () => ({ content: 'The user answered: "question 0?"="yes"' })), DENY],
+    ["an answer that arrived as text blocks", withAsked("blocks", ["adopt.personas"], (input) => ({ content: [{ type: "text", text: ANSWERED_CARD(input).content }] })), ALLOW],
+  ].map(([name, transcript_path, expected]) => [`personas after ${name} is ${expected === DENY ? "refused" : "allowed"}`, { tool_name: "Write", tool_input: { file_path: "docs/personas.md" }, transcript_path }, expected]),
   ["a decision record matches through the ** glob", { tool_name: "Write", tool_input: { file_path: "docs/decision-records/ADR-001-thing.md" } }, DENY],
   ["a spec matches through a ** in the middle", { tool_name: "Write", tool_input: { file_path: "specs/billing/spec.md" } }, DENY],
   ["a run record matches a * that must not span a slash", { tool_name: "Write", tool_input: { file_path: "docs/validation/human-prompting/runs/a.json" } }, DENY],
@@ -207,6 +205,15 @@ const LEDGER_CASES = [
 const COMMITTED_CASES = [
   ["a committed answer settles a repository-scoped point for later sessions", "| `adopt.personas` | human | owner | 2026-08-19 | docs/personas.md | - |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, ALLOW],
   ["a committed row still has to say somebody answered", "| `adopt.personas` | pending | - | - | - | - |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, DENY],
+  // A forged row that names a plausible person and date cannot be told from a real one here;
+  // these are the rows that do not even claim that much.
+  ...[
+    ["with x for a name and a date", "human | x | x | x | -"],
+    ["with a name and no real date", "human | owner | 2026-02-31 | docs/personas.md | -"],
+    ["with the template's placeholder for a name", "human | <who> | 2026-08-19 | docs/personas.md | -"],
+    ["provisional without the backlog row that carries it", "provisional | owner | 2026-08-19 | docs/personas.md | -"],
+  ].map(([name, cells]) => [`a committed row ${name} settles nothing`, `| \`adopt.personas\` | ${cells} |\n`, { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, DENY]),
+  ["a committed provisional row naming its backlog row settles the point", "| `adopt.personas` | provisional | owner | 2026-08-19 | docs/personas.md | PERSONAS-1 |\n", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "# Personas\n" } }, ALLOW],
   ["a committed brownfield stack answer settles the manifest without the greenfield point", "| `adopt.stack` | human | owner | 2026-12-20 | stack.manifest.json | - |\n| `green.stack` | pending | - | - | - | - |\n", { tool_name: "Write", tool_input: { file_path: "stack.manifest.json", content: "{}\n" } }, ALLOW],
   ["a committed answer settles nothing work-scoped - this spec is not that spec", "| `spec.scope` | human | owner | 2026-08-19 | specs/billing/spec.md | - |\n| `spec.acceptance` | human | owner | 2026-08-19 | specs/billing/spec.md | - |\n", { tool_name: "Write", tool_input: { file_path: "specs/refunds/spec.md", content: "# Refunds\n" } }, DENY],
 ];

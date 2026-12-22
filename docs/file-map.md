@@ -100,7 +100,7 @@ copied into your repository as folder READMEs that then age in place.
 | `.claude/settings.json` | agent settings baseline - permission lists, and which guards run | optional, core | `merge` | [R19](../standard/SPEC.md) |
 | `.claude/hooks` | the pre-execution guards themselves - remote-DB writes, force-push, CI secrets - behind one dispatcher that denies when any of them is missing or broken | optional, core | `copy` | [R19](../standard/SPEC.md) |
 | `.claude/elicitation` | the points this standard must ask a person about - question, answers in order, permitted provenance and the paths each one gates | **required**, core | `copy` | [R28](../standard/SPEC.md) |
-| `.claude/hooks/elicitation-guard.mjs` | refuses a write to a gated artifact until that point's question actually fired - read from the transcript structurally, so prose about having asked does not count | **required**, core | `copy` | [R28](../standard/SPEC.md) |
+| `.claude/hooks/elicitation-guard.mjs` | refuses a write to a gated artifact until that point's question was actually answered - read from the transcript structurally, so prose about having asked does not count | **required**, core | `copy` | [R28](../standard/SPEC.md) |
 
 ## `.github/` - templates, never enabled in this repo
 
