@@ -7,7 +7,8 @@
 #   2. it contains zero open markers of the "[NEEDS ..." family (standard ADR-024):
 #      CLARIFICATION (a question), DECISION (a missing ADR/BDR), INPUT (e.g. a
 #      UX design), ASSET (e.g. credentials) - each names what is missing and
-#      who brings it, so the open markers double as the spec's gap list, and
+#      who brings it, so the open markers double as the spec's gap list. A bare marker
+#      name inside a code span is a mention, not a gap, and is not counted, and
 #   3. nothing in it is merely SHAPED like a marker - a translated family name or
 #      an invented type is a gap the gate cannot read, so it fails instead, and
 #   4. it contains a "## Open questions" section that says there are none.
@@ -43,12 +44,24 @@ if ! grep -q '^## Clarifications' "$SPEC_FILE"; then
     exit 1
 fi
 
-OPEN_MARKERS=$(grep -cF '[NEEDS ' "$SPEC_FILE") || true
-OPEN_MARKERS=${OPEN_MARKERS:-0}
+# A spec that documents the family has to be able to name it, so a bare name in a code span
+# is a mention. Only the bare name: a marker carrying a question (a colon and text) is a gap
+# somebody put in backticks, and skipping that would be a fourth fail-open. The first pattern
+# consumes each code span whole, so what is left over as `[NEEDS ` stood outside one.
+OPEN_MARKERS=0
+OPEN_LINES=""
+while IFS=: read -r num _; do
+    [ -n "$num" ] || continue
+    case "|$OPEN_LINES|" in *"|$num|"*) continue ;; esac
+    OPEN_LINES="${OPEN_LINES:+$OPEN_LINES|}$num"
+    OPEN_MARKERS=$((OPEN_MARKERS + 1))
+done <<EOT
+$(LC_ALL=C grep -anoE '`+[^`]*`+|\[NEEDS ' "$SPEC_FILE" | LC_ALL=C grep -aE '^[0-9]+:\[NEEDS |\[NEEDS [^]]*(:|：)')
+EOT
 
 if [ "$OPEN_MARKERS" -gt 0 ]; then
     echo "clarify gate: FAIL - $SPEC_FILE still has $OPEN_MARKERS open [NEEDS ...] marker(s) (the gap list - what is missing and who brings it):" >&2
-    grep -nF '[NEEDS ' "$SPEC_FILE" >&2
+    grep -anF '[NEEDS ' "$SPEC_FILE" | LC_ALL=C grep -aE "^($OPEN_LINES):" >&2
     echo "clarify gate: resolve each marker - answer it (/spec-clarify), land the missing decision/input/asset, or record an explicit deferral under '## Clarifications'." >&2
     echo "clarify gate: do not plan or generate tasks for a spec that is not ready-to-develop." >&2
     exit 1
