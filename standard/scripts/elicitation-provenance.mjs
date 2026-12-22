@@ -15,9 +15,10 @@
 //   3. `provisional` names a backlog row, and that row exists. This is the one that matters:
 //      "the agent suggested, the owner will check later" is a promise, and an unkept promise
 //      here reads exactly like a settled decision six months on.
-//   4. `human` names who and when. Unverifiable here on purpose - the transcript checker is
-//      what tests that claim, and a gate that pretends to verify it would be worse than one
-//      that says it cannot.
+//   4. `human` names who, a real date, and where the answer landed; a landing cell that is
+//      nothing but a file path has to resolve. Whether that person really answered is
+//      unverifiable here on purpose - the transcript checker is what tests that claim, and a
+//      gate that pretends to verify it would be worse than one that says it cannot.
 //   5. `pending` is legal until the point is REACHED, and reaching it is a fact about the
 //      tree rather than a flag: the point gates a path where the adoption has now written
 //      something. Something was written where the question belonged, so it was either asked
@@ -403,6 +404,16 @@ if (!ledgerText.includes(HARVEST)) {
 }
 const byPoint = new Map(rows.map((r) => [r.point, r]));
 
+const says = (cell) => /\p{L}{2}/u.test(cell || "") && !/^<.*>$|\{\{/.test(cell);
+const isDate = (cell) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cell || "")) return false;
+  const d = new Date(`${cell}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(cell);
+};
+// Only a cell that is one literal path and nothing else. Real ledgers also write sections,
+// globs and prose here, and none of those can be resolved without guessing.
+const barePath = (cell) => /^(?:[\w.@-]+\/)*[\w.@-]+(?:\/|\.(?:md|json|ya?ml|toml|[cm]?[jt]s))$/.test(cell);
+
 for (const p of declared.points || []) {
   const row = byPoint.get(p.id);
   if (!row) {
@@ -437,8 +448,11 @@ for (const p of declared.points || []) {
       problems.push(`${p.id}: names backlog row "${row.backlog}", which is not in the backlog`);
     }
   }
-  if (row.state === "human" && (!row.who || row.who === "-" || !row.when || row.when === "-")) {
-    problems.push(`${p.id}: claims a person answered but does not say who or when`);
+  if (row.state === "human") {
+    if (!says(row.who)) problems.push(`${p.id}: claims a person answered but does not say who ("${row.who}")`);
+    if (!isDate(row.when)) problems.push(`${p.id}: claims a person answered but "${row.when}" is not a YYYY-MM-DD date`);
+    if (!says(row.landed)) problems.push(`${p.id}: claims a person answered but does not say where the answer landed ("${row.landed}")`);
+    else if (barePath(row.landed) && !existsSync(at(row.landed))) problems.push(`${p.id}: the answer is said to have landed in ${row.landed}, which does not exist`);
   }
 }
 

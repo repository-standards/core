@@ -18,7 +18,7 @@ specs it wrote years earlier, and its own history says nothing about who was ask
 | State | Use it when |
 |---|---|
 | `pending` | the run has not reached this point |
-| `human` | a person answered - name them and date it |
+| `human` | a person answered - name them, date it (`YYYY-MM-DD`) and say where the answer landed; a bare file path there has to exist |
 | `provisional` | you suggested, they will check later - **name the backlog row**, or the promise is lost |
 | `inferred` | you concluded it from the code and said so - most points refuse this |
 | `absent` | you wrote a stub rather than guess, and the gap is visible in the artifact |
