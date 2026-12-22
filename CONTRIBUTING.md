@@ -27,7 +27,8 @@ contribution this repo takes.
   [`docs/method/changelog-process.md`](./docs/method/changelog-process.md) for the
   separate cut an adopting repo does instead). The two halves are not optional
   separately: stopping at `## Unreleased` while `VERSION` moves fails `tree-check`,
-  which requires the version's own heading. Nothing is left waiting under
+  which requires the version's own heading and the same number in
+  `.claude-plugin/plugin.json`. Nothing is left waiting under
   `## Unreleased`, so this file carries none between releases. The tag is not yours
   to make - `release-tag.yml` creates it from `VERSION` once the PR is on `main`.
 - **One tree:** the standard is authored directly in `standard/` at client-repo

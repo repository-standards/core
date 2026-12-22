@@ -92,6 +92,7 @@ Context/Options/Consequences record.
 | [071](ADR-071-self-verify-emits-json.md) | `self-verify --json` | the verdict as one JSON object with the human run's numbers and exit code; keys may be added, never renamed or removed without a superseding record; SARIF, a manifest JSON Schema and Gemara declined until a consumer asks | Proposed |
 | [072](ADR-072-no-generated-file-map-for-adopters.md) | No generated file map for adopters | the manifest (`purpose` + `rule` per entry) and `AGENTS.md`'s repo map are the adopter's map; no generator, no freshness guard; reopen when an adopter asks | Proposed |
 | [073](ADR-073-conformance-is-drift-zero-the-percentage-summarises.md) | Conformance is drift 0 | drift 0 against the manifest and profile is the threshold the MUST language describes; the adoption percentage summarises progress and is never a grade; closes `conformance-is-a-degree` | Proposed |
+| [074](ADR-074-the-claude-code-plugin-is-this-repository.md) | The Claude Code plugin is this repository | the plugin root is the repo root and carries only the two transition skills; lifecycle skills and hooks keep landing in the adopted repo; `tree-check` ties the plugin version to `VERSION` | Proposed |
 
 Add one row per record; the template ships in the tree
 (`standard/docs/decision-records/adr/_template.md`). Numbers are gapless and never

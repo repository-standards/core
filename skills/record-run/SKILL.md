@@ -15,6 +15,8 @@ design.
 
 It is a transition skill, run from a checkout of this repository like `align-to-standards`
 itself - never shipped into the adopted repo's `.claude/skills/` (ADR-045, as corrected).
+From the Claude Code plugin that checkout is the plugin's own folder, which is read-only and not a
+git repository: the pull request is assembled in a fork of `repository-standards/core`.
 
 **A failed or aborted run is more valuable evidence than a clean one, and this must be said
 out loud** - a skill that only feels natural to run after success will only ever collect

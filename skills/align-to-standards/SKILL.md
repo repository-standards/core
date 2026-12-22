@@ -67,6 +67,15 @@ can also pull that tree directly:
 npx degit repository-standards/core/standard
 ```
 
+Installed as a Claude Code plugin, the plugin's own folder is that checkout: `standard/` and
+`docs/method/` sit two levels above this file. Read from it and never write to it - every
+file this skill lands goes into the target repository. An installed plugin can be behind, and
+latest is the only target, so compare its `VERSION` with
+`https://raw.githubusercontent.com/repository-standards/core/main/VERSION` before Step -1. When it
+is behind, stop and ask for `/plugin marketplace update repository-standards`, then
+`/plugin update repository-standards@repository-standards` and a restart. When the check cannot run, say so
+and name the version you are using.
+
 ## Steps
 
 Read [`steps.md`](steps.md) once the route above is settled and you are reconciling the

@@ -25,6 +25,11 @@ and update). `node scripts/self-verify.mjs` proves compliance afterwards - run f
 inside the aligned repo, which is where align copies `scripts/`; it is not a command
 you run against this repo.
 
+In Claude Code the same procedure installs as a plugin:
+`/plugin marketplace add repository-standards/core`, then
+`/plugin install repository-standards@repository-standards`, then
+`/repository-standards:align-to-standards`.
+
 Adopting needs no npm. Tracking new versions goes only through the npm package: pin
 `@repositorystandards/core` exactly as a devDependency and run `npx repository-standards check`
 in CI. The dependency bot's bump pull request stays red until the agent runs `update-to-latest`
