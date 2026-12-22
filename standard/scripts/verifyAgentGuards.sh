@@ -383,6 +383,105 @@ check "${PUSH}" allow "git commit -m 'do not force push'"
 check "${PUSH}" allow "git commit --amend --no-edit && git push origin feature"
 
 SEC=no-ci-secret-writes.sh
+# The guard judges the words the shell would run, so quoting neither hides a push nor makes a
+# message that mentions one into a push.
+echo "== force-push guard: words, not text"
+check "${PUSH}" DENY  'git push --mirror'
+check "${PUSH}" DENY  'git push --prune origin "refs/heads/*:refs/heads/*"'
+check "${PUSH}" DENY  'git -c remote.origin.push=+refs/heads/main:refs/heads/main push'
+check "${PUSH}" DENY  'git -c "remote.origin.push=+refs/heads/main" push'
+check "${PUSH}" DENY  'git -c remote.origin.mirror=true push'
+check "${PUSH}" DENY  'git push origin "+main"'
+check "${PUSH}" DENY  "git push origin '+main:main'"
+check "${PUSH}" DENY  'git push origin +@:main'
+check "${PUSH}" DENY  'git push origin ":main"'
+check "${PUSH}" DENY  'git --work-tree . push --force'
+check "${PUSH}" DENY  'git -C "my dir" push --force'
+check "${PUSH}" DENY  'git "push" --force'
+check "${PUSH}" DENY  'git push "--force"'
+check "${PUSH}" DENY  'git pu\sh --force'
+check "${PUSH}" DENY  '"git" push -f'
+check "${PUSH}" DENY  'sh -c "git push -f"'
+check "${PUSH}" DENY  'F=--force; git push $F'
+check "${PUSH}" DENY  'git push $(echo --force) origin main'
+check "${PUSH}" DENY  'git push --forc origin main'
+check "${PUSH}" DENY  'git send-pack --force origin main'
+check "${PUSH}" DENY  "git -c alias.p='push --force' p"
+check "${PUSH}" DENY  "git config alias.p '!git push --force'"
+check "${PUSH}" DENY  $'bash <<EOF\ngit push --force\nEOF'
+check "${PUSH}" DENY  'echo "git push --force" | bash'
+check "${PUSH}" DENY  $'cat <<EOF | sh\ngit push --force\nEOF'
+check "${PUSH}" DENY  'if true; then git push --force; fi'
+check "${PUSH}" DENY  '(git push --force)'
+check "${PUSH}" DENY  '{ git push --force; }'
+check "${PUSH}" DENY  'true & git push --force'
+check "${PUSH}" DENY  'find . -maxdepth 0 -exec git push --force \;'
+check "${PUSH}" DENY  'git rebase -x "git push --force" main'
+check "${PUSH}" DENY  "python3 -c \"import subprocess; subprocess.run(['git','push','--force'])\""
+check "${PUSH}" DENY  'x=$(git push --force)'
+check "${PUSH}" DENY  'echo "$(git push --force)"'
+check "${PUSH}" DENY  "echo \"it's\" \"\`git push --force\`\""
+check "${PUSH}" DENY  $'cat <<EOF\n$(git push --force)\nEOF'
+check "${PUSH}" DENY  '/usr/bin/git push --force'
+check "${PUSH}" DENY  'xargs git push --force'
+check "${PUSH}" DENY  'timeout 60 git push --force'
+check "${PUSH}" allow 'git push origin HEAD:$(git branch --show-current | cut -d / -f 2)'
+check "${PUSH}" allow 'git push origin "refs/heads/x:refs/heads/x"'
+check "${PUSH}" allow 'git push -o ci.skip origin main'
+check "${PUSH}" allow 'git push origin :'
+check "${PUSH}" allow 'git push --follow-tags --progress origin main'
+check "${PUSH}" allow 'git stash push -u -m "a"'
+check "${PUSH}" allow 'git commit -m "docs: explain why git push --force is banned"'
+check "${PUSH}" allow "git commit -m \"it's banned: git push --force; git push -f\""
+check "${PUSH}" allow $'git commit -m "$(cat <<\'EOF\'\ndocs: ban it\n\nDon\'t run git push --force; use gh secret set elsewhere.\npsql -h prod.example.com -c "DROP TABLE x"\nEOF\n)"'
+check "${PUSH}" allow $'git commit -F - <<\'EOF\'\ngit push --force isn\'t allowed\nEOF'
+check "${PUSH}" allow 'grep -rn "git push --force" docs/'
+check "${PUSH}" allow 'if grep -q "git push --force" docs/x; then echo yes; fi'
+check "${PUSH}" allow $'cat > notes.md <<\'EOF\'\ngit push --force\nEOF'
+check "${PUSH}" allow 'echo ok # git push --force'
+check "${PUSH}" allow "gh pr create --title \"ban git push --force\" --body \"don't: git push origin +main\""
+check "${PUSH}" allow "gh issue create --title \"x\" --body \"gh secret set is blocked; psql -h prod.example.com -c 'DROP TABLE x'\""
+check "${PUSH}" allow 'npm run build && git push origin feature'
+check "${PUSH}" allow 'git push -u origin feature/delete-things'
+check "${PUSH}" allow 'git push origin feature:feature'
+check "${PUSH}" allow 'git push --set-upstream origin fix/force'
+check "${PUSH}" allow 'git push origin --tags'
+check "${PUSH}" allow 'git push --no-verify'
+check "${PUSH}" allow 'git log --grep "git push --force"'
+check "${PUSH}" allow 'git log -S"push --force" -- docs'
+check "${PUSH}" allow 'git push -n origin main'
+check "${PUSH}" allow 'git push --porcelain origin v1.0.0'
+check "${PUSH}" DENY  'git push -uf origin x'
+check "${PUSH}" DENY  'git push -fu origin x'
+check "${PUSH}" DENY  'git push -d origin x'
+check "${PUSH}" DENY  'git push origin --delete x'
+check "${PUSH}" DENY  'git --git-dir=.git push --force'
+check "${PUSH}" DENY  'git --no-pager push --force'
+check "${PUSH}" DENY  'GIT_DIR=.git git push --force'
+check "${PUSH}" DENY  'env -i git push --force'
+check "${PUSH}" DENY  'sudo -u me git push --force'
+check "${PUSH}" DENY  'nohup git push --force'
+check "${PUSH}" DENY  'eval "git push --force"'
+check "${PUSH}" DENY  'eval git push --force'
+check "${PUSH}" DENY  'env -S "git push --force"'
+check "${PUSH}" DENY  "git submodule foreach 'git push --force'"
+check "${PUSH}" DENY  'a=push; git $a --force'
+check "${PUSH}" DENY  "git \$'push' --force"
+check "${PUSH}" DENY  $'git push \\\n  --force'
+check "${PUSH}" DENY  'watch "git push --force"'
+check "${PUSH}" DENY  'git push origin "+refs/heads/*:refs/heads/*"'
+check "${PUSH}" DENY  "git push \"\$(printf '%s' +main)\""
+check "${PUSH}" DENY  "git push origin \"\$(printf ':%s' main)\""
+check "${PUSH}" DENY  "perl -e 'system(\"git push --force\")'"
+check "${PUSH}" DENY  "node -e \"require('child_process').execSync('git push --force')\""
+check "${PUSH}" allow $'python3 - <<\'EOF\'\nprint("no force here")\nEOF'
+check "${PUSH}" allow 'for b in a b; do git push origin $b; done'
+check "${PUSH}" allow 'case x in x) git push origin main;; esac'
+check "${PUSH}" allow 'git tag -a v1 -m "x" && git push origin v1'
+check "${PUSH}" allow 'git config --global push.default current'
+check "${PUSH}" allow "sed -i '' 's/git push --force/x/' docs/a.md"
+check "${PUSH}" allow 'node tools/gates.mjs --base main'
+
 echo "== CI secrets guard: malformed payload fails closed"
 assert "CI secrets guard denies a payload that does not parse as JSON" \
   DENY "$(score_raw "${SEC}" '{"tool_input":')"
@@ -480,7 +579,8 @@ fi
 
 # The regression this exists for: read_command() is jq, so without jq CMD came out empty,
 # every guard cleared its own `[ -n "${CMD}" ]` check and exited 0. Protection absent, output
-# identical to a clean pass. Runs one guard on a PATH that has everything except jq.
+# identical to a clean pass. Runs one guard, then the dispatcher, on a PATH that has everything
+# except jq.
 echo "== fail-closed when jq is missing"
 NOJQ="$(mktemp -d 2>/dev/null || printf '')"
 if [ -z "${NOJQ}" ] || [ ! -d "${NOJQ}" ]; then
@@ -498,6 +598,9 @@ else
     printf '  FAIL expected DENY with jq absent, got: %s\n' "${nojq_out:-<no output - the guard passed silently>}"
     FAILURES=$((FAILURES + 1))
   fi
+  nojq_out=$(printf '{"tool_input":{"command":"echo hello"}}' \
+    | env -i PATH="${NOJQ}" "${NOJQ}/bash" "${HOOKS}/guards.sh" 2>/dev/null)
+  assert "the dispatcher relays that denial" DENY "$(verdict "${nojq_out}")"
   rm -rf "${NOJQ}"
 fi
 
