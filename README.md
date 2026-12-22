@@ -276,6 +276,36 @@ There is no version to ask for: **latest is the only target** (ADR-025). Your re
 what it last aligned to so the next update is a delta, not a re-scaffold - and being behind is
 a fact about your repo, never a compatibility problem.
 
+### Or install it as a Claude Code plugin
+
+```
+/plugin marketplace add repository-standards/core
+/plugin install repository-standards@repository-standards
+/repository-standards:align-to-standards
+```
+
+The plugin is this repository, so there is nothing to fetch by hand. It adds two skills:
+`align-to-standards`, which takes a repository onto the standard, and `record-run`, which reports
+how a run went. The skills you use every day land in your repository during adoption instead, so
+everyone who clones it has them. Updating the plugin updates those two skills, never your
+repository.
+
+**What it runs and sends.** The plugin itself adds no hooks, no MCP servers and no background
+process. During an adoption:
+
+- **Files:** it writes to the repository you are aligning, including agent hooks in
+  `.claude/hooks/` and permission rules in `.claude/settings.json`. You see all of it in the diff.
+- **Downloads:** it reads this repository's `VERSION` to tell you when the plugin is behind. If you
+  accept a technology stack, it fetches that stack's public repository. If you accept update
+  notices, it adds the `@repositorystandards/core` npm package and a CI step that runs its check.
+- **Adoption ping:** when a wave closes it sends an anonymous count to
+  `stats.repositorystandards.workers.dev` - event name, technology, standard version, drift,
+  whether you are fully aligned, and the date. It tells you first. `REPOSTDS_NO_TELEMETRY=1`
+  turns it off.
+- **Run record:** only if you answer "send it" during the intake, it opens a public pull request
+  here from your GitHub account with the scrubbed session. You see the content before it is sent.
+- **Friction reports:** an issue in this repository, only for the items you approve one by one.
+
 ### Staying updated: the npm package
 
 Adopting never needs npm - the `degit` lines here are enough. **Hearing about new versions

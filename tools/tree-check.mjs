@@ -258,6 +258,13 @@ const released = new RegExp(String.raw`^##\s+\[?${literal}\]?(\D|$)`, "m");
 if (released.test(changelog)) ok(`CHANGELOG.md records the released version (${version})`);
 else fail(`CHANGELOG.md has no "## ${version}" heading - VERSION says ${version} shipped, and a release is ## Unreleased promoted into a version section (R18)`);
 
+// --- 4f. the Claude Code plugin manifest names the released version ------------------------
+// Claude Code offers an update only when this field moves, so a release that forgets it leaves
+// every installed plugin on the old skills with nothing to say so.
+const plugin = JSON.parse(readFileSync(".claude-plugin/plugin.json", "utf8"));
+if (plugin.version === version) ok(`the plugin manifest names the released version (${version})`);
+else fail(`.claude-plugin/plugin.json says ${plugin.version}, VERSION says ${version} - move both in the release (ADR-074)`);
+
 // --- 5. workflow pins are exact (R21 / ADR-017) -----------------------------------------
 // Both this repo's own workflows and the shipped templates: actions pinned by
 // 40-hex SHA, no `-latest` runner labels, no bare-major node versions or .nvmrc.

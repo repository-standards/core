@@ -61,8 +61,11 @@ structured output, errors an agent can act on.
 **One layer above, and not adopted.** Agent Plugins 1.0 - published August 2026 by a technical
 steering committee drawn from Amazon, Cursor, Microsoft, OpenAI and Vercel - packages skills
 together with MCP server configuration behind a `plugin.json` manifest. It carries Agent Skills rather than competing
-with them. This standard ships skills into a repository that already has a git history to carry
-them, so it needs no distribution envelope, and nothing here depends on that spec.
+with them. The daily skills ship into a repository that already has a git history to carry them, so
+they need no distribution envelope. The way in does have one: this repository installs as a Claude
+Code plugin, in Claude Code's own manifest format
+([ADR-074](docs/decision-records/ADR-074-the-claude-code-plugin-is-this-repository.md)). Nothing
+here depends on the Agent Plugins spec.
 
 ### AGENTS.md - [agents.md](https://agents.md), an Agentic AI Foundation project since December 2025
 

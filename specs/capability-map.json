@@ -48,6 +48,7 @@
   "$unclaimed": [
     "*", "bin/**",
     ".claude/**",
+    ".claude-plugin/**",
     ".github/**",
     "docs/**",
     "skills/**",

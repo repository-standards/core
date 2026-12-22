@@ -66,6 +66,11 @@ file rather than rendering it at a width.
   deployed copy need anything beyond the byte copy? A: No. `site/llms.txt` stays a byte copy of
   the root file; the content change is the root file's, and no behaviour of this capability moves.
 
+### Session 2026-12-22
+
+- Q: `llms.txt` now also gives the Claude Code plugin commands (ADR-074). Does the deployed copy
+  need anything beyond the byte copy? A: No, for the same reason as the session above.
+
 
 ## Scope
 

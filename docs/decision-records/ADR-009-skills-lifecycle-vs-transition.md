@@ -77,6 +77,8 @@ and modernize lives as adoption's plan-then-refactor pass.)
 Skills gain a plugin/marketplace distribution (then *nothing* may need shipping in
 `dist/`), or a real air-gapped adoption case appears.
 
+The plugin exists since ADR-074, which weighed this clause and kept the split.
+
 ## Related
 
 - ADR-008 (three zones - this is the zones rule applied to skills), ADR-010 (lifecycle;

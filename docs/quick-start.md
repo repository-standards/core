@@ -60,6 +60,14 @@ npx degit repository-standards/core .repository-standards
 > adopt this repo to the standard in .repository-standards/
 ```
 
+**You would rather install a Claude Code plugin.** Same adoption, nothing to fetch by hand:
+
+```
+/plugin marketplace add repository-standards/core
+/plugin install repository-standards@repository-standards
+/repository-standards:align-to-standards
+```
+
 **You need Node and `jq`.** Without `jq` the shipped guards deny every command rather than
 pass it unchecked.
 
