@@ -108,7 +108,7 @@ process.stdin.on("end", () => {
   }
 
   const tool = call.tool_name || "";
-  const WRITE_TOOLS = ["Write", "Edit", "NotebookEdit"];
+  const WRITE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
   if (!WRITE_TOOLS.includes(tool) && tool !== "Bash") allow();
 
   let declared = null;
@@ -442,7 +442,8 @@ process.stdin.on("end", () => {
     if (!path) allow();
     touched = [{
       label: path, abs: resolve(path), points: pointsFor(posix.normalize(path)), verb: "writing",
-      text: String(call.tool_input?.content ?? call.tool_input?.new_string ?? call.tool_input?.new_source ?? ""),
+      text: String(call.tool_input?.content ?? call.tool_input?.new_string ?? call.tool_input?.new_source
+        ?? (call.tool_input?.edits ?? []).map((e) => e?.new_string ?? "").join("\n")),
     }];
   }
   touched = touched.filter((t) => t.points.length);
