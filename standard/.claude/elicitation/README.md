@@ -171,6 +171,12 @@ point `absent` (`adopt.personas: absent`, in frontmatter or as a JSON key - eith
 read); or the point is repository-scoped and the committed ledger already records an answer to
 it, as above.
 
+A `Bash` command that writes to a gated path is held to the same three conditions: a redirect,
+`tee`, `cp`, `mv`, in-place `sed`, a nested shell, an inline script's write call. The hook reads
+the command and does not run it, so a script file, a loop variable, a glob, `xargs`, a patch or
+a whole directory copied over a gated one still passes unseen, and review carries those. A copy
+to a scratch directory outside any repository is left alone.
+
 A `Bash` command that moves a path **git already tracks** is refused the same way, under
 `adopt.layout`. Renaming is not forbidden - reshaping what a repository already has into the
 standard's layout is a legitimate and often useful thing to do, and the question offers it as

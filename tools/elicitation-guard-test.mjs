@@ -138,6 +138,73 @@ const CASES = [
   ["a move in another repository, named with -C, is checked in that repository", { tool_name: "Bash", tool_input: { command: `git -C ${OTHER} mv PRODUCT.md docs/PRODUCT.md` } }, DENY],
   ["a move in another repository, named absolutely, is checked in that repository", { tool_name: "Bash", tool_input: { command: `mv ${OTHER}/PRODUCT.md ${OTHER}/docs/PRODUCT.md` } }, DENY],
 
+  // Writes that reach a gated path through the shell. The editor was refused on every one of
+  // these paths while the shell wrote them.
+  ...[
+    "cat > PRODUCT.md <<'EOF'\n# Product\nEOF",
+    "cat <<EOF | tee docs/roles.md\n# Roles\nEOF",
+    "echo '# Product' >PRODUCT.md",
+    "echo more >> docs/roles.md",
+    "echo x >| PRODUCT.md",
+    "make 2>&1 &> backlog.md",
+    "ls && cd docs && printf x > roles.md",
+    "(cd docs; echo x > roles.md)",
+    "D=docs; echo x > \"$D/roles.md\"",
+    "echo x > \"$SOMEWHERE_UNSET/PRODUCT.md\"",
+    "echo x > ./docs/../PRODUCT.md",
+    "echo x | tee -a PRODUCT.md >/dev/null",
+    "cp /tmp/draft.md PRODUCT.md",
+    "cp -f /tmp/PRODUCT.md .",
+    "cp -t docs /tmp/roles.md",
+    "mv scratch-of-this-run.md PRODUCT.md",
+    "install -m 644 /tmp/draft.md docs/personas.md",
+    "ln -sf /tmp/draft.md PRODUCT.md",
+    "sed -i '' 's/a/b/' PRODUCT.md",
+    "sed -i.bak -e s/a/b/ docs/roles.md",
+    "perl -pi -e 's/a/b/' PRODUCT.md",
+    "dd if=/tmp/draft.md of=PRODUCT.md",
+    "curl -s https://example.test/x -o PRODUCT.md",
+    "bash -c 'echo x > PRODUCT.md'",
+    "bash <<'EOF'\necho x > PRODUCT.md\nEOF",
+    "eval \"echo x > PRODUCT.md\"",
+    "if true; then echo x > PRODUCT.md; fi",
+    "X=$(echo y > PRODUCT.md)",
+    "git commit -m \"$(cat <<'EOF'\ndon't stop here\nEOF\n)\" && echo x > PRODUCT.md",
+    "node -e 'require(\"fs\").writeFileSync(\"PRODUCT.md\", \"x\")'",
+    "python3 - <<'EOF'\np = 'PRODUCT.md'\ns = open(p).read()\nopen(p, 'w').write(s)\nEOF",
+    "python3 - <<'EOF'\np = 'PRODUCT.md'\nopen(p, 'w').write('x')\np = 'notes.txt'\nopen(p, 'w').write('x')\nEOF",
+    "python3 -c \"from pathlib import Path; Path('docs/roles.md').write_text('x')\"",
+  ].map((command) => [`a shell write is refused: ${command.replace(/\n/g, "\\n")}`, { tool_name: "Bash", tool_input: { command } }, DENY]),
+  // And what must keep working, or the guard is what gets removed.
+  ...[
+    "cat PRODUCT.md",
+    "cat PRODUCT.md > /dev/null 2>&1",
+    "grep -n x docs/roles.md | head -5 2>/dev/null",
+    "diff <(cat PRODUCT.md) <(cat docs/roles.md)",
+    `cp PRODUCT.md ${join(dir, "PRODUCT.md")}`,
+    "sed -n 1,20p PRODUCT.md",
+    "sed 's/a/b/' PRODUCT.md > notes.txt",
+    "echo 'write it with cat > PRODUCT.md'",
+    "echo done # then > PRODUCT.md",
+    "cat > notes.txt <<'EOF'\n> backlog.md\ncat > PRODUCT.md\nEOF",
+    "git commit -m \"$(cat <<'EOF'\ndocs: don't quote\n\n> backlog.md\nEOF\n)\"",
+    "git log --format='%h > PRODUCT.md'",
+    "git add PRODUCT.md docs/roles.md",
+    "git -C . diff -- PRODUCT.md",
+    "node -e 'console.log(require(\"fs\").readFileSync(\"PRODUCT.md\", \"utf8\"))'",
+    "python3 -c \"print(open('PRODUCT.md', 'r').read())\"",
+    "echo x > PRODUCT.md.bak",
+    "cd docs/decision-records && sed -E -i '' 's/a/b/' ../notes.txt",
+    "rsync -t PRODUCT.md example.test:site/PRODUCT.md",
+    "echo 'unterminated > PRODUCT.md",
+    "eval 'X=\"eval \\$X\"; eval $X'",
+  ].map((command) => [`left alone: ${command.replace(/\n/g, "\\n")}`, { tool_name: "Bash", tool_input: { command } }, ALLOW]),
+  ["a shell write after its question was answered is allowed", { tool_name: "Bash", tool_input: { command: "echo x > docs/personas.md" }, transcript_path: withAsked("shell-personas", ["adopt.personas"]) }, ALLOW],
+  ["a shell write declaring the stub in its heredoc passes as the editor's would", { tool_name: "Bash", tool_input: { command: "cat > docs/personas.md <<'EOF'\n---\nelicitation:\n  adopt.personas: absent\n---\nEOF" } }, ALLOW],
+  ["a stub declared in a comment on the command is not in the artifact", { tool_name: "Bash", tool_input: { command: "echo '# Personas' > docs/personas.md # adopt.personas: absent" } }, DENY],
+  ["a stub written to one file does not cover the next", { tool_name: "Bash", tool_input: { command: "echo 'adopt.personas: absent' > docs/personas.md; echo x > docs/roles.md" } }, DENY],
+  ["a move after cd is checked where the cd went", { tool_name: "Bash", tool_input: { command: `cd ${OTHER} && mv PRODUCT.md old.md` } }, DENY],
+
   // The stub escape, both ways. Without the refusals below it is a bypass with a comment
   // on it: anything that lets a write through has to be shown refusing something too.
   ["a declared stub passes, because it claims nothing about a human", { tool_name: "Write", tool_input: { file_path: "docs/personas.md", content: "---\nelicitation:\n  adopt.personas: absent\n---\n" } }, ALLOW],
@@ -262,6 +329,7 @@ const LAYOUT = "| `adopt.layout` | human | owner | 2026-09-03 | docs/adoption-in
 const MOVE_THERE = "git mv <TARGET>/docs/adoption-provenance.md <TARGET>/docs/ledger.md";
 const FOREIGN_MOVE = { tool_name: "Bash", tool_input: { command: MOVE_THERE } };
 const MIXED_MOVE = { tool_name: "Bash", tool_input: { command: `git mv docs/adoption-provenance.md docs/ledger.md && ${MOVE_THERE}` } };
+const shell = (command) => ({ tool_name: "Bash", tool_input: { command } });
 
 const TWO_TREE_CASES = [
   // Which side of an adoption the guard is on, both directions. A driving checkout carries the
@@ -269,6 +337,12 @@ const TWO_TREE_CASES = [
   // every ordinary write in the repository that authors it - and the second case is what makes
   // the first mean something rather than pass because nothing was gated in the first place.
   ["a driving checkout's own tree is left to its own process", { call: OWN }, ALLOW],
+  ["a driving checkout's own tree is left alone through the shell too", { call: shell("cd docs && echo x > personas.md") }, ALLOW],
+  ["a shell write into the target is judged by the target", { call: shell("echo x > <TARGET>/docs/personas.md") }, DENY],
+  ["a shell write into the target after cd is judged by the target", { call: shell("cd <TARGET> && echo x > docs/personas.md") }, DENY],
+  ["a shell write into the target through a variable is judged by the target", { call: shell("T=<TARGET>\necho x > $T/docs/personas.md") }, DENY],
+  ["a shell write whose tree cannot be resolved is not taken for the driving checkout's own", { call: shell("echo x > $NOT_SET_ANYWHERE/docs/personas.md") }, DENY],
+  ["the target's committed answer settles a shell write there", { target: ANSWERED, call: shell("cd <TARGET> && echo x > docs/personas.md") }, ALLOW],
   ["the identical write in a tree without that shape is refused", { drives: false, call: OWN }, DENY],
   ["the adoption's write into the repository being adopted is still refused", { call: THEIRS }, DENY],
 
