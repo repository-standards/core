@@ -707,6 +707,159 @@ check(
   },
 );
 
+// --- 3a. the manifest is a file of the repository being measured --------------------------
+// Each case is a way a real manifest edit reached "OK - drift 0 - 100%" with a check gone.
+
+const SHIPPED = JSON.parse(readFileSync(join(TREE, "standard.manifest.json"), "utf8"));
+const scriptOf = (g) => `scripts/${g.id}.mjs`;
+const required = (g) => SHIPPED.files.some((f) => f.path === scriptOf(g) && f.required);
+const editGuard = (id, edit) => (dir) => patchManifest(dir, (m) => edit(m.guards.find((g) => g.id === id), m));
+const driftsBy = (n, text) => (r, expect) => {
+  expect(r.drift === base.drift + n, `expected drift ${base.drift + n}, got ${r.drift}`);
+  expect(says(r, text), `the report does not say "${text}"`);
+};
+
+// Over the shipped list, so a guard added to the manifest and not to the engine's own fails here.
+for (const g of SHIPPED.guards) {
+  check(
+    `deleting the ${g.id} entry ${required(g) ? "is drift" : "is allowed and said out loud"}`,
+    (dir) => patchManifest(dir, (m) => { m.guards = m.guards.filter((x) => x.id !== g.id); }),
+    required(g) ? driftsBy(1, `${g.id} is gone from the manifest`) : driftsBy(0, `${g.id} is not listed in this manifest`),
+  );
+}
+
+for (const [name, id, edit, text] of [
+  ["a static guard retyped as a diff guard", "spec-structure", (g) => { g.kind = "diff"; }, 'spec-structure is declared kind "diff"'],
+  ["a guard entry that runs `true`", "adoption-gates", (g) => { g.run = "true"; }, "has to run the shipped script"],
+  ["a guard entry that swallows the exit code", "adoption-gates", (g) => { g.run += " || true"; }, "has to run the shipped script"],
+  ["a guard entry without --block", "decision-records-check", (g) => { g.run = "node scripts/decision-records-check.mjs"; }, "which only warns"],
+  ["a required guard waiting for a tool nobody has", "spec-structure", (g) => { g.requires = [{ kind: "command", match: "no-such-tool" }]; }, "spec-structure declares requires"],
+]) check(`${name} is drift`, editGuard(id, edit), driftsBy(1, text));
+
+check(
+  "a core guard marked scale-only does not vanish under the core profile",
+  editGuard("spec-structure", (g, m) => { g.profile = "scale"; m.profile = "core"; }),
+  (r, expect) => expect(says(r, "spec-structure is declared scale-only"), "the retyped profile was accepted"),
+);
+
+check(
+  "a guard entry may still carry its script's own arguments",
+  editGuard("decision-records-check", (g) => { g.run = "node ./scripts/decision-records-check.mjs --root docs/decision-records --block"; }),
+  (r, expect) => expect(r.drift === base.drift, `expected the baseline drift ${base.drift}, got ${r.drift}`),
+);
+
+check(
+  "a listed optional guard whose script is gone is drift, not NOT RUN",
+  (dir) => unlinkSync(join(dir, "scripts/schema-pair.mjs")),
+  driftsBy(1, "schema-pair is listed and its script scripts/schema-pair.mjs is not installed"),
+);
+
+for (const match of ["scripts/**", "scripts/spec-structure.mjs", "scripts/lib/**", "scripts/lib/glob.mjs"]) {
+  check(
+    `a content exception on ${match} cannot cover a gutted guard`,
+    (dir) => {
+      writeFileSync(join(dir, "scripts/spec-structure.mjs"), "process.exit(0);\n");
+      patchManifest(dir, (m) => { m.exceptions = [{ kind: "content", match, reason: "this repo keeps its own version of these scripts" }]; });
+    },
+    driftsBy(2, "covers a guard's own script"),
+  );
+}
+
+check(
+  "a changed guard is not told to record an exception that would be refused",
+  (dir) => writeFileSync(join(dir, "scripts/spec-structure.mjs"), "process.exit(0);\n"),
+  driftsBy(1, "a change to a guard cannot be recorded as an exception"),
+);
+
+for (const reason of [".", "TBD", "n/a", "because"]) {
+  check(
+    `an exception whose reason is "${reason}" is refused`,
+    (dir) => {
+      writeFileSync(join(dir, ".nvmrc"), "22.0.0\n");
+      patchManifest(dir, (m) => { m.exceptions = [{ kind: "content", match: ".nvmrc", reason }]; });
+    },
+    driftsBy(2, "write a sentence the next update can act on"),
+  );
+}
+
+const PACKAGE = "node_modules/@repositorystandards/core/standard/standard.manifest.json";
+const installPackage = (dir, edit = () => {}) => {
+  const shipped = JSON.parse(JSON.stringify(SHIPPED));
+  edit(shipped);
+  mkdirSync(join(dir, PACKAGE, ".."), { recursive: true });
+  writeFileSync(join(dir, PACKAGE), JSON.stringify(shipped));
+};
+
+check(
+  "an untouched manifest matches the installed package",
+  (dir) => {
+    installPackage(dir);
+    patchManifest(dir, (m) => { m.profile = "scale"; m.exceptions = [{ kind: "content", match: ".nvmrc", reason: "this repo runs an older Node" }]; });
+  },
+  driftsBy(0, `matches the manifest published as ${VERSION}`),
+);
+
+for (const [name, edit, text] of [
+  ["a deleted file entry", (m) => { m.files = m.files.filter((f) => f.path !== "docs/roles.md"); }, "file docs/roles.md is gone"],
+  ["a file entry made optional", (m) => { m.files.find((f) => f.path === "docs/roles.md").required = false; }, "file docs/roles.md has another required"],
+  ["a deleted section entry", (m) => { m.sections = m.sections.slice(1); }, "is gone"],
+]) {
+  check(
+    `${name} is caught against the installed package`,
+    (dir) => { installPackage(dir); patchManifest(dir, edit); },
+    driftsBy(1, text),
+  );
+}
+
+check(
+  "a package at another version is not compared",
+  (dir) => {
+    installPackage(dir, (m) => { m.version = "9.9.9"; });
+    patchManifest(dir, (m) => { m.sections = m.sections.slice(1); });
+  },
+  driftsBy(0, "manifest not compared"),
+);
+
+// --- 3a'. the shipped gate workflow has to be able to fail --------------------------------
+
+const GATE = ".github/workflows/spec-guard.yml";
+const editGate = (edit) => (dir) => {
+  const before = readFileSync(join(dir, GATE), "utf8");
+  const after = edit(before);
+  if (after === before) throw new Error("the workflow edit changed nothing");
+  writeFileSync(join(dir, GATE), after);
+};
+
+for (const [name, edit, drift, text] of [
+  ["self-verify run with --warn", (y) => y.replace("run: node scripts/self-verify.mjs", "run: node scripts/self-verify.mjs --warn"), 1, "runs scripts/self-verify.mjs with --warn"],
+  ["--block taken off every line", (y) => y.replaceAll(" --block", "").replace('BLOCK="--block"', 'BLOCK=""'), 3, "without --block"],
+  ["$BLOCK left in place and emptied", (y) => y.replace('BLOCK="--block"', 'BLOCK=""'), 1, "runs scripts/spec-guard.mjs without --block"],
+  ["an exit code thrown away", (y) => y.replace("run: node scripts/self-verify.mjs", "run: node scripts/self-verify.mjs || true"), 1, "discards the exit code of scripts/self-verify.mjs"],
+  ["a guard left only in a comment", (y) => y.replace("run: node scripts/self-verify.mjs", "run: echo ok # node scripts/self-verify.mjs"), 1, "never runs scripts/self-verify.mjs"],
+  ["continue-on-error after the command", (y) => y.replace(/^( *)(- )?run: node scripts\/self-verify\.mjs$/m, (l, pad, dash = "") => `${l}\n${pad}${" ".repeat(dash.length)}continue-on-error: true`), 1, "sets continue-on-error around scripts/self-verify.mjs"],
+  ["continue-on-error on the whole job", (y) => y.replace(/^( *)runs-on:.*$/gm, (l, pad) => `${l}\n${pad}continue-on-error: true`), 4, "sets continue-on-error around"],
+]) check(`a gate with ${name} is drift`, editGate(edit), driftsBy(drift, text));
+
+check(
+  "a gate that keeps the repo's own jobs beside the shipped ones passes",
+  editGate((y) => `${y.trimEnd()}\n\n  ours:\n    runs-on: ubuntu-24.04\n    continue-on-error: true\n    steps:\n      - run: npm test || true\n`),
+  (r, expect) => expect(r.drift === base.drift, `expected the baseline drift ${base.drift}, got ${r.drift}`),
+);
+
+check(
+  "a repo that runs a guard its own way records that, and pays for it in coverage",
+  (dir) => {
+    editGate((y) => y.replace("run: node scripts/self-verify.mjs", "run: npm run verify"))(dir);
+    patchManifest(dir, (m) => {
+      m.exceptions = [{ kind: "key", match: `${GATE}#blocking:self-verify`, reason: "the verify script in package.json calls self-verify" }];
+    });
+  },
+  (r, expect) => {
+    expect(r.drift === base.drift, `expected the baseline drift ${base.drift}, got ${r.drift}`);
+    expect(r.excepted === 1, `expected 1 excepted, got ${r.excepted}`);
+  },
+);
+
 // --- 3b. a section follows its file to the alternate path the manifest itself declares ---
 
 check(
