@@ -72,8 +72,8 @@ Installed as a Claude Code plugin, the plugin's own folder is that checkout: `st
 file this skill lands goes into the target repository. An installed plugin can be behind, and
 latest is the only target, so compare its `VERSION` with
 `https://raw.githubusercontent.com/repository-standards/core/main/VERSION` before Step -1. When it
-is behind, stop and ask for `/plugin marketplace update repository-standards`, then
-`/plugin update repository-standards@repository-standards` and a restart. When the check cannot run, say so
+is behind, stop and ask for `/plugin marketplace update repositorystandards`, then
+`/plugin update repositorystandards@repositorystandards` and a restart. When the check cannot run, say so
 and name the version you are using.
 
 ## Steps

@@ -1,5 +1,5 @@
 {
-  "name": "repository-standards",
+  "name": "repositorystandards",
   "description": "Repository Standards, installed from its own repository",
   "owner": {
     "name": "Łukasz Bodurka",
@@ -7,7 +7,7 @@
   },
   "plugins": [
     {
-      "name": "repository-standards",
+      "name": "repositorystandards",
       "source": "./",
       "description": "Bring a repository onto Repository Standards: specs, decisions and project knowledge kept next to the code, with checks that flag a change that leaves one of them behind"
     }

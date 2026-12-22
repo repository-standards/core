@@ -27,8 +27,8 @@ you run against this repo.
 
 In Claude Code the same procedure installs as a plugin:
 `/plugin marketplace add repository-standards/core`, then
-`/plugin install repository-standards@repository-standards`, then
-`/repository-standards:align-to-standards`.
+`/plugin install repositorystandards@repositorystandards`, then
+`/repositorystandards:align-to-standards`.
 
 Adopting needs no npm. Tracking new versions goes only through the npm package: pin
 `@repositorystandards/core` exactly as a devDependency and run `npx repository-standards check`

@@ -68,7 +68,8 @@ file rather than rendering it at a width.
 
 ### Session 2026-12-22
 
-- Q: `llms.txt` now also gives the Claude Code plugin commands (ADR-074). Does the deployed copy
+- Q: `llms.txt` now also gives the Claude Code plugin commands, under the
+  plugin name `repositorystandards` (ADR-074). Does the deployed copy
   need anything beyond the byte copy? A: No, for the same reason as the session above.
 
 

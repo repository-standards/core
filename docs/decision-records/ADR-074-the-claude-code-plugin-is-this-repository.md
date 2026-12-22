@@ -32,6 +32,9 @@ D. `.claude-plugin/plugin.json` sits at the repo root and ships `align-to-standa
 land in the adopted repository, so ADR-009's split stands. `.claude-plugin/marketplace.json`
 makes the repository installable without any third-party directory.
 
+The plugin and its marketplace are both named `repositorystandards`, the name of the domain and the
+npm scope. Only the GitHub address keeps the organisation's hyphen.
+
 ## Consequences
 
 - One tree, one version, no fetch at run time.
