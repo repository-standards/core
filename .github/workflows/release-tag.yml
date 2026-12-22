@@ -14,9 +14,9 @@
 # `cancel-in-progress: true`, so of two merges landing close together the earlier run
 # is cancelled. A cancelled deploy costs nothing - the next push republishes the whole
 # site. A cancelled tag is unrecoverable: the next run reads only the newer VERSION,
-# and the version it stepped over is never tagged, silently. Every pull request bumps
-# PATCH here (CONTRIBUTING.md), so two releases in quick succession is the ordinary
-# case rather than a corner of it.
+# and the version it stepped over is never tagged, silently. Releases are
+# cut only when a body of work is accepted (CONTRIBUTING.md), so this is rare, and exactly the kind of rare that
+# nobody would notice.
 #
 # The tag names a commit on main and is true whether or not Pages ever published it,
 # so this deliberately does not wait on the deploy.

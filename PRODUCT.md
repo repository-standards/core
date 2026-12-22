@@ -102,9 +102,8 @@ feeds none of these gets removed.
   question, not a settled omission.
 - **Right-size:** rule vs ADR vs doc - weight matches substance; an ADR only for a
   contestable, re-litigable decision.
-- **A PR cuts its own release, PATCH by default;** it appends to the CHANGELOG's
-  `## Unreleased` and promotes that heading itself, unless the maintainer
-  directs a different bump or an explicit no-bump for that PR.
+- **A release is cut when the work is finished.** A PR leaves the version and the
+  changelog alone; the maintainer accepts the whole of it and cuts one release.
 - Enforce with tooling, not prose.
 
 ## Roadmap

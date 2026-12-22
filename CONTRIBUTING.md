@@ -19,18 +19,16 @@ contribution this repo takes.
 - **Before a PR:** run `node tools/gates.mjs` - it is the whole gate set, and
   the same command CI runs, so it cannot be a shorter version of it - and self-review your diff (the
   `pre-pr-review` skill).
-- **Changelog:** draft your change under `CHANGELOG.md`'s `## Unreleased` heading,
-  then **promote that section into a `## x.y.z - <date>` heading and bump `VERSION`
-  in the same PR** - PATCH by default, unless the maintainer directs a different
-  bump or an explicit no-bump. Landing the change and cutting the version are one
-  act here, which is this repository's own workflow and not the standard's (see
-  [`docs/method/changelog-process.md`](./docs/method/changelog-process.md) for the
-  separate cut an adopting repo does instead). The two halves are not optional
-  separately: stopping at `## Unreleased` while `VERSION` moves fails `tree-check`,
-  which requires the version's own heading and the same number in
-  `.claude-plugin/plugin.json`. Nothing is left waiting under
-  `## Unreleased`, so this file carries none between releases. The tag is not yours
-  to make - `release-tag.yml` creates it from `VERSION` once the PR is on `main`.
+- **Version and changelog:** a PR does not bump `VERSION` and does not write to
+  `CHANGELOG.md`. A release is cut only when the work in flight is finished (R25): once the
+  maintainer accepts all of it as a whole, one final `chore(release)` commit moves the version on
+  every surface that carries it and adds the `## x.y.z - <date>` heading written
+  from the commits it covers. `tree-check` holds the two together - a `VERSION`
+  that moves without its heading, or without the same number in
+  `.claude-plugin/plugin.json`, fails. An adopting repo follows
+  [`docs/method/changelog-process.md`](./docs/method/changelog-process.md)
+  instead. The tag is not yours to make - `release-tag.yml` creates it from
+  `VERSION` once the release commit is on `main`.
 - **One tree:** the standard is authored directly in `standard/` at client-repo
   paths (ADR-014). There is nothing to sync; `tree-check` fails if repo-own
   material leaks in or a manifest promise goes missing.
