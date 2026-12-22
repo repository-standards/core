@@ -15,7 +15,10 @@
 //   3. a reference that resolves nowhere - an id that is no backlog row and no record, a path
 //      that is not in the repository;
 //   4. the only reference is a triage row that has closed (archived, or `done`) - the row's
-//      answer never made it back to the entry.
+//      answer never made it back to the entry;
+//   5. a path that exists and is no destination - outside the repository, a README, the pool or
+//      archive file as a whole, or discovery material itself;
+//   6. a markdown file in a topic folder that is not named like an entry, which 1-5 never read.
 //
 // Skips itself where there is no `docs/discovery/`.
 //
@@ -29,7 +32,7 @@
 // No dependencies (Node built-ins only). Place at scripts/discovery-outcome-check.mjs.
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, join, normalize } from "node:path";
+import { basename, dirname, isAbsolute, join, normalize } from "node:path";
 
 const block = process.argv.slice(2).includes("--block");
 
@@ -128,10 +131,25 @@ function recordExists(id) {
 
 // A token shaped like a path this repository could hold: has a slash or ends in a file name.
 const isPathy = (t) => /\//.test(t) || /\.[a-z]{1,5}$/i.test(t);
-function pathResolves(token, entryDir) {
-  const clean = token.replace(/#.*$/, "");
-  if (!clean) return true;
-  return [normalize(clean), normalize(join(entryDir, clean))].some((p) => existsSync(p));
+// Where triaged material ends up. Code and root READMEs exist in every repository and say
+// nothing about what an entry became.
+const LEDGERS = new Set([...POOLS, ...ARCHIVES]);
+const isLedger = (p) => LEDGERS.has(p) || p === SPRINTS || p.startsWith(`${SPRINTS}/`);
+const isDestination = (p) => {
+  if (basename(p).toLowerCase() === "readme.md") return false;
+  if (p.startsWith("specs/")) return true;
+  if (statSync(p).isDirectory()) return false;
+  if (!p.endsWith(".md")) return false;
+  return p.startsWith("docs/") ? !p.startsWith(`${DISCOVERY}/`) : !p.includes("/");
+};
+// "ledger" is neither: the row's id beside it is the reference that counts.
+function pathKind(token, entryDir) {
+  const clean = token.replace(/#.*$/, "").replace(/\/+$/, "");
+  if (!clean || isAbsolute(clean)) return "missing";
+  const found = [normalize(clean), normalize(join(entryDir, clean))].filter((p) => !p.startsWith("..") && existsSync(p));
+  if (!found.length) return "missing";
+  if (found.some(isDestination) && !found.every(isLedger)) return "destination";
+  return found.some(isLedger) ? "ledger" : "elsewhere";
 }
 
 // Every reference the Outcome cell makes: link targets first, then code spans and bare words.
@@ -170,8 +188,13 @@ for (const topic of readdirSync(DISCOVERY).sort()) {
   const dir = join(DISCOVERY, topic);
   if (!statSync(dir).isDirectory()) continue;
   for (const file of readdirSync(dir).sort()) {
-    if (!ENTRY_FILE.test(file)) continue;
     const path = join(dir, file);
+    if (!ENTRY_FILE.test(file)) {
+      if (file.endsWith(".md") && !file.startsWith("_") && file.toLowerCase() !== "readme.md") {
+        problems.push(`${path}: not named like an entry, so nothing checks its Outcome - rename it <YYYY-MM-DD>-<source>.md`);
+      }
+      continue;
+    }
     checked++;
     const outcome = outcomeOf(read(path));
     if (outcome === null) {
@@ -187,6 +210,8 @@ for (const topic of readdirSync(DISCOVERY).sort()) {
       continue;
     }
     let live = 0;
+    let ledgers = 0;
+    const before = problems.length;
     const closedRows = [];
     for (const ref of refs) {
       if (ID.test(ref) && open.has(ref)) {
@@ -196,11 +221,18 @@ for (const topic of readdirSync(DISCOVERY).sort()) {
         closedRows.push(ref);
       } else if (ID.test(ref) && recordExists(ref)) {
         live++;
-      } else if (isPathy(ref) && pathResolves(ref, dirname(path))) {
+      } else if (isPathy(ref) && pathKind(ref, dirname(path)) === "destination") {
         live++;
+      } else if (isPathy(ref) && pathKind(ref, dirname(path)) === "ledger") {
+        ledgers++;
+      } else if (isPathy(ref) && pathKind(ref, dirname(path)) === "elsewhere") {
+        problems.push(`${path}: Outcome names "${ref}", which exists but is not an idea, intent, spec or record this entry could have become`);
       } else {
         problems.push(`${path}: Outcome names "${ref}", which is no backlog row, record or path in this repository`);
       }
+    }
+    if (ledgers && live === 0 && !closedRows.length && problems.length === before) {
+      problems.push(`${path}: Outcome names a backlog file and no row in it - name the row's id`);
     }
     if (live === 0 && closedRows.length) {
       problems.push(
