@@ -4,7 +4,7 @@
     {
       "technology": "node",
       "repo": "repository-standards/node",
-      "siteCommit": "f33fb3df983b38efafe6c56eeef3d15f729db00c",
+      "siteCommit": "bf147dfb6044a39df1b1e67a06ddf33c7c76221a",
       "description": "Node/TypeScript - Next.js + Fastify through one proxy, Better Auth, tiered testing; boot-verified starter"
     }
   ]
