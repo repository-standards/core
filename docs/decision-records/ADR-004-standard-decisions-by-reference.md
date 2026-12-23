@@ -9,64 +9,48 @@
 
 ## Context
 
-The standard makes methodology decisions (ADR-001, ADR-002, ADR-003, ...). A client
-that adopts the standard follows the **rules** those decisions produce (`specs/README`,
-conventions). Open question: do the standard's ADRs themselves get **copied** into
-each client repo, or **referenced**?
-
-## Decision drivers
-
-- Deviating from a standard prescription is **rare**; re-aligning to a new standard
-  version is **frequent**.
-- A client **adopts** the standard's decisions - it does not **own** them.
-- A deviation should be a visible, governed record, not a silent edit.
-- A client's decision log should be about the client's product, not cluttered with
-  the standard's meta-decisions.
+A repo that adopts the standard follows the rules its ADRs produced. Should the ADRs
+themselves be copied into that repo, or linked? Deviating from the standard is rare;
+re-aligning to a newer version is frequent. The client adopts these decisions, it does not
+own them.
 
 ## Options considered
 
-- **Copy** - the standard's ADRs are copied into the client repo; the client edits
-  them to deviate. Easy to deviate (edit in place), but **every standard revision
-  conflicts** with the client's edited copy (forked-config drift); clutters the
-  client's log; blurs ownership.
-- **Reference (link)** - the standard's ADRs stay in the standard (public rationale);
-  the client gets the **rules** (`specs/README`) with a link; to deviate, the client
-  writes its **own** ADR that supersedes the standard's default. Trivial to update
-  (nothing copied); deviation is a first-class client-owned record; zero noise.
-- **Overlay layer** over copied ADRs - rejected: noise, and it does not fix the
-  update conflict.
+- **Copy.** Deviating is an edit in place, but every revision of the standard then conflicts
+  with the edited copy, and the client's log fills with decisions that are not about its
+  product.
+- **Reference.** The ADRs stay here. The client gets the rules and a link to the rationale.
+- **Copy plus an overlay layer.** More noise, and the update conflict remains.
 
 ## Decision
 
-The standard's methodology ADRs live in the standard and are **referenced, not
-copied**. Clients receive the **rules** (methodology docs, which ship to `dist/`) and
-link to the standard's ADR for the rationale. To deviate, a client writes its **own
-ADR** that supersedes the standard's default. No copies, no overlay.
+The standard's ADRs are **referenced, not copied**. Clients receive the rules and link here
+for the reasons. To deviate, a client writes its **own ADR** that supersedes the standard's
+default.
+
+Revised later: [ADR-023](ADR-023-method-docs-live-beside-the-tree.md) extends this to the
+method docs, and [ADR-025](ADR-025-the-standard-is-living-latest-is-the-target.md) makes every
+reference resolve at `main`.
 
 ### Consequences
 
-- Positive: standard updates stay trivial (no forked copies to reconcile); deviations
-  are explicit, client-owned records; the standard's public ADRs double as adoption /
-  marketing rationale; client logs stay about the client's product.
-- Cost accepted: deviating takes a small ceremony (a superseding client ADR) rather
-  than an in-place edit - fine, because deviation is rare and the ceremony **is** the
-  correct, visible way to record it.
+- An update has no forked ADRs to reconcile, and a client's log stays about its own product.
+- A deviation costs a record instead of an edit. It is rare, and the record makes it visible.
 
 ## Confirmation
 
-- `dist/` ships the **rules** (`specs/README`, conventions) + the ADR template - not
-  the standard's own filled ADRs.
-- The standard's ADRs (`ADR-001..N`) exist **source-only** in the standard's
-  `decision-records/`.
-- Client deviations are recorded as client ADRs that reference the standard's default.
+The shipped tree carries the rules and the record templates, not this repo's filled ADRs.
+`tools/tree-check.mjs` fails if one leaks in. That a client recorded its deviation as an ADR
+is review only.
 
 ## Revisit when
 
-A reflection engine (manifest + versioned migrations, Copier-style 3-way merge) makes
-updateable copies cheap enough to reconsider - though a client's edits would still
-conflict on update.
+Versioned migrations with a 3-way merge (Copier-style) make updateable copies cheap. A
+client's own edits would still conflict.
 
 ## Related
 
-- Builds on ADR-001 (decision-record policy). Governs how ADR-002 / ADR-003 and future
-  methodology ADRs reach clients.
+- [ADR-001](ADR-001-decision-record-policy.md) - the record policy.
+- [ADR-002](ADR-002-specs-by-capability.md) and
+  [ADR-003](ADR-003-specs-buildable-not-descriptive.md) - the first decisions to reach clients
+  this way.

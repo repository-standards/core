@@ -9,67 +9,48 @@
 
 ## Context
 
-The standard already has a changelog process with two outputs - the complete
-technical `CHANGELOG.md` and the curated stakeholder `RELEASE-NOTES.md` - fed
-from one source. In the field a second, unplanned history channel appeared:
-capability specs growing their own `## Change log` sections, one dated entry per
-change, partly to satisfy the coupling guard's "touch the spec" demand on changes
-with no behavioral delta (dependency bumps matched by broad capability globs).
-The result reads badly and is structurally wrong: the spec - a living document
-whose whole contract is "the current version is the truth, git is the history"
-(R4) - starts duplicating git and the changelog, grows without bound, and buries
-the actual behavior under bookkeeping.
+Capability specs started growing their own `## Change log` sections, one dated entry per change.
+Part of the cause was the coupling guard: it demanded a spec edit for dependency bumps matched by
+broad globs, and a history note was the cheapest edit. The specs began to duplicate git and the
+changelog, and the behavior got buried under bookkeeping.
 
 ## Options considered
 
-- **Per-document change-log sections** - history next to the content it touched.
-  Rejected: duplicates git and the changelog, drifts from both, bloats every
-  living document, and gives a reader three competing histories.
-- **Git only** - no curated history at all. Rejected: the changelog process
-  exists precisely because two audiences (engineer, stakeholder) need curated
-  views git does not give them.
-- **One history home: the changelog process** - living documents describe the
-  present only; every change event is recorded once, in the changelog source
-  (Unreleased section, or `changes/` fragments at scale), assembled into the two
-  outputs at release.
+- **A change log in each document.** Three competing histories that drift apart.
+- **Git only.** Engineers and stakeholders both need a curated view that git does not give.
+- **One history home, the changelog process.** Chosen.
 
 ## Decision
 
-We will keep exactly one accumulating history: the changelog process. A living
-document - a spec, ARCHITECTURE, a runbook - describes the present and MUST NOT
-carry a `## Change log` / `## History` section; git holds every past state, and
-the changelog holds the curated record (technical and stakeholder). R4 in
-`standard/SPEC.md` now states this. Two supporting rules keep the guard honest:
-capability-map globs bind behavior-bearing source and SHOULD NOT match dependency
-manifests or lockfiles (a version bump is not a behavior change), and when the
-coupling guard fires on a genuinely behavior-free change the answer is to
-reconcile the spec's content or narrow the map - never to append a history note
-to the spec.
+The changelog process is the only accumulating history. A living document (a spec, ARCHITECTURE,
+a runbook) describes the present and carries no change-log or history section. R4 in
+[`standard/SPEC.md`](../../standard/SPEC.md) states the rule.
+
+When the coupling guard fires on a change with no behavior in it, the fix is the spec's content or
+a narrower map, never a history note. The map hygiene that follows is in
+[`standard/specs/enforcement.md`](../../standard/specs/enforcement.md).
+
+Revised 2026-08-02: the `changes/` fragments path was removed. `## Unreleased` in `CHANGELOG.md` is
+the one mechanism at every profile.
 
 ## Consequences
 
-- Positive: specs stay readable and stay specs; one history, two audiences, no
-  drift between three channels; routine dependency updates stop forcing
-  ceremonial spec edits.
-- Negative / cost we accept: a reader of a spec who wants "what changed lately"
-  must look at git or the changelog - one hop away.
-- Follow-ups: repos that accumulated in-spec change-log sections migrate them
-  into the changelog and strip the sections; capability maps get narrowed so
-  manifests and lockfiles no longer trip the guard.
+- Specs stay readable, and routine dependency updates stop forcing ceremonial spec edits.
+- The cost: a reader who wants to know what changed lately has to open git or the changelog.
+- Repos that already have in-spec change logs move the entries to the changelog and strip the sections.
 
 ## Confirmation
 
-Review, plus the structure lint direction: a spec containing a change-log
-section fails the spec shape. Until that check ships, `pre-pr-review` and align
-flag it.
+Review only: `pre-pr-review` and align flag a change-log section in a spec. A structure lint for it
+was intended and does not exist yet.
 
 ## Revisit when
 
-A regulated context requires an in-document audit trail that git and the
-changelog provably cannot serve, or the changelog process is retired.
+A regulated context needs an audit trail inside the document that git and the changelog provably
+cannot serve. Or the changelog process is retired.
 
 ## Related
 
-R4, R11, R18 in `standard/SPEC.md`; `standard/docs/changelog-process.md`;
-`standard/specs/enforcement.md` (coupling guard, map hygiene); ADR-001
-(records policy).
+- R4, R11 and R18 in [`standard/SPEC.md`](../../standard/SPEC.md)
+- [`docs/method/changelog-process.md`](../method/changelog-process.md)
+- [ADR-001](ADR-001-decision-record-policy.md) - records policy
