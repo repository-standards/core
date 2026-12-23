@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | idea |
+| **Status** | parked |
 | **Date** | 2026-08-18 |
 | **Owner** | bodurkalukasz |
 

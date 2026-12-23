@@ -1,6 +1,10 @@
 # Whether a stack ships its own skills, or only data
 
-**Open.** Layer 2 currently ships **four data files** - `stack.manifest.json`, `DECISIONS.md`,
+**Decided, provisionally (2026-12-23, awaiting the maintainer):** a stack ships data only. One
+stack is not enough to tell a pattern from an accident, so the latent skills mechanism stays
+undocumented until a second stack exists and shows what recurs. Reopens with that second stack.
+
+As raised: Layer 2 currently ships **four data files** - `stack.manifest.json`, `DECISIONS.md`,
 `starter/`, `ADAPTING.md` - and no procedures. Layer 1 ships 19 lifecycle skills. The asymmetry
 was never decided; it is what fell out of building the core first.
 

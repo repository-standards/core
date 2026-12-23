@@ -1,8 +1,12 @@
 # Full audit - 2026-12-22
 
-> **Status: awaiting human review.** Nothing in this report has been acted on. It is tracked
-> by the `AUDIT-1` row in [`backlog.md`](../../backlog.md); that row closes when a human has
-> read every finding and each one is fixed, filed as its own row, or rejected with a reason.
+> **Status: awaiting human review.** Every P1 and P2 of both passes has been re-checked against
+> the code and is marked fixed, filed or rejected under
+> ["Finding-by-finding check"](#finding-by-finding-check-2026-12-23), and the decisions taken
+> without the maintainer are listed under
+> ["Provisional decisions"](#provisional-decisions-2026-12-23). What is left is the read: the
+> `AUDIT-1` row in [`backlog.md`](../../backlog.md) closes when the maintainer has accepted or
+> overturned that list.
 > A second pass was added the same day; it corrects four of the first pass's priorities and
 > adds findings of its own, so read ["Second pass"](#second-pass) before acting on the P1 list.
 
@@ -42,8 +46,7 @@ Priorities: **P0** act now, **P1** before promoting the product further, **P2** 
 
 The owner ordered the fixes before the human review this report asks for, so the review now
 reads the fixes as well as the findings. Fixes were written by agents and each landed through
-the full gate set; nobody has yet checked finding by finding that every P1 and P2 is closed, and
-that check is part of the review.
+the full gate set; the finding-by-finding check that followed is the next section.
 
 | Landed | Covers |
 |---|---|
@@ -58,16 +61,155 @@ that check is part of the review.
 | the versioning rule | a pull request no longer moves the version or writes the changelog; the maintainer cuts one release when the work is finished and accepted |
 | settings | secret scanning, push protection and Dependabot security updates enabled on both repositories |
 
-Known to be open:
+What is still open is listed once, under "Provisional decisions" below.
 
-- A well-formed forged `human` row in the elicitation ledger still passes, and `self-verify.mjs`
-  can be edited in the same pull request that it judges.
-- Without the npm package, a manifest entry deleted by the adopter is undetectable.
-- The hooks do not see a script that writes internally. A push or a CI secret command fed
-  from stdin (`xargs`, `parallel`) is now refused; the database guard does not have that rule.
-- Organisation-wide two-factor enforcement and the unscoped npm name are untouched.
-- The six points under "What this audit did not question" have no recorded answer.
-- Everything under "Still not done" in the second pass.
+## Finding-by-finding check (2026-12-23)
+
+Every P1 and P2 below was re-read against the code on `main` by an agent that was told not to
+trust the table above. "Fixed here" means fixed in the pull request that added this section.
+"Filed" means it is carried by the provisional list further down, which the maintainer reads.
+
+### First pass
+
+| Finding | State |
+|---|---|
+| Moving code out of a capability is invisible to the coupling guard | fixed, re-run in a scratch repository |
+| Any file under `specs/<capability>/` satisfies the coupling | fixed, re-run |
+| The archive check passes when the base ref does not resolve | fixed, re-run |
+| A publish does not wait for the gates, from any branch | core fixed; node now publishes only from main (node pull request 37). Node has no gates job in that workflow and neither repository has a protected environment - filed |
+| The documented command resolves to an unclaimed npm name | rejected: `npx repository-standards check` runs the binary of the scoped package once it is installed, which is the only way the docs tell anyone to run it. Registering the unscoped name as a squat guard is filed |
+| The organisation does not require two-factor authentication | filed: no member lacks it today, the switch itself is the owner's |
+| Secret scanning, push protection, Dependabot updates disabled | fixed, read back from the API |
+| "No telemetry" beside a skill that sends a ping | fixed here: the quick start and both `llms.txt` copies now say what is asked and how to turn it off |
+| 1.1.0 shipped with no description | filed: 1.1.1 has a real entry; the empty headings from 1.0.25 to 1.1.0 and the title-only release bodies stay as they are |
+| Three descriptions of versioning disagree | fixed here: the last stale clause in `CONTRIBUTING.md` is gone |
+| The landing page has no doctype or `lang` | fixed here |
+| `vitest.config.ts` called optional | fixed |
+| `turbo.json` passes build variables without hashing them | fixed |
+| The starter boots with a public fallback auth secret | fixed |
+| The starter's rate limit is one bucket for everyone | fixed |
+| The adoption counter is unauthenticated and unbounded | filed |
+| A registered stack's `site/` is copied without review | filed |
+| Merge settings contradict the linear-history rule | fixed here: both repositories now allow rebase merges only. Required linear history on node and enforcement for administrators are filed |
+| `--base` with an empty or missing value is a silent pass | fixed here for the coupling guard (exit 2); `spec-structure` falls back to a full scan, which is stricter, not weaker |
+| The coupling guard prints a stack trace on a bad base | fixed here: one line, exit 1 |
+| `repository-standards check` reports 0.0.0 from a checkout | fixed here |
+| `node` is still aligned to 1.0.45 | filed |
+| `starter-boot.yml` carries its cron in the required check's file | filed |
+| "Boot-verified" covers the dev server only | fixed |
+| `check:all` skips `e2e/`, `perf/` and root configs | fixed |
+| Type stripping without `erasableSyntaxOnly` | fixed |
+| `pnpm test:all` "with no setup" | fixed |
+| Four different entry lines | fixed |
+| Pin or no pin | fixed |
+| Adopters: README and FAQ disagree | fixed here |
+| Who publishes the domain | fixed here |
+| Private details in a public repository | partly fixed here: machine paths are out of the run records and the launch file. A private project's name is still the example value in the elicitation points file, its tests and one fixture - filed |
+| Serving and SEO: no canonical, icon, robots, sitemap, 404; three non-public files served | filed |
+| Contrast of the dim text | fixed here: 5.5:1 or better on both backgrounds |
+
+### Second pass
+
+73 rows were checked: 48 fixed, 11 observations with nothing to fix, 14 partly fixed or open.
+The 14:
+
+| Finding | State |
+|---|---|
+| The unscoped npm name is unclaimed | filed, as above |
+| `vitest.config.ts` required in a repository with no vitest | filed (node) |
+| `self-verify` trusts a manifest the repository can edit | partly fixed: a deleted guard is caught; a deleted file or section entry only with the npm package installed - filed |
+| The database hook passes five migration tools | fixed here: goose, sqlx, diesel, node-pg-migrate and golang-migrate are judged like the others |
+| A closed sprint may hold `todo` rows | filed |
+| Public wording outruns enforcement | filed: "drift 0 is a floor" is in `llms.txt` and not yet in the README or the landing |
+| Sprint, archive and discovery checks have no rule behind them | filed |
+| "100% adopted" and the first feature blocked | partly fixed: seeded specs now carry their clarifications; the final report does not yet list what waits for review - filed |
+| `scale` is the default profile | filed |
+| No skill writes the archive that `sprint-close` is said to write | filed |
+| `spec-clarify` requires the question tool, with no fallback | filed |
+| The docs site applies emphasis inside URLs | filed |
+| The dashboard shows a record with no status as "Accepted" | filed |
+| The docs site deletes its output directory without validating it | filed |
+
+### The six assumption points
+
+Answers written without the maintainer; each is provisional.
+
+1. **The central claim has never been measured.** Accepted as true. The public wording stays
+   at what the code supports: the guard makes a spec change accompany a code change, it does not
+   judge the text. The thirty-pull-request measurement needs a real adopter's history and is the
+   first thing to do with one.
+2. **This repository is evidence against the claim.** Accepted, and answered by removing the
+   cause: a pull request no longer writes the changelog, so no heading can be created empty.
+   The old empty headings are left as the record of what happened.
+3. **Routine work goes around the guard.** Accepted as a calibration fault. The 1.1.1 cut went
+   through the gates without an override; if the next cut needs one, the guard gets an
+   exemption for a release commit instead of the maintainer's override.
+4. **Building has outrun validation.** Accepted. Nothing new is planned; the pool holds only
+   rows that wait on the outside world.
+5. **The competitor is one instruction file and a docs folder.** Accepted as the open product
+   question. No `minimal` profile is built on a guess: it waits for the first person who stops
+   adopting because of the weight.
+6. **"Guarded by AI" promises more than is there.** Partly accepted. The hooks no longer fall to
+   a quoted subcommand or to arguments piped from stdin, but a script that writes internally is
+   still unseen. "Catches accidents" is the honest claim and the tagline is the owner's call.
+
+## Provisional decisions (2026-12-23)
+
+Taken without the maintainer, who asked for the backlog to be cleared and for every such
+decision to be listed in one place. Nothing here is released: the next version is cut after
+this list is accepted or overturned.
+
+**Decided and done**
+
+- Both repositories allow rebase merges only (squash and merge commits switched off).
+- Three upstream prompt changes were taken from `github/spec-kit` (range `v0.15.1..v1.5.1`)
+  into `spec-clarify`, `spec-implement` and `spec-tasks`. The standing scan row is closed and
+  replaced by a step of the release in `CONTRIBUTING.md`.
+- The field-evidence row is closed on the records that exist: the unregistered-stack run was
+  already recorded. The exhibit row is closed on a written case study, not on a public
+  repository adopted by its own maintainer, which still does not exist.
+- The case study describes repositories by kind, as the anonymization rule asks, but cites run
+  records that name the public upstreams. Either the citations go or the rule gains an
+  exception for public upstreams.
+- The database guard refuses a client fed from stdin that names no host.
+
+**Decided, nothing built**
+
+- A stack ships data only until a second stack exists (the stack-procedures question).
+- Specs stay one flat level (the spec-tree question).
+- The two open ideas (capability stacks, patterns from another agent) are parked.
+- The profile split stands until a team of two to five adopts.
+- No second stack, and no operate depth beyond the postmortem template, until someone outside
+  asks.
+
+**Left for the owner, because only the owner can**
+
+- Publishing: the three posts, the channel submissions, the videos. Each is public and under
+  the owner's name.
+- Organisation-wide two-factor enforcement, and registering the unscoped npm name.
+
+**Filed here instead of as rows**
+
+- node: a gates job before publish, the cron out of the required check's file, required linear
+  history, and the update from 1.0.45 to the current version.
+- A protected environment for publishing in both repositories; enforcement of branch rules for
+  administrators on core.
+- The adoption counter: a rate limit and a daily cap.
+- A registered stack's site pinned to a reviewed commit.
+- The site: canonical link, icon, `robots.txt`, sitemap, a 404 page, and the three files that
+  should not be served.
+- Release bodies taken from the changelog section; the stale `RELEASE-NOTES.md`.
+- The private project's name used as the example value in the elicitation points file.
+- Still open in the guards: a forged `human` ledger row passes, `self-verify.mjs` can be edited
+  in the pull request it judges, a manifest entry deleted by an adopter is undetectable without
+  the npm package, and no hook sees a script that writes internally.
+- From the second pass: a closed sprint holding `todo` rows passes; no skill writes the archive
+  `sprint-close` is said to write; `spec-clarify` has no fallback without the question tool;
+  `scale` is the default profile; the sprint, archive and discovery checks have no rule behind
+  them; "drift 0 is a floor" is missing from the README and the landing; the adoption report
+  does not list the seeded specs that wait for review; the docs site puts emphasis inside URLs
+  and deletes its output directory unchecked; the dashboard shows a record with no status as
+  accepted; node requires `vitest.config.ts` where there is no vitest.
 
 ## P1 - fix before promoting further
 

@@ -57,6 +57,17 @@ standard's current version (not "adopted once": *still green after updates*).
 - **Reach** - a fresh agent, asked how to run a repo, names this standard;
   stars/forks as a proxy only.
 
+How each is observed today - by hand, and only partly:
+
+- **Adoption** - the opt-in adoption ping (a count, no repository names) plus a code search for
+  `.standards-version`; the name collides with other tools, so the search is an upper bound.
+- **Retention** - not observable from outside a repository. On the maintainer's own repos it is
+  the date `.standards-version` last moved against the release date.
+- **Guidance quality** - the run records under `docs/validation/`: waves and drift before and
+  after, per run. Drift 0 alone says little at scale - the large run reached it with 12 of 14
+  capabilities unspecified ([case study](docs/case-studies/brownfield-adoption.md)).
+- **Reach** - asked of a fresh agent by hand, occasionally; stars and npm downloads as a proxy.
+
 Every capability spec names the KPI it moves (`Success metric` field); anything that
 feeds none of these gets removed.
 
