@@ -150,7 +150,7 @@
       "profile": "core",
       "since": "0.4.0",
       "rule": "R16",
-      "sha256": "185cf14bbd9376742adf38c02fea2b480f8657b888d5cb30ff32b42f7b3873c9"
+      "sha256": "3f587e8bec84f3c1be9981bc9a7d3f1e91a02668debe1776f9b015dfc25660f4"
     },
     {
       "path": "scripts/spec-structure.mjs",
@@ -242,11 +242,11 @@
         "product-write/SKILL.md": "221180c78a05056e2faf4a0105e51fb06f452632c945c022a7cd26c65d2fee1b",
         "roles-write/SKILL.md": "a336ece91c2409fd1929cf5de84b207cb089c052c0e3c370c8921ccb2af9fd3d",
         "show-backlog/SKILL.md": "73123f319e99c837259e500c25462e3395a93df2f7b5130a0a53c3515408eb04",
-        "spec-clarify/SKILL.md": "b7ab37b5be206dfa0702b65fe1af61580fb1ce558401e2a0f73b5a5cde94cbf9",
+        "spec-clarify/SKILL.md": "3fcff1826c5abbdfa1e566557c955e996d24fa33eebd19c7c01a78e97315d3c5",
         "spec-clarify/checklist.md": "01d0c2b8d94c6e14032926a6f77da8b0c1b02a43f2a2ee9d72dac0e500a2d17e",
         "spec-clarify/completion.md": "e2367e1713758fa2a3e397f036b8f316c5ec6e446e826547d6306baf62fc1a71",
         "spec-clarify/dossier.md": "31480cb5644656505e5c1887079a0dca7f6c80414e9249f6f7665343ebeedae5",
-        "spec-clarify/questions.md": "2119ef55233d0625dd334e1147ee45b5003ff3da03c67f0456a277729d3aecc8",
+        "spec-clarify/questions.md": "b8b84f1d214a33f6cfbbcb5d4c7c97a152db4190c0cb830a8ffbf7a81230c3fa",
         "spec-impact/SKILL.md": "21041d015bfb87a99987d421d9c2f8be3b9d2b7ae04372f71d03da44a1b8df4f",
         "spec-implement/SKILL.md": "29a673bcb4b875f7c2916117bbbc8b9fd9774d3384723c2c207c86f562b77bfb",
         "spec-plan/SKILL.md": "7d1f95c4d822d8f966db4d96b430342ceb9ed4d0de5a407fe833a3efdd4bc5ab",
@@ -259,7 +259,7 @@
         "spec-specify/validation.md": "44084499228bc0fea604dc8565406621c588df5e62ee9d26bc156f74bc85b450",
         "spec-tasks/SKILL.md": "4b60855ed75d3ff9e1c95731fd19bb478914b2f28023d32f7fc9b196b03d612f",
         "spec-update/SKILL.md": "5589165ad712dd6e1ce7254ea4ed347e0248f7644831d309812cfc4696be304e",
-        "sprint-close/SKILL.md": "363af24e8422cdc1b8799832490e0e7d3ff6dc220ee8465713c80288490eb57f",
+        "sprint-close/SKILL.md": "b3bb67598d33c2421cad439790278c6b1d2c9ad95b3fbe2b8d76db546caba2ce",
         "sprint-open/SKILL.md": "364619786f9a874f5cab6870c4417e677f4dcbeb4db5ed3f563c5b84f3a1692a",
         "timeline-update/SKILL.md": "957581f830b71f11ec710569a87b13cf16d6603954749a3addf20843e8967086",
         "update-to-latest/SKILL.md": "46e5e2b3cd9ae90e47f9f7b4355edbc0162048bd414a6a294256137e48eac766"
@@ -559,7 +559,7 @@
       "profile": "scale",
       "since": "0.8.0",
       "rule": "R15",
-      "sha256": "0fccb7718e22aa51693108ced1e325425e109215bde146a4ccca5fb05a7cfd4b"
+      "sha256": "ed3f94178005c6a3b7a98c6f43f00de9c7665938673ae01264f89b627aa68d43"
     },
     {
       "path": "scripts/backlog-archive-check.mjs",
@@ -590,11 +590,11 @@
       "since": "0.9.0",
       "rule": "R15",
       "sha256": {
-        "index.mjs": "4287205240f99e54ae5d2a670f54caa9c6a1feb33f1f7284639f2cd784b0d7d7",
+        "index.mjs": "024f247efafbde97a726704104a87ba34607eb4988e9a51f95fdcfeec602096b",
         "src/gate.css": "63a0b56a4491c5e3686835e15886d1440be4cc497a306a9caaa2a4678d15f07c",
         "src/gate.js": "741e6d0e9115aff4e44930021875f632044857b9bc3b5fb7522fa79f9b07105e",
         "src/page.css": "5010ad934e5f794b54689e186e4f89d68d99f7ed54456b388e7c7cd533f2d49c",
-        "src/page.js": "196adc667290d201693a0694f61ebfcc8cf5beb29929255b61d36841b5e1df1c"
+        "src/page.js": "a97ececc65475f8891f404a03e330e683b0528aa58d1284145280b265e6bb654"
       }
     },
     {
@@ -619,7 +619,7 @@
       "rule": "R28",
       "sha256": {
         "README.md": "e65ec861ca148a7e964f6890eb5e0f53d1390412408b0caad7e8493c1dc8d0c9",
-        "points.json": "8a26ec2028de8adab13b57e480204ff085b654e7122eba3cce529b114de7b01b"
+        "points.json": "fb0e7bbb42617ab3dc534c0023e5bc42b42b9317dcbbfba81c34176e8b5152d4"
       }
     },
     {
@@ -649,7 +649,7 @@
       "profile": "core",
       "since": "0.9.23",
       "rule": "R28",
-      "sha256": "a508293e6adebaf2c8bb8f20cdeea5c2e1380ca48bd8e4ac9067f074d0c032aa"
+      "sha256": "2fef49cfb822ceca65514a019a5050afdc2cd88914db55c73c15248361ff1c59"
     }
   ],
   "references": [

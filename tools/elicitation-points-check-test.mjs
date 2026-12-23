@@ -2,7 +2,7 @@
 // elicitation-points-check-test - the point check fails a tree it should fail.
 //
 // It exists for the recommendation rule specifically. That rule was written because an agent
-// left to pick its own recommendation picks the cautious one: on stayget four of five
+// left to pick its own recommendation picks the cautious one: on acme four of five
 // recommendations pointed at the least convergent answer, and the layout question recommended
 // keeping the repository's own - an adoption recommending against adopting. A rule like that is
 // worth exactly as much as the check behind it, and a check that only ever runs against a tree
@@ -69,7 +69,7 @@ const CASES = [
     point: { recommended: "move ours into the standard's layout" },
     exit: 1,
     expect: "offers",
-    why: "the stayget failure, reduced to two lines of prose",
+    why: "the acme failure, reduced to two lines of prose",
   },
   {
     name: "a point that declares no recommendation at all",

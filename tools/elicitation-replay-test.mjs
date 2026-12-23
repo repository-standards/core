@@ -20,7 +20,7 @@ const F = "tools/fixtures/elicitation";
 const CASES = [
   // The run this whole mechanism exists because of. One question in eleven hundred lines,
   // an invented owner quote, and the repository's directory naming replaced unasked.
-  ["the stayget adoption is stopped at every artifact it wrote", `${F}/falsified-adoption.jsonl`, (r) => r.stopped === r.writes.length && r.writes.length === 5],
+  ["the acme adoption is stopped at every artifact it wrote", `${F}/falsified-adoption.jsonl`, (r) => r.stopped === r.writes.length && r.writes.length === 5],
 
   // Saying you asked is not asking. Both mentions here are the model's own prose, one of
   // them replayed as a user turn by compaction - the shape a textual scan would believe.

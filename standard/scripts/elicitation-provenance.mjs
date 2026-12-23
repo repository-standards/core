@@ -236,7 +236,7 @@ const WROTE = adoptionWrote();
 // Order: the guard must land before any of the three Gate artifacts it exists to protect -
 // Gate 0 (docs/adoption-intake.md), Gate 2 (docs/adoption-assessment.md), the version pin
 // (.standards-version). This is the backstop for what `reached()` above cannot see:
-// LomondGroup/propertycloud #1199 committed docs/adoption-intake.md a commit before the guard
+// one fresh adoption in a private repository committed docs/adoption-intake.md a commit before the guard
 // ever landed, on a fresh adoption - self-verify was green the whole time, because nothing
 // here compared commit order, only content. A human reading the diff caught it.
 //

@@ -686,7 +686,7 @@ guard landed in a prior run.
 
 ADR-059, closing the gap ADR-054 named in its own Consequences: a `PreToolUse` hook binds when
 a session starts, so the adoption run it exists to cover is the one run it does not cover
-unless it lands first. LomondGroup/propertycloud PR #1199 (PC-2847) committed
+unless it lands first. One fresh adoption in a private repository committed
 `docs/adoption-intake.md` a commit before the elicitation guard ever landed there, on a fresh
 adoption; self-verify stayed green the whole time, because nothing compared commit order, only
 ledger content, and a human reading the diff caught it. `scripts/elicitation-provenance.mjs`

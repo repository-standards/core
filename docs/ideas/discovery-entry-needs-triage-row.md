@@ -14,7 +14,7 @@ and reports a readiness verdict in chat, but the verdict lives in the conversati
 lives in the repo. A dossier slowly fills with entries nobody owns: no idea, no intent, no record
 points at them, and none of them was ever judged worth keeping.
 
-Measured in roomlink on 2026-12-11: a Notion clean-up produced an entry for three pages on a data
+Measured in one adopting repository on 2026-12-11: a Notion clean-up produced an entry for three pages on a data
 format (`technical-analysis/2026-02-05-...`), with two contradictions against an accepted ADR. The
 digest was correct and complete, and it led nowhere. The owner's reaction is the itch in one line:
 material that does not feed a decision, an idea or a story is litter, and agents reading litter

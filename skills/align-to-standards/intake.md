@@ -229,9 +229,10 @@ Before any phase runs, one intake pass:
      that now rather than in week three. An owner who answers "decide the rest yourself, I
      will review" is answering `[adopt.delegate]` (below) - ask that point rather than
      inventing a confirmation card of your own.
-   - **Profile.** Core or scale (ADR-011)? Solo or small = core (knowledge stays
-     alive, guards run locally); a team = scale (CI-enforced gates, tracker
-     bridge). The answer is written into the manifest copy at step 5 - it is what
+   - **Profile.** Core or scale (ADR-011)? The question is reach, not headcount (ADR-040):
+     work that stays with the people who wrote it = core (knowledge stays alive, guards
+     run locally); work that reaches people who were not there = scale (CI-enforced
+     gates, tracker bridge). The answer is written into the manifest copy at step 5 - it is what
      `self-verify` and the CI gate read.
    - **Where work is tracked.** The repo always keeps the **intents** - that is R15 and it
      is not the question. The question is where **execution** lives, and it decides what

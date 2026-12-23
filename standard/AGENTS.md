@@ -51,7 +51,8 @@ change - do the list first, or delete the workflow files until you are ready for
 4. Author `specs/capability-map.json` from
    [`specs/capability-map.example.json`](specs/capability-map.example.json). Absent, the
    coupling guard exits zero and quietly checks nothing.
-5. Decide the profile - `core` for a solo repo, `scale` for a team - and write it as the
+5. Decide the profile - `core` when the work stays with the people who wrote it, `scale` when it
+   reaches people who were not there (a team, a client, an audit) - and write it as the
    manifest copy's top-level `profile`.
 6. Run `node scripts/self-verify.mjs` until it reports drift 0.
 7. Keep the workflows under `.github/` - by this point they pass instead of blocking.
