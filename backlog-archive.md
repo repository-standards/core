@@ -10,6 +10,30 @@
 > No surface in the dashboard reads this file, and that is a decision rather than an omission
 > ([ADR-053](docs/decision-records/ADR-053-the-backlog-view-does-not-carry-the-archive.md)).
 
+## 1.1.2 - 2026-12-23
+
+| id | title | type | where |
+|---|---|---|---|
+| AUDIT-1 | A human reviews the whole audit - both passes and the challenge to the product's assumptions | task | [docs/audits/2026-12-22-full-audit.md](docs/audits/2026-12-22-full-audit.md) - read and accepted by the maintainer on 2026-12-23, the provisional decisions included; what stays open is listed there once |
+| STACK-OFFER-2 | The Layer 2 offer is a declared point, its own question, and a visible landing | task | `standard/.claude/elicitation/points.json` - the stack offer is a declared point asked as its own round |
+| DISCO-1 | Deploy tail: listings | task | `.github/workflows/pages.yml` - the site half shipped; the listings half is the `DISCO-5` row in [backlog.md](backlog.md) |
+| SUCCEED-1 | Claim succession from repolinter, which was this project's closest predecessor and is now archived | task | [docs/method/from-repolinter.md](docs/method/from-repolinter.md) - mapping, migration and the differentiation paragraph |
+| CYCLE-6 | The dashboard gets a capability spec | task | [specs/dashboard/spec.md](specs/dashboard/spec.md) - the dashboard has its capability spec and left `$unclaimed` |
+| GUARD-HOLE-1 | Four holes in the shipped PreToolUse guards, found by an adopter working under them | bug | `standard/scripts/verifyAgentGuards.sh` - each hole closed in `standard/.claude/hooks/` with a case in both directions |
+| FIELD-1 | Run the standard against three real repositories | task | [docs/validation/ai-prompting/runs/2026-08-06-r-field2.json](docs/validation/ai-prompting/runs/2026-08-06-r-field2.json) - the unregistered-stack leg, beside the two other field records in that folder; written up in [docs/case-studies/brownfield-adoption.md](docs/case-studies/brownfield-adoption.md) |
+| ADOPT-DEFAULTS-1 | Three shipped defaults a private repo had to except | task | [skills/record-run/SKILL.md](skills/record-run/SKILL.md) - the skill left the shipped tree; the other two defaults changed in `standard/` |
+| ADOPT-CITE-1 | A record id in a shipped file resolves against the adopter's index, not ours | task | [standard/docs/conventions.md](standard/docs/conventions.md) - the qualified spellings, held by `tools/prose-check.mjs` |
+| SKILL-BUDGET-1 | The router and two spec-loop skills are over the format's instruction budget | task | `tools/skill-format-check.mjs` - `KNOWN_OVER` is empty, so a skill over the budget fails the gate |
+| UPSTREAM-1 | Upstream cherry-pick check at release | task | [ATTRIBUTIONS.md](ATTRIBUTIONS.md) - names the range last read; the scan is a release step in [CONTRIBUTING.md](CONTRIBUTING.md) |
+| EXHIBIT-1 | An adoption you can point at | task | [docs/case-studies/brownfield-adoption.md](docs/case-studies/brownfield-adoption.md) - the before/after with its limits first; [PRODUCT.md](PRODUCT.md) says how each KPI is observed |
+| STACK-ALIGN-1 | The node satellite aligns to Layer 1 | task | [docs/decision-records/ADR-025-the-standard-is-living-latest-is-the-target.md](docs/decision-records/ADR-025-the-standard-is-living-latest-is-the-target.md) - the node repository carries the version file, the manifest copy and AGENTS.md |
+| MAP-1 | Decide whether an adopted repo gets its own generated file map | task | [docs/decision-records/ADR-072-no-generated-file-map-for-adopters.md](docs/decision-records/ADR-072-no-generated-file-map-for-adopters.md) - decided: not shipped |
+| STACK-SITE-1 | This repo's CI never builds a stack's site | task | `tools/stack-site-test.mjs` - builds a stack's site with the real generator in the site gate |
+| CI-ORDER-1 | A failing gate in CI hides every gate after it | task | `tools/gates.yml` - CI runs the one runner, which runs every step |
+| NEEDS-REVIEW-1 | The shipped tree writes the marker | task | [standard/.claude/elicitation/README.md](standard/.claude/elicitation/README.md) - names the marker, its line and its fields |
+| NEEDS-REVIEW-2 | The checks read the marker | task | `standard/scripts/self-verify.mjs` - counts the markers beside the percentage |
+| NEEDS-REVIEW-3 | The dashboard shows what waits on a human | task | [specs/dashboard/spec.md](specs/dashboard/spec.md) - the Needs review section |
+
 ## 1.0.38 - 2026-12-21
 
 | id | title | type | where |

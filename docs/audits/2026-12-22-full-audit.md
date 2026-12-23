@@ -1,12 +1,10 @@
 # Full audit - 2026-12-22
 
-> **Status: awaiting human review.** Every P1 and P2 of both passes has been re-checked against
-> the code and is marked fixed, filed or rejected under
-> ["Finding-by-finding check"](#finding-by-finding-check-2026-12-23), and the decisions taken
-> without the maintainer are listed under
-> ["Provisional decisions"](#provisional-decisions-2026-12-23). What is left is the read: the
-> `AUDIT-1` row in [`backlog.md`](../../backlog.md) closes when the maintainer has accepted or
-> overturned that list.
+> **Status: read and accepted by the maintainer on 2026-12-23.** Every P1 and P2 of both passes
+> was re-checked against the code and is marked fixed, filed or rejected under
+> ["Finding-by-finding check"](#finding-by-finding-check-2026-12-23); the decisions taken
+> without the maintainer, under ["Provisional decisions"](#provisional-decisions-2026-12-23),
+> were accepted as a whole. What that section lists as open stays open.
 > A second pass was added the same day; it corrects four of the first pass's priorities and
 > adds findings of its own, so read ["Second pass"](#second-pass) before acting on the P1 list.
 
