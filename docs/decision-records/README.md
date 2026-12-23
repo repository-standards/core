@@ -94,6 +94,7 @@ Context/Options/Consequences record.
 | [073](ADR-073-conformance-is-drift-zero-the-percentage-summarises.md) | Conformance is drift 0 | drift 0 against the manifest and profile is the threshold the MUST language describes; the adoption percentage summarises progress and is never a grade; closes `conformance-is-a-degree` | Proposed |
 | [074](ADR-074-the-claude-code-plugin-is-this-repository.md) | The Claude Code plugin is this repository | the plugin root is the repo root and carries only the two transition skills; lifecycle skills and hooks keep landing in the adopted repo; `tree-check` ties the plugin version to `VERSION` | Proposed |
 | [075](ADR-075-nothing-is-sent-without-a-yes-to-what-is-sent.md) | Nothing is sent without a yes to what is sent | the adoption ping becomes a question, asked once per adoption with its six values on screen; `record-run` shows the exact public text and asks before it opens the pull request, because a public pull request cannot be taken back by closing it; revises 047, 061 and 062 | Accepted |
+| [076](ADR-076-the-skills-rule-names-the-open-format.md) | The skills rule names the open format | R22 would name the open skill format: an agent that reads it keeps the shipped directory unchanged at its own path, and only an agent that does not owes a port; `self-verify` unchanged | Proposed |
 
 Add one row per record; the template ships in the tree
 (`standard/docs/decision-records/adr/_template.md`). Numbers are gapless and never

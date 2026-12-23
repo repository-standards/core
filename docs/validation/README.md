@@ -53,6 +53,19 @@ The suite that answers the remaining question is neither of these. It is
 `tools/elicitation-replay-test.mjs`: recorded sessions replayed past the guard, asserting
 which writes it refuses. That one is reproducible and it is about asking.
 
+## Why no single skill is measured
+
+Both suites measure a run against a repository. Nothing here measures one skill: whether its
+description triggers on the right requests, or what the task costs with it and without it. That
+is a choice. A per-skill measurement needs a labelled query set and a baseline run for each of
+the shipped skills, repeated at every release, on a corpus that has to stay honest - a standing
+cost one maintainer cannot carry beside the two suites. The run is also the unit an adopter
+meets: a skill that triggers perfectly and leaves the repository no better is not a result.
+
+This reopens when the fixture repositories for adoption regression are built, because the same
+fixtures would carry the with-skill and without-skill runs, or when an adopter reports a skill
+that does not trigger on the request it was written for.
+
 ## Contributing a failure
 
 **If you typed something and the standard did not do the right thing, that belongs in
