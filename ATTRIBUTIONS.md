@@ -29,11 +29,10 @@ and hyphens only and identical to its own directory, `description` non-empty and
 1024-character limit, and no frontmatter key the spec does not define. Checked across both
 repos on 2026-08-19, and it held. That is a measurement, not an intention.
 
-**What that changes about R22.** The rule requires the lifecycle procedures to ship in a form
-the repo's coding agent can execute, names `.claude/skills/` as the reference implementation,
-and requires a strict port to the agent's own mechanism otherwise. The port is lighter than the
-rule makes it sound, because the format is not Claude's: for any agent that reads the open
-standard, the same unchanged directory under `.agents/skills` is the whole of the port.
+**What that means for R22.** The rule requires the lifecycle procedures to ship in a form the
+repo's coding agent can execute, and names this format. For any agent that reads the open
+standard, the same unchanged directory under `.agents/skills` is all that is owed; only an agent
+that does not read it needs a strict port to its own mechanism (ADR-076).
 
 **Where this standard differs on purpose.** The spec suggests a skill bundle its executables in
 its own `scripts/`. The spec loop's skills share one engine, so it lives once in

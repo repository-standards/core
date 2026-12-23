@@ -47,7 +47,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R2",
-      "sha256": "6e58f5e4bafef04847b43e4a704001236ec5b40fe80d642953a40f7d8af49699"
+      "sha256": "7d8a1cc89a8aa0b3fbf46b5a0d99b74e45609b7e7e052caafb6bc239e1db013b"
     },
     {
       "path": "CLAUDE.md",
@@ -223,7 +223,7 @@
     },
     {
       "path": ".claude/skills",
-      "purpose": "the lifecycle skills - the standard as executable procedures (Claude reference form; a non-Claude repo ports them to its agent's own mechanism)",
+      "purpose": "the lifecycle skills - the standard as executable procedures (open Agent Skills format; an agent that reads it takes the directory unchanged, any other ports them to its own mechanism)",
       "adapt": "copy",
       "required": true,
       "profile": "core",

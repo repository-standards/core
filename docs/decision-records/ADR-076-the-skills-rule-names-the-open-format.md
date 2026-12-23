@@ -2,10 +2,10 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed |
+| **Status** | Accepted (2026-12-23) |
 | **Date** | 2026-12-23 |
-| **Author** | Łukasz Bodurka (drafted by the agent on the owner's instruction, awaiting ratification) |
-| **Decided by** | the maintainer, once accepted |
+| **Author** | Łukasz Bodurka |
+| **Decided by** | Łukasz Bodurka |
 | **Tags** | skills, portability, spec |
 
 ## Context
@@ -24,7 +24,7 @@ agent that reads the format needs only the same directory, unchanged, under its 
 
 ## Decision
 
-R22 will say that the procedures ship in the open Agent Skills format, at `.claude/skills/`. A
+R22 says that the procedures ship in the open Agent Skills format, at `.claude/skills/`. A
 repository whose agent reads that format may keep the directory at the path its agent reads,
 byte for byte; that is not a port and nothing more is owed. A repository whose agent does not
 read the format ports the procedures to its agent's own mechanism, strictly and completely, and

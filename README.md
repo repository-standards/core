@@ -109,9 +109,10 @@ anything is touched ([ADR-020](docs/decision-records/ADR-020-intake-first-adopti
 | "**Explain** this repo's decisions and specs in plain language." | The PO view: any ADR/BDR/spec retold against the roles - no jargon, with examples. |
 
 Entry point for all of them: [`skills/align-to-standards`](skills/align-to-standards/SKILL.md)
-(updates: [`update-to-latest`](standard/.claude/skills/update-to-latest/SKILL.md)). If your
-agent is not Claude Code, port the skills first - the standard requires a strict port, not
-an approximation (rule R22 in [the spec](standard/SPEC.md)).
+(updates: [`update-to-latest`](standard/.claude/skills/update-to-latest/SKILL.md)). The skills
+are in the open Agent Skills format: an agent that reads it takes the directory unchanged, at
+its own path. Only an agent that does not read the format needs a port, and then a strict one,
+not an approximation (rule R22 in [the spec](standard/SPEC.md)).
 
 ## Why it exists
 

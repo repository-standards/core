@@ -237,12 +237,14 @@ binds every repo, a solo one included.
 
 - **R22.** The lifecycle procedures - the spec loop, backlog capture, pre-PR
   review, version updates - MUST ship in the repo in a form the repo's coding
-  agent can execute. The standard ships them as Claude-format skills
-  (`.claude/skills/`) with their engine in `scripts/spec/` - the reference
-  implementation. A repo whose agent tooling is not Claude MUST port them to its
-  agent's own instruction mechanism (e.g. `.agents/skills`) - strictly and
-  completely, before claiming compliance; `self-verify` accepts the ported
-  location. A partial port is drift, not a variant (standard ADR-019).
+  agent can execute. The standard ships them in the open Agent Skills format at
+  `.claude/skills/`, with their engine in `scripts/spec/`. A repo whose agent
+  reads that format MAY keep the directory, unchanged, at the path its agent
+  reads (e.g. `.agents/skills`); that is not a port and nothing more is owed. A
+  repo whose agent does not read the format MUST port the procedures to its
+  agent's own instruction mechanism - strictly and completely, before claiming
+  compliance. `self-verify` accepts either location; a partial port is drift,
+  not a variant (standard ADR-019 and standard ADR-076).
 
 ## Integration and history
 
