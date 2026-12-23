@@ -257,6 +257,10 @@ guards are green - not when every file has a paragraph.
    argued it properly, in public, and the reasoning there is better than anything this
    pass would produce.
 
+   This is for a repo that answered intake with the standard's mechanism: its process still
+   decides, and `docs/decision-records/` records. A repo that chose to keep its own process
+   instead has an exception on that folder (ADR-043) and gets no pointer records.
+
    So the repo keeps its process, and this standard takes a **pointer record**: an ADR/BDR
    in `docs/decision-records/` whose Decision paragraph states what was decided in the
    present tense, with the upstream document linked as the authority for the context and

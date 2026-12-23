@@ -28,14 +28,10 @@ Does modernization come before it or after?
 **Option B.** Modernization runs at the **end** of adoption: understand, record the decision,
 then refactor.
 
-- Each non-trivial move (a breaking major bump, a framework swap, a pattern change) gets an
-  ADR or BDR that names the affected capability specs, before any code moves.
-- The output is a sequenced, counted backlog of small, reversible steps, plus a maintenance
-  strategy so the repo stays current.
-- C remains an escape hatch for trivial or unsalvageable repos, recorded as its own ADR when
-  taken.
+C remains an escape hatch for trivial or unsalvageable repos, recorded as its own ADR when
+taken.
 
-The working steps are in the
+What gets a record, what it names and what the plan contains are in the
 [adoption guide](../method/adoption.md#after-alignment-bring-the-tech-current).
 
 2026-07-22: the separate `modernize` skill was folded into that guide

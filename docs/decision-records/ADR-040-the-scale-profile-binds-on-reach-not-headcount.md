@@ -37,9 +37,8 @@ here is. Headcount is not a condition. R20 in [the spec](../../standard/SPEC.md)
 rule. The conditions, the nine entries and what the flag does not change are in
 [adoption](../method/adoption.md).
 
-There is no third profile for team size. A repo between the two either declares `scale` and
-excepts the documents it does not carry, or declares `core` and carries the extras it needs.
-Carrying more than the profile requires is not drift, and it is not verified.
+There is no third profile for team size. The adoption page also says what a repo
+between the two declares.
 
 ADR-011's mechanism is unchanged, and no entry changes profile here.
 

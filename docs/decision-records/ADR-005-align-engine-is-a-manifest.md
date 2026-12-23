@@ -32,6 +32,10 @@ number. An update meant re-reading the changelog and working out what changed.
 - **An update** is planned from the difference between two versions' manifests.
 - **A deviation** is a recorded exception in the manifest, so an update does not overwrite it.
 
+Revised 2026-08-18 by [ADR-052](ADR-052-alignment-tracks-a-provenance-commit-not-a-version-string.md):
+an update is measured from the recorded commit, as the file diff between the two trees. The
+manifest diff is an index to it.
+
 The manifest is data and belongs to Layer 1; any runner is Layer 2. The skills keep their
 judgment about adapting to the stack. The manifest gives them a list to work from.
 

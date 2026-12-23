@@ -97,6 +97,9 @@ decision and the options it rejected are in
 
 A spec a change touches must carry the section. A spec nobody has touched since the rule
 arrived only gets a warning, so adopting the rule never fails a repository for its history.
+Two changes are let through without the section: one to a named sub-spec, because the
+capability's `spec.md` carries the stories, and one that only renames the role in
+`**Serves:**`.
 A repository still on `docs/personas.md` keeps working, and the guard says how to move it.
 
 ## Terms

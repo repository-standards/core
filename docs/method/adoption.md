@@ -123,7 +123,8 @@ CI, `docs/roles.md` and `docs/ARCHITECTURE.md` are required at both profiles. A 
 that skips CI is at drift, not exempt.
 
 A small team in between can declare `scale` and record an exception, with a reason, for
-each document it does not carry. The guards cannot be excepted, so the real choice is
+each document it does not carry. Or it can declare `core` and carry the extras it needs:
+more than the profile asks is not drift. The guards cannot be excepted, so the real choice is
 this: at `scale`, a pull request that moves a capability's code without its spec is
 blocked. Switching later is a manifest flag, not a re-adoption
 ([ADR-011](../decision-records/ADR-011-one-standard-two-profiles.md),
@@ -137,7 +138,9 @@ decisions the gates produced are what make a migration safe.
 
 The rule: **understand, record the decision, then refactor.** Audit the stack, decide the
 target, write the ADR or BDR before any code moves, then go in small, reversible, counted
-steps. Never bump first and chase the breakages.
+steps. Each non-trivial move - a breaking major bump, a framework swap, a pattern change - gets
+a record that names the capability specs it touches. The plan ends with how the repo stays
+current. Never bump first and chase the breakages.
 
 This is not `update-to-latest`. That moves the standard's version. This moves your own
 technology.

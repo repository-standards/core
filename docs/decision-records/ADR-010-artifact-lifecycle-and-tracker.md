@@ -30,8 +30,8 @@ question: which artifacts are permanent, which are ephemeral, and where does eac
 2. **Refinement.** A spec carries a status and reaches `ready-to-develop` only through the
    clarify gate (R12, [`specs/README.md`](../../standard/specs/README.md)).
 3. **Enabling work.** Anything development needs that is not spec content (tokens, access,
-   "agree X with Y") is encoded in spec front-matter (`needs_decision_records`-style keys), and
-   the bridge emits it to the tracker as a **blocking Story**. The spec prose never mentions it.
+   "agree X with Y") goes to the tracker, never into spec prose. The form is in the
+   [spec template](../../standard/specs/capability-spec.template.md).
 4. **Execution state and history.** Live in the tracker; the repo backlog holds intents (R15).
    GitHub Issues is the default because it is free. Jira and Linear use the same
    [one-way bridge](../method/tracking-work.md), with git as the source of truth.
