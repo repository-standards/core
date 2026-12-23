@@ -169,7 +169,7 @@ not yet anyone's. It fills when the item is pulled into a sprint.
 `size` is `S`, `M` or `L`, and optional. It is a **splitting trigger, not a forecast**: an
 `L` means split this before pulling it. Sizes are never summed, never converted to numbers,
 and never fed into a projection - once three sprints have closed, the measured time an item
-actually took supersedes them entirely (standard ADR-028). An item that does not finish in its sprint
+actually took supersedes them entirely (standard ADR-029). An item that does not finish in its sprint
 is **split, not re-sized**.
 
 ### Epic: <name>

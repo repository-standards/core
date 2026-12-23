@@ -3,10 +3,9 @@
 # A release here is three things: a `## <version>` heading in CHANGELOG.md, a VERSION
 # bump, and a tag. The first two are guarded - tree-check fails a VERSION move that
 # arrives without its heading. The third was guarded by nothing at all, which put
-# "the latest tag names the tip of main" on a maintainer's memory. Elsewhere this
-# project refuses that trade explicitly: `docs/open-questions/staying-current.md`
-# rejects the maintainer-marks-it option as "the class of thing this project usually
-# refuses to rely on". It does not become acceptable here.
+# "the latest tag names the tip of main" on a maintainer's memory. A step that holds
+# only while someone remembers it is the class of thing this project refuses to rely
+# on (ADR-056), and it does not become acceptable here.
 #
 # Its own file rather than a job inside pages.yml, for two reasons and the second is
 # the serious one. Tagging needs `contents: write` while the deploy job runs on
