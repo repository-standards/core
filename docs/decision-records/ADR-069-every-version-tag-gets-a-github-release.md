@@ -26,6 +26,9 @@ channels are closed by a gap nobody decided.
 B. `release-tag.yml` creates a GitHub Release for the version it tags, with notes from the tag
 message. If the tag exists and the Release does not, it backfills the Release.
 
+Revised 2026-12-23: the notes are the version's section of `CHANGELOG.md`, and the title when that
+section is empty. A title-only Release said nothing the tag did not.
+
 A Release asserts what the tag and the npm version already assert: this is `main` at that version.
 It says nothing more about stability, and nobody marks it "latest" by hand.
 

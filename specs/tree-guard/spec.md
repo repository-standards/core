@@ -144,6 +144,7 @@ resolved.
 - No tracked text file MUST contain a NUL byte.
 - The version in `VERSION` MUST have a `## <version>` section in the root `CHANGELOG.md` - a released number with nothing describing it is a release nobody can read.
 - The shipped spec MUST NOT restate the version. A release then moves `VERSION`, the changelog section, the manifest's `version` field and the plugin manifest's, and touches no shipped file whose hash a coupled capability watches.
+- That `## <version>` section MUST be the body of the GitHub Release `release-tag.yml` creates. An empty section falls back to the release title, so a missing description never blocks a release. **Not script-enforced**: nothing here reads a published Release.
 
 ## Acceptance criteria
 

@@ -111,7 +111,8 @@ expected, not mechanical assembly.
 One repository diverges by design: the standards repository itself. Its PRs write no
 changelog entry at all; the maintainer cuts a release once the work in flight is finished and accepted, and writes the
 heading from the commits then (R25, `CONTRIBUTING.md`). That is its own workflow, never the
-rule this page describes for an adopting repo.
+rule this page describes for an adopting repo. It keeps no `RELEASE-NOTES.md` either: the GitHub
+Release carries the changelog section.
 
 ## Mechanization
 
