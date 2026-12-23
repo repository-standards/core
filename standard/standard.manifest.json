@@ -234,8 +234,8 @@
       "rule": "R22",
       "sha256": {
         "add-to-backlog/SKILL.md": "b2ffec1ba868d436b1df5217c8f98b295d6ed1714815477b80c37d855fa50805",
-        "adr-write/SKILL.md": "aa2b8ff197f3b6e948cf224ba1899f61973e70b6a8cbba8f500fae5e4dcc6c34",
-        "bdr-write/SKILL.md": "5e55c7e99069fd2871af315afa1c3912c685a873643cb21fde96246903a7c0c7",
+        "adr-write/SKILL.md": "0b2c7e384830fe30844baa7dddc24a4cc8fbef93e95cc2ad28ad12942ac4e7d6",
+        "bdr-write/SKILL.md": "9fd68cf34e4ad39e00aff964720aee33a31cdace13eaf18d908abbb059ca645a",
         "discovery-digest/SKILL.md": "9a9115f57485a2f87299298c9c6df2246bb9514368a6ecae473aacc282379369",
         "idea-write/SKILL.md": "d91731a22b43b2f6e742ba4ece739c6838d77aea408e31b83d41f12b49ebf61d",
         "pre-pr-review/SKILL.md": "8b7c7f181b115da5955c6a8161049fd7d1e87641525194d0c484eadcf7e54d08",
