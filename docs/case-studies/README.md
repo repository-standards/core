@@ -13,6 +13,7 @@ arbitrary, the case that earned it should be here.
 | [proposed-does-not-mean-maybe.md](proposed-does-not-mean-maybe.md) | antipattern | a speculative direction was minted as `Proposed` records, making the decision log lie |
 | [enabling-work-out-of-the-spec.md](enabling-work-out-of-the-spec.md) | pattern | an external IT dependency encoded in front-matter, mirrored as a blocking tracker Story |
 | [stacked-prs-on-a-moving-base.md](stacked-prs-on-a-moving-base.md) | antipattern | PRs stacked on feature branches "merged" into dead bases and dropped work |
+| [brownfield-adoption.md](brownfield-adoption.md) | evidence | three real repositories aligned by this project's own agent: what drift 0 did and did not mean |
 | [parallel-record-minting.md](parallel-record-minting.md) | antipattern | two branches minted the same record number; the collision surfaced at review |
 
 ## Why this shape, and how to use it
