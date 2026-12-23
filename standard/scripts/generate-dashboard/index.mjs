@@ -30,9 +30,10 @@
 // --with-discovery additionally carries the BODIES of the discovery dossiers into the page.
 // Off by default, and deliberately: a dossier is the one folder holding raw material about
 // named people - who said what at which meeting, quoted from a client's mail - and this page
-// is built by a workflow that publishes it. Titles, stamps and counts ship either way, since
-// those are the state; the material itself only ships when somebody asks for it in the
-// command that builds the page. --anonymise turns it back off whatever the flags say.
+// is built by a workflow that publishes it. Titles, stamps, counts, contradictions and a
+// short excerpt of each dossier and entry (up to 300 and 220 characters) ship either way; the
+// full text only ships when somebody asks for it in the command that builds the page. --anonymise turns it back off
+// whatever the flags say.
 
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync, watch } from 'node:fs'
 import { join, dirname, basename, resolve } from 'node:path'
@@ -358,8 +359,12 @@ function splitSections(text) {
 // counts them to decide whether a spec is ready to develop. Counting them here is what lets
 // the page say which specs are blocked and on whom, which today needs the gate run by hand,
 // once per spec, by somebody who already suspected the answer.
+//
+// Counted by the gate's own rule (scripts/spec/check-spec-clarified.sh): a bare name in a code
+// span is a spec talking about the family, a name with a colon is a gap wherever it stands.
 function markersIn(text) {
-  return [...String(text ?? '').matchAll(/\[NEEDS ([A-Z]+):?([^\]]*)\]/g)].map((m) => ({
+  const open = String(text ?? '').replace(/`+[^`\n]*`+/g, (span) => (/\[NEEDS [^\]]*[:：]/.test(span) ? span : ''))
+  return [...open.matchAll(/\[NEEDS ([A-Z]+):?([^\]]*)\]/g)].map((m) => ({
     type: m[1].toLowerCase(),
     note: clip(m[2], 180),
   }))
@@ -477,6 +482,20 @@ function sectionBody(text, heading) {
 
 const metaRow = (text, label) =>
   (text.match(new RegExp('\\|\\s*\\*\\*' + label + '\\*\\*\\s*\\|\\s*([^|]+)\\|')) || [])[1]?.trim() || null
+
+// A record names its status and date in any of the four places decision-records-check.mjs
+// accepts. Null when it names none - the page then says so, because a guess here would report
+// a decision nobody confirmed as one that binds.
+const recordField = (text, label) => {
+  const front = (text.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || ''
+  return (
+    metaRow(text, label) ||
+    (front.match(new RegExp('^' + label.toLowerCase() + ':[ \\t]*["\']?(.+?)["\']?[ \\t]*$', 'm')) || [])[1] ||
+    (text.match(new RegExp('^[*_]{0,2}' + label + '[*_]{0,2}[ \\t]*:[ \\t]*[*_]{0,2}[ \\t]*(\\S.*?)[ \\t]*$', 'm')) || [])[1] ||
+    sectionBody(text, label) ||
+    null
+  )
+}
 
 // The discovery template writes its summary as an inline bold label - `**Summary.** text` -
 // not a heading, so sectionBody() never matches it. This reads that paragraph the same way
@@ -616,8 +635,8 @@ function parseDecisions() {
         id,
         kind: id.startsWith('BDR') ? 'business' : 'technical',
         title: inline(h[2] || basename(f, '.md')),
-        status: unemphasise(metaRow(text, 'Status') || 'Accepted'),
-        date: metaRow(text, 'Date'),
+        status: unemphasise(recordField(text, 'Status')) || null,
+        date: recordField(text, 'Date'),
         context: clip(sectionBody(text, 'Context'), 340),
         path: f,
         sections: splitSections(text),
@@ -1028,7 +1047,15 @@ const items = backlogRows.concat(
   }),
 )
 
-const pkg = has('package.json') ? JSON.parse(read('package.json')) : {}
+// Read for a name, a version and a homepage, none of them worth failing the page over.
+const pkg = (() => {
+  try {
+    return JSON.parse(readIf('package.json') || '{}') || {}
+  } catch (err) {
+    console.error(`dashboard: package.json is not valid JSON, skipped - ${err.message}`)
+    return {}
+  }
+})()
 const version = (readIf('VERSION') || pkg.version || '').trim() || null
 const specDoc = readIf(pick('standard/SPEC.md', 'SPEC.md')) || ''
 const skillDir = pick('standard/.claude/skills', '.claude/skills')
@@ -1213,12 +1240,12 @@ if (locked && password.length < 8) {
   process.exit(1)
 }
 
-function lock(html, data) {
+function lock(html) {
   // Salt and nonce are derived from the plaintext, so the same content encrypts to the same
-  // bytes and the build stays reproducible. Different content gives a different nonce, which
-  // is the property AES-GCM actually needs; identical content giving identical ciphertext is
-  // what "deterministic" means here, and this page's fingerprint is not a secret anyway.
-  const digest = (label) => createHash('sha256').update(label + data.meta.fingerprint).digest()
+  // bytes and the build stays reproducible. From the whole page, not from the fingerprint: that
+  // covers the data only, and a new page.js or page.css over the same data would encrypt a
+  // different plaintext under a repeated key and nonce, which AES-GCM does not survive.
+  const digest = (label) => createHash('sha256').update(label + html).digest()
   const salt = digest('work-dashboard/salt').subarray(0, 16)
   const iv = digest('work-dashboard/iv').subarray(0, 12)
   const key = pbkdf2Sync(password, salt, PBKDF2_ROUNDS, 32, 'sha256')
@@ -1301,7 +1328,7 @@ ${readFileSync(join(here, 'src', 'page.js'), 'utf8')}</script>
 `
 
   mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, locked ? lock(html, data) : html)
+  writeFileSync(out, locked ? lock(html) : html)
   // Read by the open page every couple of minutes: same commit, same fingerprint, no nag.
   // A locked build says only that the content moved - the commit and the branch are two more
   // facts about a repository somebody has not opened yet, and this file is not encrypted.

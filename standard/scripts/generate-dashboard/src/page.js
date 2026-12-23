@@ -1577,7 +1577,7 @@ if (views.docs) {
         shown += list.length
         nodes = list.length ? [el('div', { class: 'grid two' }, list.map(discoveryCard))] : []
       } else {
-        const list = D.decisions.filter((a) => a.kind === kind && hits(a.id, a.title, a.context, a.status))
+        const list = D.decisions.filter((a) => a.kind === kind && hits(a.id, a.title, a.context, a.status || 'no status'))
         shown += list.length
         nodes = list.length ? [el('div', { class: 'list' }, list.map(recordRow))] : []
       }
@@ -1701,7 +1701,7 @@ if (views.docs) {
       openDetail({
         id: a.id,
         title: a.title,
-        meta: [a.status, a.date],
+        meta: [a.status || 'no status', a.date],
         // The whole record, not its opening paragraph: the options somebody weighed and the
         // consequences they accepted are the reason a decision record is worth keeping.
         sections: a.sections,
@@ -1727,7 +1727,7 @@ if (views.docs) {
         el('div', { class: 'top' }, [
           el('span', { class: 'id', text: a.id }),
           el('span', { class: 't', html: a.title }),
-          el('span', { class: 'meta', text: [a.status, a.date].filter(Boolean).join(' · ') }),
+          el('span', { class: 'meta', text: [a.status || 'no status', a.date].filter(Boolean).join(' · ') }),
         ]),
         el('p', { text: a.context }),
       ],
