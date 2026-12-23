@@ -128,8 +128,8 @@ Execution steps:
          nothing downstream can tell it happened - the guard looks for a tool call and so does
          the replay layer. Measured on the shipped tree this skill made zero AskUserQuestion
          calls while the standard advertised guided spec writing as its flagship flow. -->
-    - **Ask with `AskUserQuestion`. Every question, without exception.** Never render a question
-      as chat markdown, never ask for a reply by letter. [`questions.md`](questions.md) carries
+    - **Ask every question with `AskUserQuestion`**, never as chat markdown or a reply by letter.
+      Only an agent without that tool asks in text. [`questions.md`](questions.md) carries that,
       the call sites this skill owns, their point ids and the shape every call takes - read it
       here, in the loop, not as an appendix.
     - **Batch by contract - up to four questions in one call.** A field's name, type and

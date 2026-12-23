@@ -73,12 +73,6 @@ the version together.
 **One point is not always one file.** A point can be a missing file, a changed file, an
 absent key or a failing guard. A missing `.standards-version` scores two.
 
-**The manifest is a file you can edit.** The guards it lists are checked against the
-script's own list. A deleted file or section entry is noticed only when
-`@repositorystandards/core` is installed at your pinned version, because then there is a
-published copy to compare with. Review changes to `standard.manifest.json` and
-`scripts/self-verify.mjs` like changes to CI.
-
 **Conduct is outside the number.** These are confirmed by a person at review:
 
 - the decisions that apply to this repo are recorded or openly deferred
@@ -87,6 +81,26 @@ published copy to compare with. Review changes to `standard.manifest.json` and
 - no known contradiction between spec and code is left standing;
 - the CI gate actually fires - the script sees the workflow file, not a recent run;
 - the files you wrote say something true about this product.
+
+## What the guards do not catch
+
+The guards catch accidents, not a determined author. They are files in the repository they
+judge, so these get past them:
+
+- **A forged answer.** A `human` row in `docs/adoption-provenance.md` with a plausible name and
+  date passes, whether or not anyone was asked. Only the person named can say, so they should
+  review that file.
+- **An edited verifier.** A pull request can change `scripts/self-verify.mjs`, and CI then runs
+  the changed copy. Review catches it. Changes to that script, the other guards and
+  the workflows deserve the attention you give CI.
+- **A deleted manifest entry.** The shipped guards are checked against a list inside the script,
+  but a file or section entry removed from `standard.manifest.json` leaves no trace. With
+  `@repositorystandards/core` installed at your pinned version it is drift, because there is a
+  published copy to compare with. Without it the run prints a note that nothing was compared, and
+  review is what is left.
+- **A script that writes to a database.** The hooks read the command, not the file it runs, so
+  `node scripts/fix-data.mjs` passes whatever it does inside. Credentials that cannot write to
+  production stop it.
 
 ## When you choose not to carry something
 

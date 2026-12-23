@@ -105,12 +105,22 @@ who did what, stop - that is the tracker's.
    single-team repo may use the repo-wide count and should still name it as such - the day a
    second team appears, an unlabelled number is already wrong and nobody can tell.
 
-7. **Remove the pointer row** from the backlog's active-sprints table.
+7. **Archive the rows that finished** (standard ADR-051). Each `done` row gets a line in
+   `docs/backlog-archive.md`, or `backlog-archive.md` where that is the one in use: id, title,
+   type and **`where`** - the record, spec, file or pull request its content became. Put it
+   under the heading of the release it ships in, `## Unreleased` until that has a number. The
+   row also stays in the sprint file, as part of what was planned. Propose each `where` and let
+   the user confirm it: a guessed pointer is one nobody trusts. A row with nowhere to point was
+   not done - go back to step 1. `split:<id>` and returned rows are live work and are not
+   archived.
 
-8. **Prove it.** `node scripts/sprint-guard.mjs --block` - every returned row must now be in
-   exactly one place again.
+8. **Remove the pointer row** from the backlog's active-sprints table.
 
-9. **Offer the retrospective the data supports, and no more.** Say what the numbers show -
+9. **Prove it.** `node scripts/sprint-guard.mjs --block` - every returned row must now be in
+   exactly one place again, and nothing but `done` and `split:<id>` may be left in the closed
+   sprint. Then `node scripts/backlog-archive-check.mjs --block` for the archive rows.
+
+10. **Offer the retrospective the data supports, and no more.** Say what the numbers show -
    "planned seven, finished four, absorbed two unplanned" - and stop. Do not narrate why.
    A single sprint is one data point; `/timeline-update` is what turns several into
    throughput, and it refuses to project from too few.
@@ -133,8 +143,9 @@ it should not hide the rows that did not make it.
       and the row `<new-id>` names actually cut into the pool
 - [ ] The outcome block is written and `Status` is `closed`
 - [ ] The commit count names the scope it was taken over, not just a window
+- [ ] Every `done` row is in the archive with a confirmed `where`
 - [ ] The pointer row is gone from the backlog
-- [ ] `sprint-guard --block` passes
+- [ ] `sprint-guard --block` and `backlog-archive-check --block` pass
 - [ ] A readable close table was shown, including what did not finish
 
 ## Not this

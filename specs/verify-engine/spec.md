@@ -308,7 +308,7 @@ has no opinion on that.
 - **Deleted guard entry.** GIVEN a required shipped guard's entry is deleted from `guards[]` WHEN run THEN drift rises by one and the guard is named; GIVEN the guard is optional THEN a note says it is not checked here.
 - **Softened guard entry.** GIVEN a shipped guard's entry has another `kind`, runs `true`, drops `--block` or declares `requires` WHEN run THEN drift rises by one.
 - **Missing script of a listed guard.** GIVEN an optional guard is listed and its script is absent WHEN run THEN it is a FAIL saying to restore the script or delete the entry.
-- **Manifest against the package.** GIVEN the package is installed at the pinned version and a `files[]` entry was deleted or made optional WHEN run THEN one FAIL names it; GIVEN only `profile` and `exceptions` differ THEN it passes; GIVEN another package version THEN nothing is compared and a note says so.
+- **Manifest against the package.** GIVEN the package is installed at the pinned version and a `files[]` entry was deleted or made optional WHEN run THEN one FAIL names it; GIVEN only `profile` and `exceptions` differ THEN it passes; GIVEN another package version, or no package installed, THEN nothing is compared and a note says so.
 - **Toothless gate.** GIVEN the gate workflow runs a guard with `--warn`, without `--block`, with `|| true`, under `continue-on-error`, or only in a comment WHEN run THEN each such guard is one point of drift.
 - **No guard kind.** GIVEN `exceptions` carries `{ "kind": "guard" }` WHEN run THEN it is a FAIL naming the valid kinds, never a silent no-op.
 - **Reasonless exception.** GIVEN an exception with no `reason`, or with `.`, `TBD` or `n/a` as one, WHEN run THEN it is a FAIL and the underlying miss still counts.
