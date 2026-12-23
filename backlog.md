@@ -51,6 +51,7 @@ as optional and defaults any row without one to `task`, so an adopter's unmodifi
 
 | id | type | title | why | DoD | status |
 |----|------|-------|-----|-----|--------|
+| REVIEW-PROVISIONAL-1 | task | The maintainer reads the decisions taken without him | on 2026-12-23 the open audit items, the dashboard spec check, the rules with no home and the `node` leftovers were decided and done on his instruction to finish and hand back the calls; a call nobody reads back is a call nobody made | every numbered line in [`2026-12-23-provisional-decisions.md`](docs/audits/2026-12-23-provisional-decisions.md) is confirmed or reversed, and the open points at its end each get a row or a no | todo |
 
 ## Epic: Layer 2 - Node/TS stack
 
@@ -128,7 +129,7 @@ half done, and the half that was skipped is the half that would have tested the 
 
 | id | type | title | why | DoD | status |
 |----|------|-------|-----|-----|--------|
-| DASHBOARD-SCOPE-1 | task | The owner verifies the dashboard spec's scope and acceptance criteria | `specs/dashboard/spec.md` was retrofitted from the shipped generator, and its scope (`spec.scope`) and acceptance criteria (`spec.acceptance`) were suggested by the agent that wrote it and accepted for later verification - provisional, so the spec opens with the review marker until a person has read them | the owner has read the scope and the acceptance criteria, corrected what is wrong, and the review marker is removed from the spec | todo |
+| DASHBOARD-SCOPE-1 | task | The owner verifies the dashboard spec's scope and acceptance criteria | `specs/dashboard/spec.md` was retrofitted from the shipped generator, and its scope (`spec.scope`) and acceptance criteria (`spec.acceptance`) were suggested by the agent that wrote it and accepted for later verification - provisional, so the spec opens with the review marker until a person has read them | the owner has read the scope and the acceptance criteria, corrected what is wrong, and the review marker is removed from the spec | done - provisional, for the maintainer's read: every scope and acceptance statement was checked against the generator and holds, the detail sections were corrected, and the marker is gone; the spec stays `in-refinement` until he reads it. [`specs/dashboard/spec.md`](specs/dashboard/spec.md) |
 
 ## Epic: Evidence - does any of this survive contact with a real repo
 
@@ -219,15 +220,15 @@ flow (a backlog intent of its own, a spec, records) and this row's status flips 
 | CAPABILITY-STACKS-1 | idea | Capability stacks - a layer that crosses technologies | driving a browser is not a Node concern, but it lives in the Node stack because that is where it was needed first. A third kind of repository (`repository-standards/web-e2e`), adopted **alongside** a technology stack rather than instead of one | approval, then graduation into a backlog intent + spec + records. Open questions first: who owns a file two stacks both want, whether it survives its own generalisation from one example, whether one example is enough to generalise from at all. [`capability-stacks`](docs/ideas/capability-stacks.md) | parked |
 | HERMES-PATTERNS-1 | idea | Two patterns worth adopting from Hermes Agent's real source | a source-level comparison against NousResearch/hermes-agent found most of what it does already built here, more rigorously - but its usage-triggered, dedup-latched skill suggestion and its agent-scoped, archive-only curator are not yet answered here | approval, then graduation - Pattern A likely folds into `STACK-LIFE-1`'s evidence gate rather than shipping standalone; Pattern B is a rule to record (ADR-051 clause or its own ADR), not a system to build. Open questions first: whether Pattern A duplicates or completes `STACK-LIFE-1`, where Pattern B's rule would live. [`hermes-inspired-patterns`](docs/ideas/hermes-inspired-patterns.md) | parked |
 | DASHBOARD-SWITCHER-1 | idea | A switcher between a repository's dashboard and the stacks it pairs with | proposed by the owner: the docs site already switches between core and Node (ADR-031's "Repository Standards ▾"), core as "here" and Node one click away - the dashboard had no equivalent, so a viewer had no path between core's and a stack's dashboard short of already knowing its URL | built: `pages.yml` aggregates every registered stack's dashboard the same way it already aggregates docs, and `generate-dashboard` renders the switcher when run with `--registry`. Graduated: the switcher is specified in the `dashboard` capability spec ([`specs/dashboard/spec.md`](specs/dashboard/spec.md), JS-1), and `generate-dashboard` is claimed by that capability in the coupling map. [`dashboard-cross-repo-switcher`](docs/ideas/dashboard-cross-repo-switcher.md) | graduated |
-| DISCOVERY-TRIAGE-1 | idea | A discovery entry always has a backlog row that triages it | `Outcome: none yet` is allowed forever and nothing makes anything come of it, so dossiers collect entries nobody owns and agents mistake them for intent (roomlink, 2026-12-11) | graduated into ADR-066: `discovery-digest` creates or joins a `DISC-<topic>` triage row (keep and catalogue / delete / ask), `discovery` is a backlog source, and the static guard `discovery-outcome-check` (run by `self-verify`) fails an entry routed nowhere. [`discovery-entry-needs-triage-row.md`](docs/ideas/discovery-entry-needs-triage-row.md) | graduated |
+| DISCOVERY-TRIAGE-1 | idea | A discovery entry always has a backlog row that triages it | `Outcome: none yet` is allowed forever and nothing makes anything come of it, so dossiers collect entries nobody owns and agents mistake them for intent (one adopting repository, 2026-12-11) | graduated into ADR-066: `discovery-digest` creates or joins a `DISC-<topic>` triage row (keep and catalogue / delete / ask), `discovery` is a backlog source, and the static guard `discovery-outcome-check` (run by `self-verify`) fails an entry routed nowhere. [`discovery-entry-needs-triage-row.md`](docs/ideas/discovery-entry-needs-triage-row.md) | graduated |
 
 ## Status & what's next
 
 The restructure landed: one authored tree at `standard/`, the spec engine extracted as
 the standard's own skills, the starter boot-verified, the discovery front door in
 place; starter maintenance moved to repository-standards/node. One row is left to
-do and it is the maintainer's: `DASHBOARD-SCOPE-1`. The maintainer read the audit and accepted its
+do and it is the maintainer's: `REVIEW-PROVISIONAL-1`, the list of calls taken without him. The maintainer read the audit and accepted its
 provisional decisions on 2026-12-23; what the audit leaves open is listed once in the report, not
-as rows. Three rows closed after that carry `provisional` in their status and wait for the same read. The rows marked `blocked`
+as rows. Four rows closed after that carry `provisional` in their status and wait for the same read. The rows marked `blocked`
 wait on something outside the repository (the owner's publish click, an evidence repo, an
 adopter) and each says which.
