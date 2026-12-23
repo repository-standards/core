@@ -91,6 +91,10 @@ assert "DB guard denies a payload that does not parse as JSON" \
 echo "== remote-database write guard"
 check "${DB}" DENY  'psql -h prod-db.example.com -U admin -c "DELETE FROM users"'
 check "${DB}" DENY  "psql -h prod-db.example.com -U admin -f migration.sql"
+check "${DB}" DENY  "echo -h prod-db.example.com -c 'DELETE FROM users' | xargs psql"
+check "${DB}" DENY  "cat hosts.txt | xargs -I{} psql -h {} -c 'DROP TABLE t'"
+check "${DB}" allow "cat ids.txt | xargs -I{} psql -h localhost -c 'DELETE FROM t WHERE id = {}'"
+check "${DB}" allow "git ls-files | xargs grep psql"
 check "${DB}" DENY  "psql postgresql://admin:pw@prod-db.example.com/db -c 'CREATE TABLE t (id int)'"
 check "${DB}" DENY  "psql -h prod-db.example.com -d db < schema.sql"
 check "${DB}" DENY  "psql -h 10.0.0.5 -c 'TRUNCATE landlord_rollout_state'"

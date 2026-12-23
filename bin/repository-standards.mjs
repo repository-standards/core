@@ -3,12 +3,17 @@
 // installed package, so the dependency bot's bump PR stays red until `update-to-latest`
 // has run on that branch. It only reads: installing or checking never edits the repo
 // (ADR-025, staying current is a notification, never a lock).
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const installed = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8")).version;
+const packaged = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8")).version;
+// A checkout carries 0.0.0 in package.json; the publish step stamps the real number.
+const installed =
+  packaged === "0.0.0" && existsSync(join(here, "..", "VERSION"))
+    ? readFileSync(join(here, "..", "VERSION"), "utf8").trim()
+    : packaged;
 const [command] = process.argv.slice(2);
 
 if (command !== "check") {

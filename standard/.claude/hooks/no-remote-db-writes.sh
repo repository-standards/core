@@ -292,6 +292,26 @@ WORDS
   segment="${line#*"${US}"}"
   segment="${segment//"${US}"/ }"
 
+  # Under xargs the rest of the line arrives on stdin. A client that names its own target is
+  # judged below like any other; one that names none would be read as local while the host and
+  # the statement come through the pipe.
+  case "${words[0]##*/}" in
+    xargs|parallel)
+      # The command it runs is the first word that is neither an option nor an option's value.
+      run=""
+      for ((k = 2; k < ${#words[@]}; k++)); do
+        case "${words[k]}" in
+          -I|-n|-P|-L|-d|-E|-s|-a|-j) k=$((k + 1)) ;;
+          -*) ;;
+          *) run="${words[k]##*/}"; break ;;
+        esac
+      done
+      if printf '%s' "${run}" | grep -qxE "(${SQL_CLIENT_RE}|pg_restore)" \
+        && ! printf '%s' "${segment}" | grep -qE -e '(^|[[:space:]])(-h|--host)' -e '://' -e 'host=' -e '\$'; then
+        deny "Blocked by repository policy: this database client takes its arguments from stdin (xargs, parallel) and names no host, so where it would connect and what it would run cannot be read here. Name the host on the line, or write the calls out."
+      fi ;;
+  esac
+
   # A segment that is nothing but assignments runs nothing, so there is nothing to judge here;
   # what it hands to the segments after it is recorded and the loop moves on.
   if printf '%s' "${segment}" | grep -qE "${ASSIGNMENT_ONLY_RE}"; then
