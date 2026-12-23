@@ -176,6 +176,11 @@ it says.
      wave takes it, and **open the PR anyway**. The gate for a brownfield wave is "this
      wave's items are complete and the build is green", never drift 0; drift 0 is where the
      programme ends, not the entry price for its first step.
+   - **Never report the percentage alone.** A drafted file counts as adopted. Run
+     `node scripts/self-verify.mjs --needs-review` and list every `path` it prints next to the
+     number, in the closing report and in the PR body: "100% adopted, 4 files still wait for
+     review: ...". An empty list with `counted: true` is worth one line too; `counted: false`
+     means nothing was counted, so say that instead.
 
 7. **Close the loop upstream (ADR-021).** Review the run for what the standard
    should learn - the triggers: a manifest `exceptions` entry was written; an

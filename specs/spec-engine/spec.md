@@ -229,6 +229,7 @@ fails naming each one that carries neither the substring `github/spec-kit v0.13.
 
 - **The declared questions exist as calls.** GIVEN the three points `points.json` assigns to
   `spec-clarify` WHEN `elicitation-points-check` runs THEN each has a call site carrying its id.
+- **No question tool.** GIVEN an agent with no `AskUserQuestion` and a person in the session WHEN `/spec-clarify` runs THEN it asks the same questions as text, one per turn, and records each answer under `## Clarifications` as usual; GIVEN `elicitation-guard` refuses the write THEN it stops and says so, because the guard counts only answered tool calls; GIVEN nobody to answer THEN the gaps stay typed markers.
 - **Gate pass.** GIVEN a spec with `## Clarifications` and no open markers WHEN the gate runs THEN it prints the PASS line and exits 0.
 - **Re-entry reports rather than overwrites.** GIVEN a capability with an existing `tasks.md` and a spec that has
   changed WHEN `/spec-plan` runs THEN it reports what the change adds, invalidates and leaves untouched, instead of

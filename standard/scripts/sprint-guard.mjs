@@ -6,13 +6,14 @@
 // already in flight is a backlog nobody believes, and a convention held by discipline
 // stops being held. So it is checked rather than asked for.
 //
-// Six directions, all checked: an id in more than one place (the clash check below), the
+// Seven directions, all checked: an id in more than one place (the clash check below), the
 // same *work* in more than one place under two ids (the title check - a copy-then-renumber
 // passes every id-keyed check ever written), an id a closed sprint's outcome names as
 // "returned to the pool" that never actually lands there (the "at least one" check further
 // down), a sprint file whose rows this guard cannot find at all (`unreadable`, also below), a
-// `blocked:`/`split:` status pointing at work that is finished or was never there, and the
-// pool's in-flight pointer rows against the sprints they name. Every one of them looks
+// `blocked:`/`split:` status pointing at work that is finished or was never there, the
+// pool's in-flight pointer rows against the sprints they name, and a closed sprint still
+// holding a row that is neither `done` nor `split:<id>`. Every one of them looks
 // identical to a clean repo from the outside, which is the only reason they are here.
 //
 // Usage:
@@ -340,6 +341,7 @@ const work = new Map(); // normalized title -> [{ id, file, title }, ...]
 const rowCount = new Map(); // sprint file -> how many intent rows it holds
 const blocks = []; // { id, ref, file }
 const splits = []; // { id, ref, file }
+const sprintRows = []; // { id, status, file } - per file, where `status` keeps only the last seen
 const unreadable = []; // { file, why } - a sprint this guard cannot read at all
 for (const f of files) {
   const { rows, sawSection, bodyRows } = scan(f, f === pool ? null : INTENTS);
@@ -369,6 +371,7 @@ for (const f of files) {
     if (b) blocks.push({ id, ref: b[1], file: f });
     const sp = s.match(SPLIT_AS);
     if (sp) splits.push({ id, ref: sp[1], file: f });
+    if (f !== pool) sprintRows.push({ id, status: s, file: f });
   }
 }
 
@@ -414,10 +417,18 @@ const selfSplit = splits.filter(({ id, ref }) => same(id, ref));
 const poolIds = new Set(scan(pool).rows.map((r) => r.id));
 const cycleStatus = new Map(cycleFiles.map((f) => [f, readCycleStatus(f)]));
 const unreturned = [];
+const unfinished = [];
 for (const f of cycleFiles) {
   if (cycleStatus.get(f) !== "closed") continue;
-  for (const id of returnedIdsIn(f)) {
+  const returned = new Set(returnedIdsIn(f));
+  for (const id of returned) {
     if (!poolIds.has(id)) unreturned.push({ id, file: f });
+  }
+  // A row the outcome names as returned is left to the two checks that already judge it: in
+  // the pool as well it is a clash, and nowhere in the pool it is unreturned.
+  for (const row of sprintRows) {
+    if (row.file !== f || returned.has(row.id)) continue;
+    if (row.status.toLowerCase() !== "done" && !SPLIT_AS.test(row.status)) unfinished.push(row);
   }
 }
 
@@ -491,6 +502,9 @@ for (const { file, why } of unreadable) {
 for (const { id, file } of unreturned) {
   console.error(`  ${file} says ${id} was returned to the pool, but ${id} is not in ${pool}`);
 }
+for (const { id, status: s, file } of unfinished) {
+  console.error(`  ${file} is closed, but ${id} is still in it as \`${s || "(no status)"}\``);
+}
 for (const text of unreadablePointers) {
   console.error(`  ${pool}: an in-flight row with no \`sprint\` column to read: ${text}`);
 }
@@ -519,6 +533,7 @@ const problems =
   selfSplit.length +
   unreadable.length +
   unreturned.length +
+  unfinished.length +
   unreadablePointers.length +
   danglingPointer.length +
   stalePointer.length +
@@ -557,6 +572,9 @@ if (unreadable.length) {
 }
 if (unreturned.length) {
   summary.push(`An id a closed sprint's outcome names as returned must actually be in ${pool} - write it back, or fix the outcome block.`);
+}
+if (unfinished.length) {
+  summary.push(`A closed sprint keeps only \`done\` and \`split:<id>\` rows, with the status in the last cell. Move an unfinished row back to ${pool} and name it on the outcome's \`Returned to the pool:\` line, or split it.`);
 }
 if (unreadablePointers.length || danglingPointer.length || stalePointer.length || wrongCount.length || unreadableCount.length || unpointed.length) {
   summary.push(

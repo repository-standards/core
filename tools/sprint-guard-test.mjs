@@ -50,12 +50,16 @@ const cycleStatus = (...pairs) => `# Sprint\n\n## Intents\n\n${statusTable(...pa
 
 // A closed sprint carrying an `## Outcome` block, for the returned-id checks.
 const closedCycle = (ids, outcome) =>
-  `# Sprint\n\n| | |\n| --- | --- |\n| **Status** | closed |\n\n## Intents\n\n${table(...ids)}\n## Outcome\n\n${outcome}\n`;
+  `# Sprint\n\n| | |\n| --- | --- |\n| **Status** | closed |\n\n## Intents\n\n${statusTable(...ids.map((i) => [i, "done"]))}\n## Outcome\n\n${outcome}\n`;
 
 // A sprint whose header table declares a status, for the in-flight pointer checks: a pointer
 // row is stale exactly when the sprint it names has closed.
 const statedCycle = (state, ...ids) =>
   `# Sprint\n\n| | |\n| --- | --- |\n| **Status** | ${state} |\n\n## Intents\n\n${table(...ids)}`;
+
+// A closed sprint whose rows carry the statuses given, for the unfinished-at-close checks.
+const closedWith = (pairs, outcome = "Returned to the pool: none") =>
+  `# Sprint\n\n| | |\n| --- | --- |\n| **Status** | closed |\n\n## Intents\n\n${statusTable(...pairs)}\n## Outcome\n\n${outcome}\n`;
 
 // The pool's `## In flight` table - team, goal, target, the sprint file and how many intents
 // it holds. `sprints/...` is written relative to the pool's own directory, the way both the
@@ -540,6 +544,38 @@ check("a title cell that identifies nothing is not compared", {
 // The pool's in-flight pointer table. `/sprint-open` writes the row and `/sprint-close`
 // removes it, so all three of these are hygiene a repo was previously trusted to remember -
 // and a pool carrying all three at once still reported itself fully compliant.
+for (const status of ["todo", "doing", "blocked:SPEC-1", "split", "in progress", ""]) {
+  check(`a closed sprint holding a row with status "${status}" fails`, {
+    files: { [POOL]: table("SPEC-1"), [CYC_A]: closedWith([["PAY-1", "done"], ["PAY-2", status]]) },
+    code: 1,
+    expect: [`${CYC_A} is closed, but PAY-2 is still in it as \`${status || "(no status)"}\``, "1 problem(s)"],
+  });
+}
+
+check("a closed sprint whose rows are done or split passes", {
+  files: { [POOL]: table("PAY-2b"), [CYC_A]: closedWith([["PAY-1", "Done"], ["PAY-2", "`split:PAY-2b`"]]) },
+  code: 0,
+  expect: ["OK"],
+});
+
+check("an unfinished row moved back to the pool leaves the closed sprint clean", {
+  files: { [POOL]: table("PAY-2"), [CYC_A]: closedWith([["PAY-1", "done"]], "Returned to the pool: PAY-2") },
+  code: 0,
+  expect: ["OK"],
+});
+
+check("a returned row left behind in the sprint is one problem, the duplicate", {
+  files: { [POOL]: table("PAY-2"), [CYC_A]: closedWith([["PAY-2", "todo"]], "Returned to the pool: PAY-2") },
+  code: 1,
+  expect: ["PAY-2 is in 2 places", "1 problem(s)"],
+});
+
+check("an open sprint may hold unfinished rows", {
+  files: { [POOL]: table("SPEC-1"), [CYC_A]: closedWith([["PAY-2", "todo"]]).replace("| closed |", "| open |") },
+  code: 0,
+  expect: ["OK"],
+});
+
 check("a pointer row for a sprint that has closed is stale", {
   files: {
     [POOL]: `${inFlight(["dispatch", "sprints/dispatch/may.md", 2])}${table("SPEC-1")}`,
@@ -628,7 +664,7 @@ check("a closed sprint needs no pointer row", {
   files: {
     [POOL]: `${inFlight(["dispatch", "sprints/dispatch/may.md", 1])}${table("SPEC-1")}`,
     "docs/sprints/dispatch/may.md": statedCycle("open", "DSP-1"),
-    "docs/sprints/growth/april.md": statedCycle("closed", "GRO-1"),
+    "docs/sprints/growth/april.md": closedWith([["GRO-1", "done"]]),
   },
   code: 0,
   expect: ["OK"],

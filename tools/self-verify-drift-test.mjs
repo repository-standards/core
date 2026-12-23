@@ -812,6 +812,12 @@ for (const [name, edit, text] of [
 }
 
 check(
+  "without the package the run says the manifest was not compared",
+  (dir) => patchManifest(dir, (m) => { m.sections = m.sections.slice(1); }),
+  driftsBy(0, "@repositorystandards/core is not installed here"),
+);
+
+check(
   "a package at another version is not compared",
   (dir) => {
     installPackage(dir, (m) => { m.version = "9.9.9"; });

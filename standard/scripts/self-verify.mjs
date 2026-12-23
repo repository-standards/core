@@ -880,7 +880,11 @@ const checkGuardFloor = (own) => {
 // only at the pinned version: any other release describes a different tree.
 const PACKAGE_MANIFEST = "node_modules/@repositorystandards/core/standard/standard.manifest.json";
 const checkAgainstPackage = (own) => {
-  if (!pinned || !exists(PACKAGE_MANIFEST)) return;
+  if (!pinned) return;
+  if (!exists(PACKAGE_MANIFEST)) {
+    note("manifest", `not compared with the published one: @repositorystandards/core is not installed here, so a file or section entry deleted from this copy would not be noticed`);
+    return;
+  }
   let shipped;
   try {
     shipped = JSON.parse(readFileSync(PACKAGE_MANIFEST, "utf8"));
