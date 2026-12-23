@@ -167,6 +167,11 @@ Every task MUST strictly follow this format:
 
 3. **From the Data contracts (spec.md)**:
    - Map each table, column, enum and constraint to the slice(s) that need it
+   <!-- CHERRY-PICKED(github/spec-kit, v0.15.1..v1.5.1): cite the constraint, do not copy it. -->
+   - Cite each constrained field (length, nullability, enum values, validation rules, including
+     those encoded in the type) as `Entity.field` from the spec's Data contracts in at least one
+     implementing task. Cite, do not restate: state a constraint only when the task narrows or
+     adds to it, and never contradict the spec
    - If it serves several slices: put it in the earliest slice or the Setup phase
    - Where the repo owns the database, the DDL and its typed twin move together, in one task -
      they are a declared 1:1 pair and a guard checks it

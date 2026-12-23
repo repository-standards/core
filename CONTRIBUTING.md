@@ -27,7 +27,9 @@ contribution this repo takes.
   that moves without its heading, or without the same number in
   `.claude-plugin/plugin.json`, fails. An adopting repo follows
   [`docs/method/changelog-process.md`](./docs/method/changelog-process.md)
-  instead. The tag is not yours to make - `release-tag.yml` creates it from
+  instead. Before the release commit, scan `github/spec-kit` for prompt changes since the range
+  last named in `ATTRIBUTIONS.md` and take what improves the extracted skills. The tag is not
+  yours to make - `release-tag.yml` creates it from
   `VERSION` once the release commit is on `main`.
 - **One tree:** the standard is authored directly in `standard/` at client-repo
   paths (ADR-014). There is nothing to sync; `tree-check` fails if repo-own
@@ -94,7 +96,7 @@ Those entries exist precisely to be argued with.
 
 1. Branch off an up-to-date `main`, and base the PR on `main`.
 2. Make the change, and update whatever it makes untrue: the spec if it changes a rule, the
-   affected capability spec if it changes behaviour, `CHANGELOG.md` under `## Unreleased`.
+   affected capability spec if it changes behaviour.
 3. Run `node tools/gates.mjs` locally - the same steps CI will run, in the same order.
 4. Read your own diff as if someone else wrote it, then open the PR.
 

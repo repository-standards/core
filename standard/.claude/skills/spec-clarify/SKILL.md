@@ -104,7 +104,8 @@ Execution steps:
 
    For each category with Partial or Missing status, add a candidate question opportunity unless:
    - Clarification would not materially change implementation or validation strategy
-   - Information is better deferred to planning phase (note internally)
+   - The item is only about implementation method, tech-stack comparison or task breakdown
+     <!-- CHERRY-PICKED(github/spec-kit v1.5.1) -->
 
 4. Build a prioritized queue. **There is no question limit** - the loop is bounded by *coverage*,
    not by a count.

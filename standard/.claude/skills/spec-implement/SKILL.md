@@ -25,6 +25,9 @@ You **MUST** consider the user input before proceeding (if not empty).
    may be left over from whatever was planned or tasked last.
 
 2. **Check checklists status** (if FEATURE_DIR/checklists/ exists):
+   <!-- CHERRY-PICKED(github/spec-kit, v0.15.1..v1.5.1): the gate reads, it never ticks. -->
+   - Treat checklist markers as a read-only gate: scan checkbox state, report it, and ask
+     before proceeding when needed; do NOT modify checklist files or markers.
    - Scan all checklist files in the checklists/ directory
    - For each checklist, count:
      - Total items: All lines matching `- [ ]` or `- [X]` or `- [x]`
