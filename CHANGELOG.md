@@ -17,6 +17,32 @@ changes, MINOR = new standards/modules, PATCH = fixes/clarifications.
 > reasoning behind them are
 > [`docs/open-questions/genesis-history.md`](docs/open-questions/genesis-history.md).
 
+## 1.1.3 - 2026-12-23
+
+What the audit left open and could be closed in the repository. The calls taken without the
+maintainer are listed in `docs/audits/2026-12-23-provisional-decisions.md` for his read.
+
+- **Skills rule.** Procedures ship in the open Agent Skills format. A repository whose agent reads
+  that format may keep the directory unchanged at the path its agent reads, and owes no port
+  (ADR-076).
+- **Decision records.** Every live record is cut to the fork, the call, its cost and what reopens
+  it; the record templates and the two writing skills ask for a minute's read. Seven rules that
+  lived only in a record moved to the method pages.
+- **Sprints.** A closed sprint holding a row that is neither `done` nor `split:<id>` fails
+  `sprint-guard`, unless the outcome names the row as returned. `sprint-close` writes the archive
+  lines it was said to write.
+- **Spec engine.** `spec-clarify` has a plain-text fallback for an agent without the question
+  tool.
+- **Verifier.** `self-verify` says when it could not compare the manifest with the published one.
+  The adoption report lists the specs still marked for review beside the percentage. What the
+  guards do not catch is written down in `docs/method/self-verify.md`.
+- **Dashboard.** A record with no status shows "no status". A locked page derives its salt and
+  nonce from the whole page. Open markers are counted the way the clarify gate counts them.
+- **Profile.** `AGENTS.md` and the intake procedure choose a profile by reach, as ADR-040 says.
+- **Site and release.** Canonical links, an icon, `robots.txt`, a sitemap and a 404 page; a
+  stack's site is built from a commit named in `stacks.json`; the GitHub Release carries the
+  changelog section.
+
 ## 1.1.2 - 2026-12-23
 
 The close of the 2026-12-22 audit: every finding re-checked against the code, and the maintainer's

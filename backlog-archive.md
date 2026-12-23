@@ -10,6 +10,16 @@
 > No surface in the dashboard reads this file, and that is a decision rather than an omission
 > ([ADR-053](docs/decision-records/ADR-053-the-backlog-view-does-not-carry-the-archive.md)).
 
+## 1.1.3 - 2026-12-23
+
+| id | title | type | where |
+|---|---|---|---|
+| ADR-SCOPE-1 | Audit which records hold a decision and which hold a rule | task | [docs/audits/2026-12-23-decision-records-scope.md](docs/audits/2026-12-23-decision-records-scope.md) - a verdict per record; provisional, on the list in [docs/audits/2026-12-23-provisional-decisions.md](docs/audits/2026-12-23-provisional-decisions.md) |
+| ADR-VOICE-1 | Cut each surviving record to what it decided, in a human voice | task | [docs/decision-records/README.md](docs/decision-records/README.md) - every live record cut to the fork, the call, its cost and what reopens it; `standard/.claude/skills/adr-write/SKILL.md` asks for that length |
+| DASHBOARD-SCOPE-1 | The owner verifies the dashboard spec's scope and acceptance criteria | task | [specs/dashboard/spec.md](specs/dashboard/spec.md) - checked against the generator, marker removed; provisional, on the list in [docs/audits/2026-12-23-provisional-decisions.md](docs/audits/2026-12-23-provisional-decisions.md) |
+| SKILL-EVAL-1 | Decide whether a single skill's value gets measured, or only an adoption run's | task | [docs/validation/README.md](docs/validation/README.md) - "Why no single skill is measured" |
+| SKILL-PORT-1 | Decide whether R22 should name the open format instead of one client's directory | task | [docs/decision-records/ADR-076-the-skills-rule-names-the-open-format.md](docs/decision-records/ADR-076-the-skills-rule-names-the-open-format.md) - accepted; the rule is in `standard/SPEC.md` |
+
 ## 1.1.2 - 2026-12-23
 
 | id | title | type | where |
