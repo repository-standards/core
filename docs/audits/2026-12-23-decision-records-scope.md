@@ -138,4 +138,4 @@ maintainer can move the ones that deserve a numbered rule.
 | [073](../decision-records/ADR-073-conformance-is-drift-zero-the-percentage-summarises.md) | decision; its rule lives elsewhere | R16; `docs/method/self-verify.md` |
 | [074](../decision-records/ADR-074-the-claude-code-plugin-is-this-repository.md) | decision | - |
 | [075](../decision-records/ADR-075-nothing-is-sent-without-a-yes-to-what-is-sent.md) | decision; its rule lives elsewhere | the `align-to-standards` skill; `SECURITY.md` |
-| [076](../decision-records/ADR-076-the-skills-rule-names-the-open-format.md) | decision | - (Proposed; would change R22) |
+| [076](../decision-records/ADR-076-the-skills-rule-names-the-open-format.md) | decision; its rule lives elsewhere | R22 (accepted 2026-12-23, after this pass) |

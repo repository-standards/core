@@ -96,7 +96,7 @@ copied into your repository as folder READMEs that then age in place.
 
 | Path | What it is, and why | Needed | Adapt | Rule |
 |---|---|---|---|---|
-| `.claude/skills` <br><small>or `.agents/skills`</small> | the lifecycle skills - the standard as executable procedures (Claude reference form; a non-Claude repo ports them to its agent's own mechanism) | **required**, core | `copy` | [R22](../standard/SPEC.md) |
+| `.claude/skills` <br><small>or `.agents/skills`</small> | the lifecycle skills - the standard as executable procedures (open Agent Skills format; an agent that reads it takes the directory unchanged, any other ports them to its own mechanism) | **required**, core | `copy` | [R22](../standard/SPEC.md) |
 | `.claude/settings.json` | agent settings baseline - permission lists, and which guards run | optional, core | `merge` | [R19](../standard/SPEC.md) |
 | `.claude/hooks` | the pre-execution guards themselves - remote-DB writes, force-push, CI secrets - behind one dispatcher that denies when any of them is missing or broken | optional, core | `copy` | [R19](../standard/SPEC.md) |
 | `.claude/elicitation` | the points this standard must ask a person about - question, answers in order, permitted provenance and the paths each one gates | **required**, core | `copy` | [R28](../standard/SPEC.md) |

@@ -28,6 +28,9 @@ all of it to that agent's own mechanism before claiming compliance. The rule is 
 [`standard/SPEC.md`](../../standard/SPEC.md), and the two manifest entries now cite it. The
 manifest's `altPaths` names the ported location.
 
+Revised 2026-12-23 by [ADR-076](ADR-076-the-skills-rule-names-the-open-format.md): an agent that
+reads the open skill format keeps the shipped directory unchanged, and owes no port.
+
 ## Consequences
 
 - Teams that do not use Claude have a legal way to drift 0, and every manifest entry cites a rule
