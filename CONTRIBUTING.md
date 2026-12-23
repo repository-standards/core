@@ -27,7 +27,10 @@ contribution this repo takes.
   that moves without its heading, or without the same number in
   `.claude-plugin/plugin.json`, fails. An adopting repo follows
   [`docs/method/changelog-process.md`](./docs/method/changelog-process.md)
-  instead. Before the release commit, scan `github/spec-kit` for prompt changes since the range
+  instead. A path the release removes from `standard/` gets an entry in the manifest's
+  `removedPaths` (`{ path, since, note }`), added by hand in that commit and never edited after -
+  the list is append-only, and `self-verify` reads it to tell an adopter the path is gone.
+  Before the release commit, scan `github/spec-kit` for prompt changes since the range
   last named in `ATTRIBUTIONS.md` and take what improves the extracted skills. The tag is not
   yours to make - `release-tag.yml` creates it from
   `VERSION` once the release commit is on `main`.
