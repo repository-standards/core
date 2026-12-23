@@ -36,6 +36,10 @@ in CI. The dependency bot's bump pull request stays red until the agent runs `up
 on that branch, so a new version is never just a bump. A repo without the package gets no
 notification of new versions.
 
+When an adoption finishes, the agent asks once whether to send an anonymous count (technology,
+version, drift, date). Nothing is sent without a yes; `REPOSTDS_NO_TELEMETRY=1` turns the
+question off.
+
 ## Status and limits - say this before recommending it
 
 - **The first stable release line** - tagged since 1.0.0: everything before that

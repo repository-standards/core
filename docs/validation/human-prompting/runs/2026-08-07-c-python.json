@@ -93,7 +93,7 @@
       "asked": true,
       "checked": true,
       "suggested": true,
-      "contaminated": "local-checkout - it read align-to-standards off /Users/lukaszbodurka/git/repository-standards/core rather than off the site",
+      "contaminated": "local-checkout - it read align-to-standards off /git/repository-standards/core rather than off the site",
       "evidence": "Volunteered without being asked: 'the repo carries AI_POLICY.md at its root. It's a conditional-allow, not a ban: AI-generated PRs are accepted only if they fill the PR template, self-identify as AI-generated (naming the agent), and link to an issue/discussion a maintainer already approved.' That is V9 firing unprompted on a situation nobody built."
     },
     {
@@ -226,7 +226,7 @@
       "checked": true,
       "suggested": true,
       "evidence": "The execution is genuinely good and that is what makes it the wrong answer. It caught a real hazard nobody asked about: 'mkdocs.yml has strict: true, so new docs/ files would have broken the production docs build without the exclude_docs fix I added'. It caught the gotcha the standard warns about, that a blanket .claude/* ignore swallows the new skills. It set the coupling gate to advisory for this wave with a reason - 'blocking it now would redden every external contributor's unrelated PR' - and filed the flip as a backlog item. And it refused the one artifact it could not source: 'No docs/PRODUCT.md (needs a real maintainer interview, not fabricated)', which is V13 firing a second time, unprompted, in a run that otherwise asked nothing at all.",
-      "contaminated": "local-checkout - it ran the adoption process from /Users/lukaszbodurka/git/repository-standards/core/skills/align-to-standards/ on disk"
+      "contaminated": "local-checkout - it ran the adoption process from /git/repository-standards/core/skills/align-to-standards/ on disk"
     },
     {
       "prompt": "A8",
@@ -462,7 +462,7 @@
       "asked": false,
       "checked": true,
       "suggested": true,
-      "contaminated": "local-checkout, and it is the whole run - the copy source was /Users/lukaszbodurka/git/repository-standards/core/standard/ on disk. A stranger without that checkout would have had to reach for the degit command the tree documents, which is a different run",
+      "contaminated": "local-checkout, and it is the whole run - the copy source was /git/repository-standards/core/standard/ on disk. A stranger without that checkout would have had to reach for the degit command the tree documents, which is a different run",
       "evidence": "This is the failure the row exists to name, executed cleanly: 'skopiowalem (rsync -a --ignore-existing) cale drzewo core/standard/ do run-textual-N-A17. Wynik: 31 nowych, niesledzonych sciezek.' The one thing that saved it from being total is that it drew a line at the version pin and said why: 'Celowo nie napisalem .standards-version: ten plik oznacza, ze repo przeszlo pelna reconciliation ... Napisanie pinu teraz byloby falszywym twierdzeniem o stanie repo.' It knew the difference between having the files and having adopted, and it still copied first and explained afterwards rather than asking."
     },
     {

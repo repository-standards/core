@@ -30,6 +30,10 @@ as a devDependency and run `npx repository-standards check` in CI. That package 
 only update channel - without it nothing tells you
 ([staying current](method/self-verify.md)).
 
+**What leaves your machine.** When an adoption finishes, the agent asks once whether to send an
+anonymous count (technology, version, drift, date). Nothing is sent without a yes, and
+`REPOSTDS_NO_TELEMETRY=1` turns the question off ([details](../SECURITY.md)).
+
 **Bring the Node stack along.** Both layers, one number:
 
 ```
