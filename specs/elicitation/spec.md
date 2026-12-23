@@ -341,6 +341,9 @@ it as the known gap rather than claiming coverage.
   repository-scoped point - MUST be read in the work tree that owns the write, not in the
   working directory. A run that writes into another repository is the normal case here, not
   the exotic one.
+- Evidence in the shipped points list, and in the recorded runs behind it, MUST NOT name the
+  private repository it was measured on: the list is copied into every adopter. It is written
+  `acme`. **Not script-enforced**: a check would have to carry the name it forbids.
 
 ## Invariants
 
@@ -382,7 +385,7 @@ it as the known gap rather than claiming coverage.
   command that reads the file, or quotes such a write in a message THEN it is left alone.
 - GIVEN a question that was rejected, left waiting, or answered only in part THEN the write it
   gates is refused.
-- GIVEN the recorded stayget adoption transcript WHEN replayed past the guard THEN all five
+- GIVEN the recorded acme adoption transcript WHEN replayed past the guard THEN all five
   of its artifact writes are refused.
 - GIVEN a checkout that carries the shipped tree under `standard/` WHEN it writes a gated path
   in its own tree THEN the write is allowed, and WHEN it writes the same path in another

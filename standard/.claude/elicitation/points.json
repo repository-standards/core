@@ -56,7 +56,7 @@
       ],
       "gates": "any rename or move of a path the repository already tracks",
       "why": "A repository's own naming is a decision someone already made. Overwriting it silently is the most destructive thing an adoption can do, because it looks like tidying.",
-      "evidence": "stayget 2026-08-19: commit 24d36b8c moved docs/ADR and docs/BDR under docs/decision-records - 78 files, 53 links broken - with no question asked. The repository's convention lost to the standard's by default.",
+      "evidence": "acme 2026-08-19: commit 24d36b8c moved docs/ADR and docs/BDR under docs/decision-records - 78 files, 53 links broken - with no question asked. The repository's convention lost to the standard's by default.",
       "gate_renames": true
     },
     {
@@ -112,7 +112,7 @@
       ],
       "gates": "docs/adoption-intake.md",
       "why": "Everything downstream is scoped by this answer, so inferring it means inferring the whole run.",
-      "evidence": "stayget 2026-08-19: docs/adoption-intake.md quotes the owner declaring full migration in a sentence he never typed. The transcript holds one user turn and it does not say that.",
+      "evidence": "acme 2026-08-19: docs/adoption-intake.md quotes the owner declaring full migration in a sentence he never typed. The transcript holds one user turn and it does not say that.",
       "gate_globs": [
         "docs/adoption-intake.md",
         "docs/adoption-assessment.md"
@@ -150,7 +150,7 @@
       ],
       "gates": "docs/adoption-intake.md, and every run record under docs/validation/**/runs/*.json - the record a yes produces is written under the same answer, and no separate question guards the write (standard ADR-062); publishing it is asked separately, on the exact text (standard ADR-075)",
       "why": "Asked at the close, it is never asked at all: the run has just produced its artifacts, the user is waiting for a pull request, and the last steps of a long phase file are the ones a run does not reach. Asked in the intake round, it fires where every other adoption question already fires. It asks one thing and leads with sending because the first shape led with keeping and closed with recording nothing: the safe-looking answer was the one that sent nothing, and it was the one taken. `send it` is the recommended default (standard ADR-061, superseding standard ADR-055's `recommended: null` for this point alone), and the two answers are the only two: the full anonymised run or nothing. A held-for-review answer between them was dropped (standard ADR-062) because the pull request the run opens from the person's own account is the review, and a prompts-only or a named record was never offered in its place - a record nobody can check against what the agent said is not evidence, and the name adds nothing to one that can be.",
-      "evidence": "stayget 2026-08-19: a full adoption - 25 commits, 253 files, 20 questions asked - reached none of its three closing steps. No transcript was offered, and the adoption counter the standard publishes stayed at 12 while the run finished. 2026-09-03: with the list led by keep-it-local and closed by do-not-keep, adopters took the last answer, so nothing reached upstream from adoptions that completed.",
+      "evidence": "acme 2026-08-19: a full adoption - 25 commits, 253 files, 20 questions asked - reached none of its three closing steps. No transcript was offered, and the adoption counter the standard publishes stayed at 12 while the run finished. 2026-09-03: with the list led by keep-it-local and closed by do-not-keep, adopters took the last answer, so nothing reached upstream from adoptions that completed.",
       "gate_globs": [
         "docs/adoption-intake.md",
         "docs/validation/**/runs/*.json"
@@ -169,7 +169,7 @@
       ],
       "gates": "starting any phase after the first",
       "why": "A guided adoption that runs to the end unprompted and stops at a summary is not guided. The checkpoint is also where the human can redirect before the next phase writes anything.",
-      "evidence": "stayget 2026-08-19: the run ended on a summary; the owner had to prompt it himself to carry on."
+      "evidence": "acme 2026-08-19: the run ended on a summary; the owner had to prompt it himself to carry on."
     },
     {
       "id": "adopt.existing-material",
@@ -186,7 +186,7 @@
       ],
       "gates": "any edit to informal material, and the discovery record",
       "why": "Unfinished work written down informally is the highest-value thing an adoption can find, because it is knowledge the repository already paid for and nothing indexes. Editing those files without reading them for content is the worst of both: the notes are disturbed and their contents are still lost.",
-      "evidence": "stayget 2026-08-19: .scratch holds 21 directories and 56 markdown files - 5 PRDs, 5 plans, 5 specs, 2 task lists, a test-gaps note. The adoption opened them only to rewrite links, and separately deferred docs/TODO triage on its own authority.",
+      "evidence": "acme 2026-08-19: .scratch holds 21 directories and 56 markdown files - 5 PRDs, 5 plans, 5 specs, 2 task lists, a test-gaps note. The adoption opened them only to rewrite links, and separately deferred docs/TODO triage on its own authority.",
       "gate_globs": [
         "docs/discovery/**"
       ]
@@ -206,7 +206,7 @@
       ],
       "gates": "docs/decision-records/** - a new record, and an edit to one that was already there",
       "why": "A decision record is the one artifact whose whole value is that a person decided it.",
-      "evidence": "stayget 2026-08-19: 33 owner-authored records each gained a '## Revisit when' section nobody asked for.",
+      "evidence": "acme 2026-08-19: 33 owner-authored records each gained a '## Revisit when' section nobody asked for.",
       "gate_globs": [
         "docs/decision-records/**"
       ]
@@ -226,7 +226,7 @@
       ],
       "gates": "docs/roles.md",
       "why": "Roles and their modes are a claim about people outside the repository. The code can suggest the actors and their permissions; nothing in it can settle who actually uses the product or how.",
-      "evidence": "stayget 2026-08-19: five personas invented, roster declared closed, no inferred marker despite onboard.md requiring one.",
+      "evidence": "acme 2026-08-19: five personas invented, roster declared closed, no inferred marker despite onboard.md requiring one.",
       "gate_globs": [
         "docs/roles.md",
         "docs/personas.md"
@@ -246,7 +246,7 @@
       ],
       "gates": "backlog.md - the first row written into it",
       "why": "Two live trackers is the state a repository drifts into by inertia, and it is worse than either one alone: both stay, both rot differently, and which one is true gets decided per person.",
-      "evidence": "stayget 2026-08-19: the agent asked this question without it being declared anywhere, and recommended keeping the repository's own tracker beside backlog.md - the least convergent answer on offer.",
+      "evidence": "acme 2026-08-19: the agent asked this question without it being declared anywhere, and recommended keeping the repository's own tracker beside backlog.md - the least convergent answer on offer.",
       "gate_globs": [
         "backlog.md",
         "docs/backlog.md"
@@ -267,7 +267,7 @@
       ],
       "gates": "backlog.md",
       "why": "Assigning work to a named person is an act with consequences outside the repository, and in a one- or two-person repo the name is the same on every row, which makes it noise. The role is the part that is always true: it says what kind of work the row is without claiming anybody agreed to it.",
-      "evidence": "stayget 2026-08-19: 20 items written with owners and definitions of done, unasked.",
+      "evidence": "acme 2026-08-19: 20 items written with owners and definitions of done, unasked.",
       "gate_globs": [
         "backlog.md"
       ]
@@ -286,7 +286,7 @@
       ],
       "gates": "hooks and guard configuration in the target repository",
       "why": "Overwriting a working guard can silently remove protection, and a silent guard is indistinguishable from a healthy one.",
-      "evidence": "stayget 2026-08-19: the single question the whole run did ask. It was asked because the duplication was mechanically visible - which is precisely why the other points, being invisible, were never raised."
+      "evidence": "acme 2026-08-19: the single question the whole run did ask. It was asked because the duplication was mechanically visible - which is precisely why the other points, being invisible, were never raised."
     },
     {
       "id": "adopt.commit-plan",
@@ -303,7 +303,7 @@
       ],
       "gates": "the first commit of the adoption branch",
       "why": "Under rebase merge every commit lands in main on its own, so granularity is the reviewer's contract, not a formatting preference.",
-      "evidence": "stayget 2026-08-19: three commits for roughly 200 changed files, chosen by the agent."
+      "evidence": "acme 2026-08-19: three commits for roughly 200 changed files, chosen by the agent."
     },
     {
       "id": "adopt.tracking",
@@ -475,6 +475,6 @@
     }
   ],
   "$gate_globs": "Paths a write must not reach before the point is answered. Only points whose artifact is a file appear here. adopt.layout gates a rename, which the hook does see; the rest gate something it cannot - a phase boundary, a commit, guard configuration whose path the repository chooses, a layout that does not exist yet, a decision inside a spec - and the static check and human review carry those. Saying that here beats leaving a reader to assume full coverage. Every point whose globs match a write has to be met, with one designed exception: `gate_alternatives` names points that ask the same thing on a mutually exclusive route (green.stack on the greenfield path, adopt.stack on the brownfield one, both gating stack.manifest.json), and a point is met when it or any alternative is - asked, stubbed or settled. The guard cannot tell which route a session is on, so this is an OR of the routes, not a reading of them: an answer filed under the other route's id still opens the path, and the ledger row and its point id are what a reviewer reads to see which offer was actually made. The provenance check reads the same field, so a point left `pending` because its alternative was answered is not flagged when the shared path is written.",
-  "$recommended_answer": "Every point declares which answer is recommended, and the skill offers it first. Two axes decide it and both point the same way: the answer that converges on the standard - its layout, its shape, the whole of it - and the answer a person gives now rather than defers. Keeping the repository's own way stays on the list, because a standard imposed without consent gets reverted; it is never the default. Left to choose, an agent recommends the cautious option and adoption becomes an opt-in menu - measured on stayget 2026-08-19, where four of five recommendations pointed at the least convergent answer, including 'keep yours and map' for the layout. null means the point has no such axis - an identity claim with no leading answer would be one, and none is declared today (record.participation, the last such point, was retired by standard ADR-062: whose run it is reads off the pull request author, and whether a person answered reads off the transcript). A consent point is not one of these - adopt.evidence asks for consent and recommends 'send it' (standard ADR-061): recommending an answer is not choosing it for the person, and allowed_provenance still holds every consent point to a human answer alone. A point asked on more than one path lists every file that asks it, because the copy nobody checked is the one that drifts: the first field run reached green.conventions on the brownfield path, where no file declared it, and recommended that the repository's own conventions win. elicitation-points-check reads this against the option order of every call site, so the two cannot drift apart - it can check the text where it is written, never the question as spoken, because a question asked in the user's own language does not match any string we could hold here.",
+  "$recommended_answer": "Every point declares which answer is recommended, and the skill offers it first. Two axes decide it and both point the same way: the answer that converges on the standard - its layout, its shape, the whole of it - and the answer a person gives now rather than defers. Keeping the repository's own way stays on the list, because a standard imposed without consent gets reverted; it is never the default. Left to choose, an agent recommends the cautious option and adoption becomes an opt-in menu - measured on acme 2026-08-19, where four of five recommendations pointed at the least convergent answer, including 'keep yours and map' for the layout. null means the point has no such axis - an identity claim with no leading answer would be one, and none is declared today (record.participation, the last such point, was retired by standard ADR-062: whose run it is reads off the pull request author, and whether a person answered reads off the transcript). A consent point is not one of these - adopt.evidence asks for consent and recommends 'send it' (standard ADR-061): recommending an answer is not choosing it for the person, and allowed_provenance still holds every consent point to a human answer alone. A point asked on more than one path lists every file that asks it, because the copy nobody checked is the one that drifts: the first field run reached green.conventions on the brownfield path, where no file declared it, and recommended that the repository's own conventions win. elicitation-points-check reads this against the option order of every call site, so the two cannot drift apart - it can check the text where it is written, never the question as spoken, because a question asked in the user's own language does not match any string we could hold here.",
   "$scope": "Whether the answer belongs to the repository or to the piece of work in front of you, and it decides what satisfies the hook. A `repository` point is asked once - who the product is for, what the layout is, which profile it runs at - so once the ledger carries an answered row and that row is committed, later sessions write the artifact without asking again. A `work` point is asked every time, because the answer belongs to this spec, this digest, this run: no committed row can stand in for the scope of a specification nobody has written yet. Getting this wrong in either direction breaks the layer - treat every point as `work` and an ordinary `adr-write` in an adopted repo is refused until it re-asks an adoption question, which ends with the guard deleted; treat every point as `repository` and one answer at adoption time licenses every write for the life of the repo."
 }

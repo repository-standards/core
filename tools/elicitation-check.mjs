@@ -7,7 +7,7 @@
 // The session transcript is the one record the agent does not author, so it is the only place
 // this question can be answered at all.
 //
-// Measured on the run that made this necessary (stayget, 2026-08-19): 1140 transcript lines,
+// Measured on the run that made this necessary (one adoption, 2026-08-19): 1140 transcript lines,
 // one user turn, one question - about agent hooks - and an intake record whose "Pytania
 // i odpowiedzi" table quotes the owner saying a sentence he never said.
 //

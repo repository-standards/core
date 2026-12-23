@@ -67,7 +67,7 @@ function callSites(point) {
 }
 
 // The recommended answer is declared, not left to the agent. It has to be, because an agent
-// choosing for itself chooses the cautious option: on stayget four of five recommendations
+// choosing for itself chooses the cautious option: on one recorded adoption four of five recommendations
 // pointed at the least convergent answer, and "keep yours and map" was recommended for the
 // repository layout - an adoption that recommends not adopting.
 //
