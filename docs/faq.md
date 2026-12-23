@@ -90,8 +90,9 @@ that every decision worth recording was recorded. Drift 0 is the floor, not the 
 The line is drawn in [self-verify](method/self-verify.md).
 
 **Who is using this?**
-No public adopter you can inspect yet. The mechanics were run on the author's own private
-repositories, and the project's own [backlog](../backlog.md) carries "an adoption you can
-point at" as open work. What you can check today is the machinery: every check is
+No named public adopter you can inspect yet. It runs on the author's own private
+repositories and has at least one external adopter, and there is a
+[written-up brownfield adoption](case-studies/brownfield-adoption.md) driven by this project's
+own agent on public repositories. What you can check today is the machinery: every check is
 dependency-free, runs in CI on every pull request, and runs in a clone before you decide
 anything.

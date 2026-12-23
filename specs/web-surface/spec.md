@@ -282,6 +282,7 @@ Written, all of it generated and none of it hand-edited:
 - **A prefixed site rewrites every path it emits.** GIVEN a config with `site_root: "/node/"` and `base_path: "/docs/node/"` WHEN docsite renders THEN every sidebar and in-page link is prefixed `/docs/node/`, and the brand and Homepage links point at `/node/` - the two knobs of [ADR-031](../../docs/decision-records/ADR-031-one-domain-surface-first-urls.md) are the whole of what a site knows about where it is served.
 - **The switcher derives "here" rather than being told.** GIVEN a site whose `base_path` matches the switcher's core entry WHEN docsite renders THEN "here" marks the core entry and the stack entry is a plain link; GIVEN a stack's `base_path` THEN "here" moves to the stack entry. The same generator builds every site in the ecosystem, so a hardcoded answer would be right on exactly one of them.
 - **A same-domain switcher entry stays in the tab.** GIVEN `node_docs_url` is a path (`/docs/node/`) rather than a URL WHEN docsite renders THEN the entry carries no `target="_blank"`; GIVEN it is an off-domain URL THEN it opens in a new tab. Moving a stack onto the domain must not leave the switcher spawning tabs inside one site.
+- **The landing is a whole document.** GIVEN `site/index.html` WHEN it is served THEN it opens with a doctype and an `<html lang>`, and its dim text colour keeps at least 4.5:1 against both page backgrounds.
 
 ## Open questions
 
