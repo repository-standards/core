@@ -38,10 +38,11 @@ export default {
 
     // Reads count too: each one scans the table, so a loop of GETs spends the quota as well.
     // The address is only the limiter's key; it never reaches the database (ADR-047).
-    const { success } = await env.CLIENT_LIMIT.limit({
+    // Without the binding the worker still counts; the daily cap below is then the only bound.
+    const limited = await env.CLIENT_LIMIT?.limit({
       key: request.headers.get("CF-Connecting-IP") ?? "unknown",
     });
-    if (!success) {
+    if (limited && !limited.success) {
       return new Response("too many requests", { status: 429, headers: { "Retry-After": "60", ...CORS_HEADERS } });
     }
 
@@ -77,7 +78,7 @@ export default {
       .bind(body.event, body.stack, body.standards_version, body.drift, body.fully_aligned ? 1 : 0, body.date, DAILY_CAP)
       .run();
     if (meta.changes === 0) {
-      return new Response("daily cap reached", { status: 429 });
+      return new Response("daily cap reached", { status: 429, headers: CORS_HEADERS });
     }
 
     return new Response(null, { status: 204 });
