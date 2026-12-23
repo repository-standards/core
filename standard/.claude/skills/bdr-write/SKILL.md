@@ -68,13 +68,21 @@ whole reason the two records are not the same form with different nouns. `Confir
 the one section both forms share, for the same reason in both: it is what stops the record
 being decoration.
 
-## As short as the decision actually is
+## A minute's read
 
-Length is a cost, not a sign of rigour. Write the shortest record that still answers *why*
-for someone who was not in the room: a decision that fits in one sentence gets one sentence,
-and a section with nothing to say gets one line rather than a paragraph of throat-clearing.
-Comprehensive means every section above is answered - not that each answer is long. A record
-nobody finishes reading fails at the only job it has.
+A record is read by people who were not in the room, and a record nobody finishes fails at
+the only job it has. Write four things, each once:
+
+- **the fork** - what forced a choice;
+- **the call** - what was chosen;
+- **what it costs** - what is now harder, or given up;
+- **what would reopen it**.
+
+That is about 25 to 45 lines. Do not reconstruct the discussion, drop any option nobody
+genuinely weighed, and keep a number where there is a number. If the decision creates a rule,
+the rule goes where rules live (`SPEC.md`, `AGENTS.md`, a spec) and the record links to it:
+restated here, it becomes a second copy that drifts. If the draft runs long, it is usually
+arguing for the decision instead of recording it.
 
 ## Draft first, ask second
 

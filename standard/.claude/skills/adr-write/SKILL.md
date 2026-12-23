@@ -28,17 +28,21 @@ Three questions, in this order:
 Say which way you routed and why, in one line. A user who disagrees will say so, and that is
 cheaper than discovering it in review.
 
-## As short as the decision actually is
+## A minute's read
 
-Length is a cost, not a sign of rigour. Write the shortest record that still answers *why*
-for someone who was not in the room: a decision that fits in one sentence gets one sentence,
-and a section with nothing to say gets one line rather than a paragraph of throat-clearing.
-Comprehensive means every question below is answered - not that each answer is long.
+A record is read by people who were not in the room, and a record nobody finishes fails at
+the only job it has. Write four things, each once:
 
-A record nobody finishes reading fails at the only job it has. Prefer plain statements over
-hedging, cut the restatement of what the previous section just said, and drop any option
-nobody genuinely weighed. If the draft runs long, the usual cause is that it is arguing for
-the decision instead of recording it.
+- **the fork** - what forced a choice;
+- **the call** - what was chosen;
+- **what it costs** - what is now harder, or given up;
+- **what would reopen it**.
+
+That is about 25 to 45 lines. Do not reconstruct the discussion, drop any option nobody
+genuinely weighed, and keep a number where there is a number. If the decision creates a rule,
+the rule goes where rules live (`SPEC.md`, `AGENTS.md`, a spec) and the record links to it:
+restated here, it becomes a second copy that drifts. If the draft runs long, it is usually
+arguing for the decision instead of recording it.
 
 ## Draft first, ask second
 
@@ -65,14 +69,11 @@ instead of re-typing a right one.
   "review only". This is what stops the record being decoration.
 - **Revisit when.** The concrete signal that reopens it - a scale threshold, a version, a
   cost. Not "if it becomes a problem". Ask: *what would have to be true for us to change our
-  minds?* **Required on every record you write** - `Proposed` included, since naming the
-  signal is part of writing the record rather than of accepting it - and
+  minds?* **Required on every record you write**, `Proposed` included:
   `scripts/decision-records-check.mjs` fails the build without it, because `discovery-digest`
-  greps these across the whole log to catch a decision sitting past its own trigger, so a
-  record with no signal is silently untrippable. Where a decision is structural and genuinely has none, write *that*: "nothing
-  reopens this short of dropping X" is a real answer. An invented threshold is not, and it
-  is worse than the empty section, because it fires or fails to fire on a number nobody
-  meant. Superseded and rejected records are exempt - nothing is left to reopen.
+  reads these signals to catch a decision sitting past its own trigger. Where a decision is
+  structural and has none, write that - "nothing reopens this short of dropping X" is a real
+  answer, an invented threshold is not. Superseded and rejected records are exempt.
 - **Decided by - what made it binding.** Usually "the author" or "the maintainers", and one
   word is the whole answer. Ask for more only where the repo's own governance says a body
   decides: a chartered technical committee, a steering group, a client sign-off. Then record

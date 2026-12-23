@@ -17,10 +17,11 @@
      true, flip Status to `Superseded` and name the record that replaced it in the row
      above; the text below stays as it was written. -->
 
-<!-- Keep it short. Length is a cost, not a sign of rigour: write the shortest record that
-     still answers *why* for someone who was not in the room, and let a section with nothing
-     to say be one line. Comprehensive means every section is answered, not that each answer
-     is long. A record nobody finishes reading fails at the only job it has. -->
+<!-- Keep it to a minute's read. Four things, each stated once: the fork, the call, what it
+     costs, what would reopen it. Do not reconstruct the discussion, and do not restate a rule
+     or a spec - link to where it lives, because two homes for one statement drift apart. A
+     section with nothing to say is one line. A record nobody finishes reading fails at the
+     only job it has. -->
 
 <!-- "Decided by" is what made this binding, not who typed it - and on the business side it
      is the row most often needed: a steering group, a client sign-off, a board or committee
