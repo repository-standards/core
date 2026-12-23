@@ -58,8 +58,8 @@ full gate set passed on the branch that landed it.
     `RELEASE-NOTES.md`, stale since 1.0.21, is deleted.
 19. **The adoption counter is bounded**: 20 requests a minute per address, 100 stored rows a day.
     The numbers are a guess. A filled daily cap blocks real pings until midnight UTC. **Not
-    deployed** - the worker and `wrangler.toml` go out together, and the rate-limit binding syntax
-    was written from memory.
+    deployed** - the rate-limit binding syntax in `wrangler.toml` was written from memory; without
+    the binding the worker still counts and only the daily cap applies.
 20. **Private names are out of public files**: the example value in the elicitation points, two
     tool comments, a changelog paragraph, the record index, one shipped script comment, one idea.
     The recorded transcript fixture still carries a private project's text (roles, a first name, a
