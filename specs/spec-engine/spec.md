@@ -234,6 +234,9 @@ fails naming each one that carries neither the substring `github/spec-kit v0.13.
   changed WHEN `/spec-plan` runs THEN it reports what the change adds, invalidates and leaves untouched, instead of
   regenerating the plan as though this were a first run.
 - **Empty delta stops.** GIVEN existing scaffolding and a spec whose diff against the base is empty WHEN `/spec-plan`
+- **A checklist gate is read, never ticked.** GIVEN checklists with unchecked items WHEN `/spec-implement` reaches the gate THEN it reports the state and asks; it does not modify a checklist file or marker.
+- **A constraint is cited, not copied.** GIVEN a spec whose Data contracts constrain a field WHEN `/spec-tasks` writes tasks THEN at least one implementing task cites it as `Entity.field` and none restates or contradicts it.
+- **Only the how is deferred to planning.** GIVEN a gap in behaviour or in a contract WHEN `/spec-clarify` builds its queue THEN the gap is asked, not set aside for planning; only implementation method, tech-stack comparison and task breakdown are.
   runs THEN it says so and does not regenerate identical artifacts.
 - **Gate fail: markers.** GIVEN a spec with 2 open CLARIFICATION markers WHEN the gate runs THEN both are listed with line numbers on stderr and exit is 1.
 - **Gate fail: typed family.** GIVEN a spec with one open DECISION marker naming a BDR and its owner, and no CLARIFICATION markers, WHEN the gate runs THEN the marker is listed and exit is 1 - a missing decision blocks ready-to-develop exactly like an open question (ADR-024).

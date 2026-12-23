@@ -104,6 +104,9 @@ started and are not maintained in step with upstream.
 `PATCHED(repository-standards)` in place, so the boundary between what was taken and what
 was written is readable in the file rather than only in a record.
 
+**Upstream last read:** `v0.13.2..v1.5.1` (2026-12-23). Hunks taken after the extraction are
+marked `CHERRY-PICKED(github/spec-kit ...)` in place.
+
 **What the relationship actually is - and is not.** This is **not** an integration, a
 dependency, or a vendored copy kept in sync. [ADR-015](docs/decision-records/ADR-015-spec-engine-extracted.md)
 extracted the prompts and made them ours: there is no mechanical re-render, and upstream

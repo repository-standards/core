@@ -242,13 +242,13 @@
         "product-write/SKILL.md": "221180c78a05056e2faf4a0105e51fb06f452632c945c022a7cd26c65d2fee1b",
         "roles-write/SKILL.md": "a336ece91c2409fd1929cf5de84b207cb089c052c0e3c370c8921ccb2af9fd3d",
         "show-backlog/SKILL.md": "73123f319e99c837259e500c25462e3395a93df2f7b5130a0a53c3515408eb04",
-        "spec-clarify/SKILL.md": "1a57f31698175d384703538d6f8e4134f68030a0ce7c86b1202c370311237c6c",
+        "spec-clarify/SKILL.md": "b7ab37b5be206dfa0702b65fe1af61580fb1ce558401e2a0f73b5a5cde94cbf9",
         "spec-clarify/checklist.md": "01d0c2b8d94c6e14032926a6f77da8b0c1b02a43f2a2ee9d72dac0e500a2d17e",
         "spec-clarify/completion.md": "e2367e1713758fa2a3e397f036b8f316c5ec6e446e826547d6306baf62fc1a71",
         "spec-clarify/dossier.md": "31480cb5644656505e5c1887079a0dca7f6c80414e9249f6f7665343ebeedae5",
         "spec-clarify/questions.md": "2119ef55233d0625dd334e1147ee45b5003ff3da03c67f0456a277729d3aecc8",
         "spec-impact/SKILL.md": "21041d015bfb87a99987d421d9c2f8be3b9d2b7ae04372f71d03da44a1b8df4f",
-        "spec-implement/SKILL.md": "358696d5539d932f49902f44fcf455bf374d756d21b5049a0047e6e9e070ab92",
+        "spec-implement/SKILL.md": "29a673bcb4b875f7c2916117bbbc8b9fd9774d3384723c2c207c86f562b77bfb",
         "spec-plan/SKILL.md": "7d1f95c4d822d8f966db4d96b430342ceb9ed4d0de5a407fe833a3efdd4bc5ab",
         "spec-reconcile/SKILL.md": "cf9415f78add75fe49884f651d3c69467848f925f36e38914f246710910def43",
         "spec-specify/SKILL.md": "a9ad3fcf4d9c07841c5d8a12c9859c363c8fa8b5bff93c3f97b00079b108900d",
@@ -257,7 +257,7 @@
         "spec-specify/questions.md": "daba256c67dbbcf0b47c1b26305a97116b59eb3f43ed75fcf9ffe1135671001c",
         "spec-specify/register.md": "3021fd3cf9019ff87b8944269ecc4da0566f5282d8f38b2af1ab6bcaf4049c2c",
         "spec-specify/validation.md": "44084499228bc0fea604dc8565406621c588df5e62ee9d26bc156f74bc85b450",
-        "spec-tasks/SKILL.md": "f88464f004f13136df1aa6eb36709879c2a5de3df0deaaab7dab142dfac66b49",
+        "spec-tasks/SKILL.md": "4b60855ed75d3ff9e1c95731fd19bb478914b2f28023d32f7fc9b196b03d612f",
         "spec-update/SKILL.md": "5589165ad712dd6e1ce7254ea4ed347e0248f7644831d309812cfc4696be304e",
         "sprint-close/SKILL.md": "363af24e8422cdc1b8799832490e0e7d3ff6dc220ee8465713c80288490eb57f",
         "sprint-open/SKILL.md": "364619786f9a874f5cab6870c4417e677f4dcbeb4db5ed3f563c5b84f3a1692a",
@@ -352,7 +352,7 @@
         "lib.sh": "b5ed5d5541bd060bc9192f42f1dc9830186e779701e0539ead515b392182f6ed",
         "no-ci-secret-writes.sh": "35a576fd26fe53de7dd607db577d387b2d7972a1c6142a00cff7b42fefb01851",
         "no-force-push.sh": "3a5ea9e40b82280a5fb1c2c9b1eb9147786e58ac8832c199453627e4f9e02fb8",
-        "no-remote-db-writes.sh": "e947c340d92750552b4e98905bb9b193d60ca8663b0308c8a8f970b90ccbefbc"
+        "no-remote-db-writes.sh": "8cf7ac0e4c0050add312cd9fe238088bc5eba406513e904de338b58d3a001212"
       }
     },
     {
@@ -363,7 +363,7 @@
       "profile": "core",
       "since": "0.8.0",
       "rule": "R19",
-      "sha256": "26640241680c915a8fa1985e85fadb2860ddfdf86a692bc3db8e6361b7aee744"
+      "sha256": "8773c839524fd2056f7a61529f639bc7182a27724aa4bf2f16fcbd6a57c5774c"
     },
     {
       "path": "docs/PRINCIPLES.md",
@@ -382,7 +382,7 @@
       "profile": "core",
       "since": "0.3.0",
       "rule": "R11",
-      "sha256": "c183c479bdeda978cbe03cb5e4085e421a3d8f1e6459c36f76680b465b94f013"
+      "sha256": "97960dcddc0b45cfa8983f19a318599af71c351988b635edec86b0b3030c5397"
     },
     {
       "path": ".github/workflows/spec-guard.yml",
