@@ -104,5 +104,11 @@ jobs:
             echo "$version already has a Release - nothing to do"
             exit 0
           fi
-          gh release create "$version" --verify-tag --notes-from-tag --title "repository-standards $version"
+          # Same prefix trap as the tag step: `## 1.0.2` must not match `## 1.0.21`.
+          notes="$(awk -v want="## $version" '
+            index($0, want) == 1 && substr($0, length(want) + 1, 1) !~ /[0-9.]/ { inside = 1; next }
+            index($0, "## ") == 1 { inside = 0 }
+            inside && (NF || started) { started = 1; print }
+          ' CHANGELOG.md)"
+          gh release create "$version" --verify-tag --notes "${notes:-repository-standards $version}" --title "repository-standards $version"
           echo "released $version"
