@@ -9,76 +9,47 @@
 
 ## Context
 
-Every adoption run generates exactly the signal a standard lives on - and all of
-it stayed in the target repo: deviations became manifest `exceptions`, drift went
-to the client's backlog, tribal knowledge landed at the client's taxonomy homes.
-Nothing ever flowed back. The registry model has the same blind spot: when a
-technology has no official stack, the fallback writes a local
-`docs/stack-decisions.md` and the demand signal - which stack to build next, the
-one thing the stacks backlog says it waits for - is silently discarded. The
-standard's own North Star (guidance quality, retention) had no inbound channel;
-the open-questions system invites human challengers but no adoption-path file
-ever points the *executing agent* at it.
+Adoption runs produce the evidence a standard needs, and all of it stayed in the target repo.
+Deviations became manifest exceptions there, and drift went to that repo's backlog. When the
+registry had no stack for a technology, the fallback wrote a local `docs/stack-decisions.md` and the
+request for a stack was lost.
 
 ## Options considered
 
-- **A - Automatic telemetry / auto-filed issues.** Maximum signal, but an agent
-  publishing to a third-party repo without a per-run human yes is exactly the
-  kind of silent side effect the standard bans elsewhere.
-- **B - Leave it to humans.** The status quo: CONTRIBUTING invites people. In
-  practice the human never sees the friction the agent hit - the signal dies in
-  the session.
-- **C - Consent-gated agent offers, structured channels (chosen).** The agent
-  detects the trigger, proposes the upstream contribution, the user decides.
-  Issue templates give the inbound signal a shape.
+- **A - File issues automatically.** Most signal, but an agent would publish to a third-party repo without a human yes.
+- **B - Leave it to humans.** The status quo. The human never sees the friction the agent hit, so it dies in the session.
+- **C - The agent offers, the user decides, issue forms give it a shape.** Chosen.
 
 ## Decision
 
-Option **C**. Concretely:
+The align flow offers to report upstream in two cases: the registry has no stack for the detected
+technology, or the run hit friction the standard should have prevented. `update-to-latest` carries a
+lighter version of the same step. The agent brings a ready title and body, and the user says yes or
+no to each issue. Without a yes nothing leaves the target repo.
 
-1. **Missing-stack requests.** When the registry has no stack for the detected
-   technology, the align flow - after offering the local fallback document -
-   offers (with the user's consent, never automatically) to open a
-   **stack request** issue on the standards repo, attaching the detection
-   evidence and the generated `stack-decisions.md` as seed material.
-2. **Adoption friction reports.** The align flow closes with an upstream review:
-   if the run recorded manifest exceptions, hit an instruction it could not
-   follow, had to ask the user something the standard should have answered, met
-   a registry gap or a guard false-positive - the agent offers to file each as
-   an **adoption friction** issue (or a PR, for a concrete doc fix) on the
-   standards repo. `update-to-version` carries a lighter echo of the same step.
-3. **Structured channels.** The core repo carries `.github/ISSUE_TEMPLATE/`
-   forms - stack request, adoption friction, bug - so agent-filed and
-   human-filed signal arrives in one shape. CONTRIBUTING gains a "Feedback from
-   adopters" section naming the channels.
-4. **Consent is per action.** The agent proposes with a ready title and body;
-   the user says yes or no per issue. No consent, no upstream side effect - the
-   learning still lands in the target repo's records as before.
+The channels are the forms in `.github/ISSUE_TEMPLATE/` (stack request, adoption friction, bug). What
+each one is for is in [`CONTRIBUTING.md`](../../CONTRIBUTING.md) under "Feedback from adopters".
 
 ## Consequences
 
-- Positive: the registry gets its demand signal; the standard gets structured
-  field evidence (the same genre as the case studies); the ecosystem stops
-  depending on the owner noticing everything personally.
-- Negative: one more decision point at the end of a run; issue quality depends
-  on the agent's summary discipline - the templates carry required fields to
-  keep the floor.
+- The registry gets a demand signal, and the standard gets field evidence the owner did not have to
+  notice personally.
+- The cost: one more decision at the end of a run. Issue quality depends on the agent's summary, and
+  the forms' required fields only set a floor.
 
 ## Confirmation
 
-The three channels exist as `.github/ISSUE_TEMPLATE/` forms (stack request, adoption friction, bug). That
-the align flow offers them, and asks consent per issue, is confirmed by review only - no check reads it.
+The three forms exist in `.github/ISSUE_TEMPLATE/`. That the align flow offers them and asks consent
+per issue is review only.
 
 ## Revisit when
 
-- Agent-filed issue quality proves poor despite the required fields the templates
-  carry - that mitigation is the only thing standing between this and option B
-  (leave it to humans, which the record already found dead in practice).
-- The standard's no-silent-side-effects stance changes elsewhere, which is the only
-  thing that would make option A (automatic telemetry, no consent) reconsiderable.
+- Agent-filed issues turn out poor despite the required fields. That pushes back toward option B.
+- The standard drops its stance against silent side effects. Only that would reopen option A.
 
 ## Related
 
-- ADR-016 (the registry this feeds), ADR-020 (the intake that gathers the
-  consent context), ADR-012 (knowledge lands where it belongs - here, upstream),
-  the open-questions system (human challengers; this ADR adds the agent path).
+- [ADR-012](ADR-012-in-repo-instructions-are-the-source-of-truth.md) - knowledge lands where it belongs
+- [ADR-016](ADR-016-stacks-are-satellite-repos.md) - the registry this feeds
+- [ADR-020](ADR-020-intake-first-adoption.md) - the intake that detects the technology
+- [Open questions](../open-questions/README.md) - the path for human challengers

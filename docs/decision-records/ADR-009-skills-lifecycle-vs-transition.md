@@ -9,78 +9,53 @@
 
 ## Context
 
-The skills are two different kinds of thing. Some ARE the ways of working - a repo uses
-`spec-impact` or `pre-pr-review` on every change, for life. Others exist only to get a
-repo TO the standard - `align-to-standards`, `onboard-repo`, `modernize`,
-`greenfield-start` - they are the **standard repo's own utility**, not the target
-repo's process.
-
-`dist/` initially shipped all thirteen as one undifferentiated set. The owner's call
-(2026-07-22): that is a separation error - `dist/` is the *resulting repository*, and
-conversion machinery does not belong in the result. The decisive proof:
-**`greenfield-start` runs before the target repo even exists** - it cannot possibly be
-a file inside it.
+The skills are two kinds of thing. Some are the way of working: a repo runs `spec-impact` or
+`pre-pr-review` on every change. Others only get a repo **to** the standard:
+`align-to-standards`, `onboard-repo`, `modernize`, `greenfield-start`. At first all thirteen
+shipped together, so an aligned repo carried conversion machinery presented as daily process.
+`greenfield-start` runs before the target repo exists, so it cannot be a file inside it.
 
 ## Options considered
 
-- **A - No distinction (initial state).** Simplest; but every aligned repo permanently
-  carries scaffolding, and an agent reading its `.claude/skills/` sees one-shot
-  conversion machinery presented as daily process.
-- **B - Transition skills never ship; they run from the standard repo (chosen).** The
-  transition is *always* driven by an agent pointing at the standard ("align this repo
-  to <standard>@<version>") - so the transition skills execute from the standard's
-  checkout/fetch, exactly like `greenfield-start` already must. The target repo only
-  ever receives what it keeps.
-- **C - Ship both, classify, clean up at aligned (the first draft of this record).**
-  Works, but ships debris only to delete it later, needs a reliable cleanup, and
-  re-materialization logic in `update-to-version`. Complexity purchased for nothing
-  option B does not already give.
+- **A - No distinction.** Simplest, but every aligned repo carries the scaffolding forever.
+- **B - Transition skills never ship.** An agent runs them from a checkout of the standard,
+  pointed at the target repo.
+- **C - Ship both, then clean up once aligned.** Ships debris in order to delete it, and needs
+  a reliable cleanup to do so.
 
 ## Decision
 
-Option **B**. Classes:
+**Option B.**
 
-- **Lifecycle (ship, stay forever):** `spec-analyze`, `spec-converge`, `spec-impact`,
-  `spec-reconcile`, `spec-update`, `add-to-backlog`, `backlog-from-specs`,
-  `pre-pr-review`, `update-to-version` (recurring maintenance - it keeps the repo on
-  the standard).
-- **Transition (never shipped):** `align-to-standards`, `onboard-repo`, `modernize`,
-  `greenfield-start`. They live in the standard repo only (`skills/`), are guarded
-  source-only by `reflect.mjs`, and run in the agent's context when the user points a
-  repo at the standard.
+- **Lifecycle skills ship and stay.** They serve recurring work, including updating to a newer
+  version of the standard.
+- **Transition skills never ship.** They live in this repo's `skills/` and run in the agent's
+  context when a user points a repo at the standard.
 
-`SKILL-1` shrinks accordingly: no cleanup-of-skills machinery is needed; `self-verify`
-just flags transition skills if found inside an aligned repo (a hand-copy mistake).
+The current members of each class are listed in the root [`AGENTS.md`](../../AGENTS.md). The
+sets changed on 2026-07-22 with [ADR-014](ADR-014-one-authored-tree.md) and
+[ADR-015](ADR-015-spec-engine-extracted.md); the class rule did not.
 
 ## Consequences
 
-- Positive: `dist/` is purely "what the target repo keeps"; no cleanup logic, no
-  re-materialization; the utility-vs-skeleton separation the owner asked for is
-  structural, not procedural.
-- Negative: a transition needs the standard repo reachable (fetch/degit) - already true
-  of align/update by design; offline transition of an air-gapped repo requires bringing
-  the standard checkout along.
+- A target repo holds only what it keeps, with no cleanup logic.
+- A transition needs the standard repo reachable. An air-gapped repo has to bring a checkout
+  along.
 
 ## Confirmation
 
-`standard/.claude/skills/` contains exactly the lifecycle set named in the class
-table (root `AGENTS.md` - eleven since the engine extraction, ADR-015);
-`tree-check` fails if a transition skill leaks into the tree; `self-verify` flags
-transition skills found in a consuming repo.
-(2026-07-22 note: the original confirmation said "exactly nine in `dist/`" - the
-count and the paths moved with ADR-014/ADR-015; the class rule is unchanged. The lifecycle set is now the 11-skill spec-* family
-(analyze/converge/backlog-from-specs folded away), the leak guard is tree-check.mjs,
-and modernize lives as adoption's plan-then-refactor pass.)
+`tools/tree-check.mjs` fails if a transition skill enters the shipped tree. `self-verify` warns
+when it finds one in a consuming repo.
 
 ## Revisit when
 
-Skills gain a plugin/marketplace distribution (then *nothing* may need shipping in
-`dist/`), or a real air-gapped adoption case appears.
-
-The plugin exists since ADR-074, which weighed this clause and kept the split.
+A real air-gapped adoption appears, or skills gain a plugin distribution, so that nothing may
+need shipping in the tree. The plugin exists since
+[ADR-074](ADR-074-the-claude-code-plugin-is-this-repository.md), which weighed this clause and
+kept the split.
 
 ## Related
 
-- ADR-008 (three zones - this is the zones rule applied to skills), ADR-010 (lifecycle;
-  its ephemeral class covers plan/tasks and idea docs - transition skills are simply
-  never in the target at all), `SKILL-1` in [`backlog.md`](../../backlog.md).
+- [ADR-008](ADR-008-standard-repo-three-zones.md) - the zones this applies to skills.
+- [ADR-010](ADR-010-artifact-lifecycle-and-tracker.md) - the same question for plans, tasks and
+  ideas.

@@ -9,58 +9,44 @@
 
 ## Context
 
-Both shipped templates carry a `## Confirmation` section, and both `adr-write` and `bdr-write`
-call it the thing that stops a record being decoration. Nothing read it.
-`decision-records-check.mjs` checked `## Revisit when` for shape (ADR-050) and said nothing
-about Confirmation, so a record could bind with the section missing, empty, or holding `TBD`.
-
-Measured on this repo's own log on 2026-11-11: 9 of the Accepted records had no Confirmation
-section at all (ADR-019, 021, 022, 023, 041, 053, 054, 059, 060), and 6 more carried it under
-the name `## Compliance` with their Status in front matter, which the check did not read.
+Both record templates carry a `## Confirmation` section, and nothing read it. A record could bind
+with the section missing, empty or holding `TBD`. On 2026-11-11, 9 Accepted records in this log had
+no such section, and 6 more carried it as `## Compliance`.
 
 ## Options considered
 
-- **A - Leave it to review.** Rejected: that is the state that produced the 9.
-- **B - Require it on every record still standing, as ADR-050 does for the signal.** Rejected:
-  a `Proposed` record may genuinely not know yet how it will be enforced, and naming that is part
-  of accepting it, not of drafting it.
-- **C - Require it on Accepted records, read for shape, and backfill.** Chosen.
+- **A - Leave it to review.** Rejected: that produced the 9.
+- **B - Require it on every standing record, as
+  [ADR-050](ADR-050-a-decision-record-must-name-what-would-reopen-it.md) does for the reopening
+  signal.** Rejected: a `Proposed` record may not know yet how it will be enforced.
+- **C - Require it on Accepted records, read for shape, and backfill (chosen).**
 
 ## Decision
 
-`decision-records-check.mjs` reports an Accepted record whose `## Confirmation` (or
-`## Compliance`, at either `##` or the `###` MADR nests it at) section is missing, empty once HTML comments are stripped, still carries the
-template's prompt, or is only a placeholder that defers the answer: `TBD`, `TBC`, `TODO`, `-`,
-`n/a`, `?`, `...`, "to be decided" and the like, with emphasis ignored. An honest "review only"
-or "nothing confirms this yet" passes - both templates and both skills name it as the right
-answer when nothing enforces the decision, and the check must not push authors into inventing a
-guard.
+`decision-records-check.mjs` fails an Accepted record whose `## Confirmation` (or `## Compliance`)
+is missing, empty, still the template's prompt, or a placeholder that defers the answer. "Review
+only" and "nothing confirms this yet" pass, because the check must not push authors into inventing
+a guard. The
+[record template](../../standard/docs/decision-records/adr/_template.md) states the rule for
+authors.
 
-Status is read from the table row the templates ship or, failing that, from a `status:` line in
-front matter. Proposed, superseded, rejected, deprecated and withdrawn records are exempt.
-
-The 9 records are backfilled from what each already stated, naming the existing check where one
-exists and saying "review only" where none does.
+The 9 records are backfilled from what each already said.
 
 ## Consequences
 
-- Positive: a binding record now states where it is enforced, or states that nothing enforces
-  it, which is the red flag the templates already describe.
-- Negative / cost we accept: several backfilled sections say "review only", which is honest and
-  also a list of decisions nothing guards.
-- Adopters with older logs will see failures on records that predate the rule, the same cost
-  ADR-050 accepted.
+- A binding record states where it is enforced, or that nothing enforces it.
+- Several backfilled sections say "review only". That is also a list of decisions nothing guards.
+- Adopters with older logs see failures on records that predate the rule.
 
 ## Confirmation
 
-`tools/decision-records-check-test.mjs` covers each failing shape, the honest answers that
-pass, the exempt statuses and front-matter records; it also runs the check over this repo's own
-log, so a new Accepted record here without the section fails CI.
+`tools/decision-records-check-test.mjs` covers the failing shapes, the honest answers and the
+exempt statuses. It also runs the check over this repo's own log.
 
 ## Revisit when
 
-Backfilled sections start reading as boilerplate written to satisfy the check rather than to
-name an enforcement point, or adopters routinely suppress the check instead of answering it.
+Backfilled sections read as boilerplate written to satisfy the check, or adopters routinely
+suppress the check instead of answering it.
 
 ## Related
 
