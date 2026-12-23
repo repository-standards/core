@@ -277,33 +277,37 @@ function slugify(text) {
 // Order matters: escape raw HTML first (so a literal "<slug>" in prose renders as
 // text, never as a tag), then pull code spans out behind placeholders so nothing
 // downstream (links/bold/italic) can reach inside them, then links, then emphasis,
-// then restore the code spans.
+// then restore the code spans. Images, link tags and bare URLs go behind the same
+// placeholders: `_` and `*` are ordinary characters in a URL.
 
 function renderInline(rawText, ctx) {
-  const codeStore = [];
+  const store = [];
+  const stash = (html) => `@@CS@@${store.push(html) - 1}@@CS@@`;
+  // Recursive, because a stashed URL can itself hold a stashed code span.
+  const restore = (text) => text.replace(/@@CS@@(\d+)@@CS@@/g, (_, i) => restore(store[Number(i)]));
   let s = escapeHtml(rawText);
 
-  s = s.replace(/`([^`]+)`/g, (_, code) => {
-    const i = codeStore.push(`<code>${code}</code>`) - 1;
-    return `@@CS@@${i}@@CS@@`;
-  });
+  s = s.replace(/`([^`]+)`/g, (_, code) => stash(`<code>${code}</code>`));
 
   // Only site-absolute images: a picture must be served by the site, not borrowed from a path
   // that exists in the repository and nowhere on the web.
-  s = s.replace(/!\[([^\]]*)\]\((\/[^)\s]+)\)/g, (_, alt, src) => `<img class="shot" src="${escapeAttr(src)}" alt="${alt}" loading="lazy">`);
+  s = s.replace(/!\[([^\]]*)\]\((\/[^)\s]+)\)/g, (_, alt, src) => stash(`<img class="shot" src="${escapeAttr(src)}" alt="${alt}" loading="lazy">`));
 
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => {
     const resolved = resolveHref(href.trim(), ctx);
     const ext = /^[a-z][a-z0-9+.-]*:\/\//i.test(resolved) ? ' target="_blank" rel="noopener noreferrer"' : "";
-    return `<a href="${escapeAttr(resolved)}"${ext}>${text}</a>`;
+    return `${stash(`<a href="${escapeAttr(resolved)}"${ext}>`)}${text}</a>`;
   });
+
+  // Trailing markers and punctuation stay outside: in `**https://x.dev**` the asterisks are
+  // the emphasis, not the address.
+  s = s.replace(/https?:\/\/[^\s<]*[^\s<*_.,;:!?)]/g, (url) => stash(url));
 
   s = s.replace(/\*\*(.+?)\*\*/g, (_, inner) => `<strong>${inner}</strong>`);
   s = s.replace(/\*([^*\n]+)\*/g, (_, inner) => `<em>${inner}</em>`);
   s = s.replace(/_([^_\n]+)_/g, (_, inner) => `<em>${inner}</em>`);
 
-  s = s.replace(/@@CS@@(\d+)@@CS@@/g, (_, i) => codeStore[Number(i)]);
-  return s;
+  return restore(s);
 }
 
 // --- block-level parsing -------------------------------------------------------------
@@ -1366,6 +1370,9 @@ ${ecoEntry(NODE_URL, "Node", "Next.js + Fastify - starter, decisions, adapting g
 </div></header>`;
 }
 
+// The index answers at the directory and at index.html; the directory is the one to index.
+const pageUrl = (page) => `${SITE_URL}${BASE}${page.out === "index.html" ? "" : page.out}`;
+
 function renderPage(page, contentHtml) {
   // A page with no sidebar label still needs a browser-tab title, and the document already
   // states one: its own H1. Taking it from the rendered content rather than the page map
@@ -1385,11 +1392,12 @@ function renderPage(page, contentHtml) {
   })();
   const preview = SITE_URL
     ? [
+        `<link rel="canonical" href="${escapeAttr(pageUrl(page))}">`,
         `<meta property="og:type" content="article">`,
         `<meta property="og:site_name" content="${escapeAttr(BRAND)}">`,
         `<meta property="og:title" content="${escapeAttr(title)}">`,
         blurb ? `<meta property="og:description" content="${escapeAttr(blurb)}">` : "",
-        `<meta property="og:url" content="${SITE_URL}${BASE}${page.out}">`,
+        `<meta property="og:url" content="${escapeAttr(pageUrl(page))}">`,
         `<meta property="og:image" content="${SITE_URL}${OG_IMAGE}">`,
         `<meta property="og:image:width" content="1200">`,
         `<meta property="og:image:height" content="630">`,
@@ -1397,6 +1405,8 @@ function renderPage(page, contentHtml) {
         blurb ? `<meta name="description" content="${escapeAttr(blurb)}">` : "",
       ].filter(Boolean).join("\n")
     : "";
+  // A stack without its own icon needs no tag: browsers ask the domain root for /favicon.ico.
+  const icon = existsSync(`${SITE_DIR}/favicon.ico`) ? `<link rel="icon" href="${SITE_ROOT}favicon.ico">\n` : "";
   const hasMarkdown = existsSync(page.render === "file" ? treeProsePath(page.node.path) : page.src);
   return `<!doctype html>
 <html lang="en">
@@ -1404,7 +1414,7 @@ function renderPage(page, contentHtml) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} - ${escapeHtml(BRAND)} docs</title>
-${preview}
+${icon}${preview}
 <style>${CSS}${PALETTE}</style>
 </head>
 <body>
@@ -1911,6 +1921,22 @@ function withToc(html) {
   return html.slice(0, cut) + "\n" + toc + html.slice(cut);
 }
 
+// --- output directory -------------------------------------------------------------
+
+// The README every run writes is the marker. A separate marker file would have refused every
+// site/docs that already exists.
+const MARKER = "README.md";
+
+function outDirRefusal() {
+  if (!existsSync(OUT_DIR)) return "";
+  if (!statSync(OUT_DIR).isDirectory()) return "it is not a directory";
+  if (readdirSync(OUT_DIR).length === 0) return "";
+  const marker = `${OUT_DIR}/${MARKER}`;
+  const heading = (text) => text.split("\n", 1)[0];
+  if (existsSync(marker) && heading(readFileSync(marker, "utf8")) === heading(SITE_README)) return "";
+  return `it is not empty and has no ${MARKER} written by this generator`;
+}
+
 // --- main -----------------------------------------------------------------------
 
 function main() {
@@ -1921,8 +1947,16 @@ function main() {
     }
   }
 
+  const refusal = outDirRefusal();
+  if (refusal) {
+    console.error(`docsite: refusing to replace ${OUT_DIR}: ${refusal}. Nothing was deleted. Check out_dir in the site config, or empty the directory yourself.`);
+    process.exit(1);
+  }
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(OUT_DIR, { recursive: true });
+  // First, so a run that dies halfway leaves a directory the next run still recognises.
+  writeFileSync(`${OUT_DIR}/${MARKER}`, SITE_README);
+  console.log(`  wrote  ${OUT_DIR}/${MARKER}`);
 
   // Every page ships its markdown beside its HTML, at the same name with the extension
   // swapped. An agent that lands on a page can drop `.html` for `.md` and read the source
@@ -1970,8 +2004,17 @@ function main() {
     console.log(`  wrote  ${SITE_DIR}/llms.txt  (from the repo root)`);
   }
 
-  writeFileSync(`${OUT_DIR}/README.md`, SITE_README);
-  console.log(`  wrote  ${OUT_DIR}/README.md`);
+  // Inside OUT_DIR rather than at the site root, so it is ignored and wiped with the pages it
+  // lists. robots.txt names it, which is what lets it list the landing above it.
+  if (SITE_URL) {
+    const urls = [...(existsSync(LANDING_PATH) ? [SITE_URL + SITE_ROOT] : []), ...PAGES.map(pageUrl)];
+    const entries = urls.map((u) => `<url><loc>${escapeAttr(u)}</loc></url>`).join("\n");
+    writeFileSync(
+      `${OUT_DIR}/sitemap.xml`,
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,
+    );
+    console.log(`  wrote  ${OUT_DIR}/sitemap.xml  (${urls.length} URLs)`);
+  }
 
   // A landing that marks the spot gets the ecosystem's header written into it. This is the
   // whole reason the header was extracted: the docs and the landings had drifted apart one

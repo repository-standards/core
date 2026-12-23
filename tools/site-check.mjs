@@ -300,6 +300,51 @@ else fail(`${SITE}: dark-first palette missing (expected the landing's ${landing
   if (!failures) ok("both surfaces carry link-preview tags, and the card exists");
 }
 
+// Canonical links, the sitemap, and the files only a domain root can serve. A stack's landing
+// is authored in its own repository and built here at deploy, so a missing canonical there is
+// reported, not failed: this check must not be able to stop the core's deploy over it.
+{
+  const before = failures;
+  const siteUrl = (CFG.site_url || "").replace(/\/+$/, "");
+  const canonicalOf = (html) => (html.match(/<link rel="canonical" href="([^"]*)">/) || [])[1];
+  if (!siteUrl) ok("no site_url in the site config - canonical links and the sitemap are skipped");
+  else {
+    const own = canonicalOf(landing);
+    if (own === undefined && ROOT !== "/") ok(`${LANDING}: note - no canonical link; expected ${siteUrl}${ROOT}`);
+    else if (own !== siteUrl + ROOT) fail(`${LANDING}: canonical is ${own ?? "missing"}, expected ${siteUrl}${ROOT}`);
+    const sitemapPath = `${SITE}/sitemap.xml`;
+    const sitemap = existsSync(sitemapPath) ? readFileSync(sitemapPath, "utf8") : "";
+    if (!sitemap) fail(`${sitemapPath}: missing`);
+    for (const page of pages) {
+      const want = `${siteUrl}${PREFIX}${page === "index.html" ? "" : page}`;
+      const got = canonicalOf(readFileSync(`${SITE}/${page}`, "utf8"));
+      if (got !== want) fail(`${SITE}/${page}: canonical is ${got ?? "missing"}, expected ${want}`);
+      if (sitemap && !sitemap.includes(`<loc>${want}</loc>`)) fail(`${sitemapPath}: does not list ${want}`);
+    }
+    if (ROOT === "/") {
+      for (const f of ["favicon.ico", "robots.txt", "404.html"]) {
+        if (!existsSync(`${SITE_TOP}/${f}`)) fail(`${SITE_TOP}/${f}: missing - only the domain root can serve it`);
+      }
+      const robots = `${SITE_TOP}/robots.txt`;
+      const line = `Sitemap: ${siteUrl}${PREFIX}sitemap.xml`;
+      if (existsSync(robots) && !readFileSync(robots, "utf8").split("\n").includes(line)) fail(`${robots}: no "${line}" line`);
+      const notFound = `${SITE_TOP}/404.html`;
+      if (existsSync(notFound)) {
+        const html = readFileSync(notFound, "utf8");
+        checkTagBalance(notFound, html);
+        checkDashes(notFound, html);
+        // Served at whatever address was missed, so a relative link has no fixed base.
+        for (const [, target] of html.matchAll(/(?:href|src)="([^"#]+)(?:#[^"]*)?"/g)) {
+          if (/^(https?:|mailto:|data:)/.test(target)) continue;
+          if (!target.startsWith("/")) fail(`${notFound}: relative link -> ${target}`);
+          else if (!isForeign(target) && !existsSync(urlToFile(target))) fail(`${notFound}: broken link -> ${target}`);
+        }
+      }
+    }
+    if (failures === before) ok("canonical links, sitemap and root files agree with the site config");
+  }
+}
+
 if (crossSurface.size) {
   ok(`${crossSurface.size} link(s) into a sibling surface - joined at deploy, unverifiable here: ${[...crossSurface].join(", ")}`);
 }
