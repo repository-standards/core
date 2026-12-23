@@ -34,6 +34,14 @@ Everything lives at the bare root - no `/adoption`, no sub-paths.
 - `POST /` - ingest one ping. Body must match ADR-047's schema exactly; anything else is
   rejected with 400.
 
+There is no auth, because the client is anonymous by design. Two bounds instead, both
+answering 429: 20 requests a minute per client address (`CLIENT_LIMIT` in `wrangler.toml`), and
+100 stored rows a UTC day for everyone together (`DAILY_CAP` in `worker.js`). The address is
+the key of Cloudflare's rate limiter and is never written to the database. The limiter counts
+per Cloudflare location, so the daily cap is the hard bound. Someone can fill the cap and shut
+out real pings until midnight UTC; that is the price of keeping the count from being inflated
+without limit.
+
 ## Deploy (first time)
 
 ```

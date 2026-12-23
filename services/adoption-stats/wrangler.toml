@@ -8,3 +8,9 @@ compatibility_date = "2026-08-01"
 binding = "DB"
 database_name = "rs-adoption-stats"
 database_id = "4b13bd17-87d7-47af-ba29-ad8108f18fc3"
+
+# Per client address, reads and pings together. One adoption makes three requests.
+[[ratelimits]]
+name = "CLIENT_LIMIT"
+namespace_id = "1047"
+simple = { limit = 20, period = 60 }

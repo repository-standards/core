@@ -7,13 +7,16 @@
 // red there. So the second case puts that line back and requires the gate to go red - a
 // fixture that stopped reproducing the defect would otherwise keep passing for good.
 //
+// The same build is where the generator's own behaviour is asserted: a URL survives inline
+// rendering, and an output directory the generator did not write is left alone.
+//
 // The build runs in a copy, because the generator writes into the tree it reads.
 //
 // Usage: node tools/stack-site-test.mjs   # exit 1 on any failure
 // Zone 1 tooling - never shipped.
 
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -21,7 +24,8 @@ const FIXTURE = join(process.cwd(), "tools/fixtures/stack-site");
 const SPEC_PAGE = "site/docs/ownspec-widget-contract.html";
 // Written into the copy, not kept in the fixture: a spec.md in this repository's tree is
 // held to this repository's spec rules.
-const SPEC = "# The widget contract\n\nNo entry in the page map names this page, so every link on it is one the generator chose.\n";
+const SPEC = "# The widget contract\n\nNo entry in the page map names this page, so every link on it is one the generator chose.\n" +
+  "\nA [target](https://example.test/a_b_c*d*e), a bare https://example.test/x_y_z*1*2, and **https://example.test/bold** with _emphasis_, *more* and [a *marked* label](https://example.test/_l_).\n";
 
 const GUARDED_PARENT = /\.\.\.\(PAGES\.some\(\(p\) => p\.out === "how-this-repo-works\.html"\)\s*\? (\{ parent: "how-this-repo-works\.html" \})\s*: \{\}\),/;
 
@@ -66,6 +70,50 @@ try {
     good.generated.out,
   );
 
+  const page = readFileSync(join(good.stack, SPEC_PAGE), "utf8");
+  check(
+    "a URL keeps its underscores and asterisks, as a link target and bare, and emphasis around it still works",
+    [
+      'href="https://example.test/a_b_c*d*e"',
+      "a bare https://example.test/x_y_z*1*2,",
+      "<strong>https://example.test/bold</strong>",
+      "<em>emphasis</em>, <em>more</em>",
+      'href="https://example.test/_l_" target="_blank" rel="noopener noreferrer">a <em>marked</em> label</a>',
+    ].every((s) => page.includes(s)),
+    page.match(/<p>A <a[^\n]*/)?.[0],
+  );
+
+  const sitemap = readFileSync(join(good.stack, "site/docs/sitemap.xml"), "utf8");
+  check(
+    "a prefixed site's canonical links and sitemap carry its prefix, and the index is its directory",
+    readFileSync(join(good.stack, "site/docs/index.html"), "utf8").includes('<link rel="canonical" href="https://example.test/docs/fixture/">') &&
+      page.includes('<link rel="canonical" href="https://example.test/docs/fixture/ownspec-widget-contract.html">') &&
+      ["fixture/", "docs/fixture/", "docs/fixture/ownspec-widget-contract.html"].every((u) => sitemap.includes(`<loc>https://example.test/${u}</loc>`)),
+    sitemap,
+  );
+
+  const generate = () => spawnSync("node", [join(root, "good/tools/docsite.mjs")], { cwd: good.stack, encoding: "utf8" });
+  const outDir = join(good.stack, "site/docs");
+  const stale = join(outDir, "stale.html");
+  writeFileSync(stale, "");
+  check("a directory the generator wrote is replaced", generate().status === 0 && !existsSync(stale));
+
+  rmSync(outDir, { recursive: true });
+  mkdirSync(outDir);
+  check("an empty directory is accepted", generate().status === 0);
+
+  rmSync(outDir, { recursive: true });
+  mkdirSync(outDir);
+  const keep = join(outDir, "notes.md");
+  writeFileSync(keep, "mine\n");
+  writeFileSync(join(outDir, "README.md"), "# Somebody else's folder\n");
+  const refused = generate();
+  check(
+    "a directory the generator did not write is refused and left whole",
+    refused.status === 1 && refused.stderr.includes("refusing to replace site/docs") && readFileSync(keep, "utf8") === "mine\n",
+    `${refused.stdout}${refused.stderr}`,
+  );
+
   const broken = source.replace(GUARDED_PARENT, "...$1,");
   check("the parent guard is still where this test removes it", broken !== source, "ownSpecPages() changed shape - update GUARDED_PARENT");
   const bad = build("bad", broken);
@@ -84,4 +132,4 @@ if (failures) {
   console.log(`\nstack-site-test: FAIL - ${failures} case(s)`);
   process.exit(1);
 }
-console.log("\nstack-site-test: OK - a stack's site builds and passes, and the dead Back link is still caught");
+console.log("\nstack-site-test: OK - a stack's site builds and passes, the dead Back link is still caught, URLs survive, and a foreign output directory is refused");

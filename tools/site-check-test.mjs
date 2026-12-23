@@ -14,6 +14,9 @@
 // own header reads as a dozen version numbers to any regex. The fixtures below carry both,
 // so neither half can regress alone.
 //
+// The last cases cover what a crawler reads: canonical links, the sitemap, and the files only
+// a domain root can serve.
+//
 // Usage: node tools/site-check-test.mjs   # exit 1 on any failure
 // Zone 1 tooling - never shipped.
 
@@ -35,6 +38,7 @@ const MARK = '<svg viewBox="0 0 24 24"><path d="M1.9.9 4.5.6 2.3.9"/></svg>';
 
 const landing = ({ pill = VERSION, prose = VERSION, footer = VERSION, script = VERSION, deco = false }) => `<meta charset="utf-8">
 <title>fixture landing</title>
+<link rel="canonical" href="https://example.test/">
 <meta property="og:title" content="fixture">
 <meta property="og:description" content="a fixture landing">
 <meta property="og:url" content="https://example.test/">
@@ -59,6 +63,7 @@ const landing = ({ pill = VERSION, prose = VERSION, footer = VERSION, script = V
 
 const docsPage = `<meta charset="utf-8">
 <title>fixture docs</title>
+<link rel="canonical" href="https://example.test/docs/">
 <meta property="og:title" content="fixture docs">
 <meta property="og:description" content="a fixture docs page">
 <meta property="og:url" content="https://example.test/docs/index.html">
@@ -82,7 +87,13 @@ const BASE = {
   "site/og.png": "not really a png, and existsSync is all the check asks of it\n",
   "site/index.html": landing({}),
   "site/docs/index.html": docsPage,
+  "site/docs/sitemap.xml": "<urlset><url><loc>https://example.test/docs/</loc></url></urlset>\n",
+  "site/favicon.ico": "existsSync is all the check asks of it\n",
+  "site/robots.txt": "User-agent: *\nAllow: /\n\nSitemap: https://example.test/docs/sitemap.xml\n",
+  "site/404.html": '<h1>Not found</h1><a href="/docs/index.html">Docs</a>\n',
 };
+
+const CLEAN = landing({ pill: "", prose: "", footer: "", script: "" });
 
 const run = (dir) => {
   try {
@@ -129,12 +140,37 @@ const CASES = [
     says: ["states version 2.3.9", "site-check: FAIL - 1 problem(s)"],
     files: { "site/index.html": landing({ deco: true, pill: "", prose: "", script: "", footer: "2.3.9" }) },
   },
+  {
+    name: "a canonical link naming another address fails, on the landing and on a docs page",
+    fails: true,
+    says: [
+      "site/index.html: canonical is https://example.test/old/, expected https://example.test/",
+      "site/docs/index.html: canonical is missing, expected https://example.test/docs/",
+    ],
+    files: {
+      "site/index.html": CLEAN.replace('href="https://example.test/">', 'href="https://example.test/old/">'),
+      "site/docs/index.html": docsPage.replace(/<link rel="canonical"[^>]*>\n/, ""),
+    },
+  },
+  {
+    name: "a sitemap that omits a page fails, and so does a robots.txt that names no sitemap",
+    fails: true,
+    says: ["sitemap.xml: does not list https://example.test/docs/", 'robots.txt: no "Sitemap: https://example.test/docs/sitemap.xml" line'],
+    files: { "site/index.html": CLEAN, "site/docs/sitemap.xml": "<urlset></urlset>\n", "site/robots.txt": "User-agent: *\n" },
+  },
+  {
+    name: "a root site with no favicon fails, and so does a 404 page with a relative link",
+    fails: true,
+    says: ["site/favicon.ico: missing", "site/404.html: relative link -> docs/index.html"],
+    files: { "site/index.html": CLEAN, "site/favicon.ico": null, "site/404.html": '<a href="docs/index.html">Docs</a>\n' },
+  },
 ];
 
 let failures = 0;
 for (const c of CASES) {
   const dir = mkdtempSync(join(tmpdir(), "site-check-test-"));
   for (const [rel, body] of Object.entries({ ...BASE, ...(c.files ?? {}) })) {
+    if (body === null) continue;
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     writeFileSync(join(dir, rel), body);
   }
@@ -158,4 +194,4 @@ if (failures) {
   console.log(`\nsite-check-test: FAIL - ${failures} of ${CASES.length} cases`);
   process.exit(1);
 }
-console.log(`\nsite-check-test: OK - ${CASES.length} cases, a landing carrying any version cannot pass`);
+console.log(`\nsite-check-test: OK - ${CASES.length} cases, a landing carrying any version cannot pass and a wrong canonical, sitemap or root file is caught`);

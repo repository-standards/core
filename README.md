@@ -103,7 +103,7 @@ anything is touched ([ADR-020](docs/decision-records/ADR-020-intake-first-adopti
 | "Take the repository-standards repo and **start a new project** on it." | Greenfield: a short interview, then a scaffold from the current standard - `PRODUCT.md`, the first decisions, the first capability specs. |
 | "Take the repository-standards repo and **analyse how my project fits** it." | Plan-only: a fit report + adoption plan (what diverges, what it would take) - nothing changed yet. |
 | "**update me** to the latest repositorystandards.com" | The delta between the state you last aligned to and latest - never a re-scaffold. |
-| "**Verify** this repo still complies with the standard." | `node scripts/self-verify.mjs`, run inside your repo once align has copied `scripts/` in - drift as a number, the same pass/fail your CI asserts. |
+| "**Verify** this repo still complies with the standard." | `node scripts/self-verify.mjs`, run inside your repo once align has copied `scripts/` in - drift as a number, the same pass/fail your CI asserts. Drift 0 is a floor, not proof of quality: it means the structure is there and the checks pass, and it does not judge the content. |
 | "We are a **Node team** - adopt the standard **with the Node stack**." | Layer 1 + Layer 2 together: the standard plus the Node best practices, one drift number across both. |
 | "My stack is **Python** - does the standard cover it?" | An honest registry check - and on a miss, the agent offers to file a stack request here, so the gap becomes an issue, not a dead end. |
 | "**Explain** this repo's decisions and specs in plain language." | The PO view: any ADR/BDR/spec retold against the roles - no jargon, with examples. |

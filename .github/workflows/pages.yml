@@ -63,9 +63,13 @@ jobs:
       - name: build every registered stack into its prefix
         run: |
           set -euo pipefail
-          for repo in $(node -e "console.log(JSON.parse(require('fs').readFileSync('stacks.json','utf8')).stacks.map(s=>s.technology+':'+s.repo).join(' '))"); do
-            tech="${repo%%:*}"
-            slug="${repo#*:}"
+          for repo in $(node -e "console.log(JSON.parse(require('fs').readFileSync('stacks.json','utf8')).stacks.map(s=>s.technology+':'+s.repo+':'+(s.siteCommit||'')).join(' '))"); do
+            IFS=: read -r tech slug commit <<< "$repo"
+            # The stack's pages are served from this origin, so only a commit reviewed here is built.
+            if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::stack '$tech' has no reviewed siteCommit in stacks.json - its site is not built"
+              exit 1
+            fi
             # A registered stack whose repository does not exist yet is a normal state while
             # the ecosystem is being built out. It is reported rather than skipped quietly -
             # a missing surface that nobody mentions reads as a surface that was published.
@@ -73,7 +77,9 @@ jobs:
               echo "::warning::stack '$tech' is registered but $slug is not reachable - /$tech/ will not be published"
               continue
             fi
-            git clone --depth 1 --quiet "https://github.com/$slug" ".src/$tech"
+            git init --quiet ".src/$tech"
+            git -C ".src/$tech" fetch --depth 1 --quiet "https://github.com/$slug" "$commit"
+            git -C ".src/$tech" checkout --quiet --detach FETCH_HEAD
             # The generator is this repository's and a stack carries none - that is what
             # "one form, many sites" means. It runs with the stack as its working directory,
             # so it reads the stack's config, the stack's markdown and the stack's page map.
@@ -82,6 +88,10 @@ jobs:
             cp -R ".src/$tech/site/." "site/$tech/"
             rm -rf "site/$tech/docs"
             cp -R ".src/$tech/site/docs/." "site/docs/$tech/"
+            # robots.txt works only at the domain root, so it is where a stack's sitemap is named.
+            if [ -f "site/docs/$tech/sitemap.xml" ]; then
+              echo "Sitemap: https://repositorystandards.com/docs/$tech/sitemap.xml" >> site/robots.txt
+            fi
             echo "published $tech at /$tech/ and /docs/$tech/"
             # Same generator as the core's own /dashboard/ above, run against the stack's
             # checkout instead of a vendored copy of itself - one form, every dashboard.
@@ -90,6 +100,11 @@ jobs:
             echo "published $tech dashboard at /$tech/dashboard/"
           done
           rm -rf .src
+
+      # The artifact is the whole of site/, and these live there for the repository's readers
+      # and the generator, not for the site's.
+      - name: drop the files that are not part of the site
+        run: find site -type f \( -name README.md -o -name site.config.json -o -name previous.html \) -print -delete
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

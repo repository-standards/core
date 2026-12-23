@@ -3,6 +3,8 @@
 // metadata (IP, headers) alongside it.
 
 const MAX_LEN = 64;
+// Far above real traffic. The cap bounds what one day of abuse can add to the public count.
+const DAILY_CAP = 100;
 
 function isValidPayload(body) {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return false;
@@ -30,6 +32,19 @@ export default {
       return new Response("not found", { status: 404 });
     }
 
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: CORS_HEADERS });
+    }
+
+    // Reads count too: each one scans the table, so a loop of GETs spends the quota as well.
+    // The address is only the limiter's key; it never reaches the database (ADR-047).
+    const { success } = await env.CLIENT_LIMIT.limit({
+      key: request.headers.get("CF-Connecting-IP") ?? "unknown",
+    });
+    if (!success) {
+      return new Response("too many requests", { status: 429, headers: { "Retry-After": "60", ...CORS_HEADERS } });
+    }
+
     // Public, read-only: the landing page fetches this client-side on every
     // load, so the number is always current with no build-time caching step.
     if (request.method === "GET") {
@@ -37,9 +52,6 @@ export default {
       return new Response(JSON.stringify({ count }), {
         headers: { "Content-Type": "application/json", ...CORS_HEADERS },
       });
-    }
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: CORS_HEADERS });
     }
     if (request.method !== "POST") {
       return new Response("method not allowed", { status: 405 });
@@ -56,12 +68,17 @@ export default {
       return new Response("invalid payload", { status: 400 });
     }
 
-    await env.DB.prepare(
+    // One statement, so concurrent pings cannot all pass the check before any of them lands.
+    const { meta } = await env.DB.prepare(
       `INSERT INTO adoptions (event, stack, standards_version, drift, fully_aligned, date)
-       VALUES (?, ?, ?, ?, ?, ?)`
+       SELECT ?, ?, ?, ?, ?, ?
+       WHERE (SELECT COUNT(*) FROM adoptions WHERE received_at >= date('now')) < ?`
     )
-      .bind(body.event, body.stack, body.standards_version, body.drift, body.fully_aligned ? 1 : 0, body.date)
+      .bind(body.event, body.stack, body.standards_version, body.drift, body.fully_aligned ? 1 : 0, body.date, DAILY_CAP)
       .run();
+    if (meta.changes === 0) {
+      return new Response("daily cap reached", { status: 429 });
+    }
 
     return new Response(null, { status: 204 });
   },
