@@ -59,6 +59,10 @@ const block = args.includes("--block");
 const audit = args.includes("--audit");
 const baseIdx = args.indexOf("--base");
 const base = baseIdx >= 0 ? args[baseIdx + 1] : null;
+if (baseIdx >= 0 && (!base || base.startsWith("-"))) {
+  console.error("spec-guard: --base needs a ref (for example --base main)");
+  process.exit(2);
+}
 
 const MAP = "specs/capability-map.json";
 if (!existsSync(MAP)) {
@@ -66,7 +70,15 @@ if (!existsSync(MAP)) {
   process.exit(0);
 }
 
-const sh = (c) => execSync(c, { encoding: "utf8" }).trim();
+const sh = (c) => {
+  try {
+    return execSync(c, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  } catch (e) {
+    const why = String(e.stderr || e.message).trim().split("\n")[0];
+    console.error(`spec-guard: git could not answer (${c.slice(0, 60)}): ${why}`);
+    process.exit(1);
+  }
+};
 
 // A dependency tree that got committed is not this repo's code, and the audit's filesystem
 // walk already knew that - but every other path list here comes from git, which does not.
@@ -377,7 +389,7 @@ const gitShow = (spec) => {
 const beforeRef = base
   ? (() => {
       try {
-        return sh(`git merge-base ${base} HEAD`);
+        return execSync(`git merge-base ${base} HEAD`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
       } catch {
         return base;
       }
