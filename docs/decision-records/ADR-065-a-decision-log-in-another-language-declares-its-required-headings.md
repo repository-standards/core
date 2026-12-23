@@ -35,9 +35,8 @@ for shape. The template's own text under that heading counts as an unfilled prom
 
 - Only these two sections, and only decision records. Spec headings and markers stay as written.
 - An undeclared translation still fails, and the message says how to declare it.
-- A section may have several declared headings. A declaration covers its own stream only.
 
-Adopters read this in [Working language](../method/working-language.md).
+How far a declaration reaches, and the rest an adopter needs, is in [Working language](../method/working-language.md).
 
 ## Consequences
 

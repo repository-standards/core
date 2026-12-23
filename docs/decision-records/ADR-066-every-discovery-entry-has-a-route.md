@@ -28,10 +28,7 @@ reading that dossier cannot tell litter from material waiting for a call.
 Every entry's `Outcome` names what it became, or the open backlog row that triages it. There is one
 `DISC-<topic>` row per topic, so a bulk ingest does not flood the pool. `discovery` becomes the
 sixth backlog `source`. The rule and the three ways a row ends are in
-[Discovery](../method/discovery.md).
-
-A repository that mirrors its backlog to a tracker writes the backlog row id into `Outcome`, not the
-tracker key, because the guard resolves ids against the backlog, its archive and the sprints.
+[Discovery](../method/discovery.md), with what to write when the backlog is mirrored to a tracker.
 
 ## Consequences
 

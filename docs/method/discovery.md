@@ -115,7 +115,8 @@ and cites the two-hour call from last spring instead of re-deriving it.
 5. **Every entry has a route.** `Outcome` names an open backlog row (`DISC-<topic>`) or what
    the entry became: an idea, a backlog item, a spec or a record. The row ends one of three
    ways - keep it, delete it, or ask the owner. `scripts/discovery-outcome-check.mjs` fails
-   `none yet`.
+   `none yet`. If the backlog is mirrored to a tracker, write the backlog row id, not the
+   tracker key: the check looks ids up in the repository.
 6. **Idea, dossier, spec.** An idea in `docs/ideas/` is a one-file maybe. A dossier is a
    topic with material. A spec is what the product does.
 7. **Adoption fills the first dossiers.** Old wikis, tickets and RFCs land here with their

@@ -40,7 +40,7 @@ Adopt **Option C**.
 - The guard still reads a legacy `docs/personas.md`, and `removedPaths` carries the move. The
   adoption question keeps its id, `adopt.personas`, so recorded answers stay valid.
 
-The rules for modes, portraits and journeys, and the sources, are in
+The rules for modes, portraits and journeys, what the guard lets through, and the sources are in
 [Roles, modes and job stories](../method/roles-not-personas.md) and the shipped
 [`docs/roles.md`](../../standard/docs/roles.md).
 

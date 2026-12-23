@@ -33,16 +33,10 @@ The bounded period of work is a **sprint** everywhere: `docs/sprints/<team>/<slu
 dashboard. ADR-028 stands on everything but the name. What a sprint holds is in
 [the work-sprints spec](../../specs/work-sprints/spec.md).
 
-The borrowed word does not import the rest of Scrum:
-
-- **No estimates.** Sizes are never summed
-  ([ADR-029](ADR-029-measurement-forecasts-sizes-only-cold-start.md)). There are no story points
-  and no planning poker.
-- **No velocity as a commitment.** Throughput from closed sprints is used to project, never to
-  promise.
-- **The date is agreed, not a timebox.** It can move, but the record that it moved stays. An
-  unfinished intent is returned to the pool or split, never quietly re-dated.
-- **No ceremony is prescribed.** Planning, review and retrospective are a team's business.
+The borrowed word does not import the rest of Scrum. What stays out is in
+[Sprints and the timeline](../method/sprints-and-timeline.md#opening-a-sprint). Sizes are never
+summed ([ADR-029](ADR-029-measurement-forecasts-sizes-only-cold-start.md)), and an unfinished
+intent is returned to the pool or split, never quietly re-dated.
 
 Sprints stay scale-only.
 

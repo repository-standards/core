@@ -81,7 +81,8 @@ Keep your own heading and declare it once, in that folder's `_template.md`:
 ## Kiedy zrewidować <!-- standard: Revisit when -->
 ```
 
-The check then reads your heading in every record of that folder. A translation you did not
+The check then reads your heading in every record that template covers, and in no other
+stream. A section may have several declared headings. A translation you did not
 declare still counts as a missing section
 ([ADR-065](../decision-records/ADR-065-a-decision-log-in-another-language-declares-its-required-headings.md)).
 

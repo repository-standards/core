@@ -25,26 +25,27 @@ a minute?
 
 ## Rules that have no other home
 
-These statements were found only in their record. Each stays there, stated once, because moving
-it would mean inventing a requirement in a spec nobody asked to change. They are listed so the
-maintainer can move the ones that deserve a numbered rule.
+The pass listed 14 statements as found only in their record. Each was then read against the place
+it would naturally live. A statement moved when that place could carry it without asking anything
+new of an adopter. It stayed when it is part of the decision, or when moving it would add a
+requirement.
 
-| Record | Statement |
-|---|---|
-| ADR-007 | each non-trivial move gets a record naming the affected capability specs; the output includes a maintenance strategy |
-| ADR-010 | enabling work goes in spec front-matter and reaches the tracker as a blocking story; cleanup verifies against the code |
-| ADR-025 | no version ranges anywhere; tags mark milestones and are never anchors for references |
-| ADR-030 | no skill aggregates assignees across sprints, so there is no per-person velocity |
-| ADR-040 | a repository may declare `core` and carry extras; more than the profile asks is not drift |
-| ADR-041 | no story points, no velocity as a commitment, no prescribed ceremony; a moved date leaves a record |
-| ADR-044 | a unit's changelog lives in that unit's directory |
-| ADR-057 | each marked artifact has its own backlog row |
-| ADR-059 | `stack.md` and `layer2.md` have no guard, because both need an earlier aligned run |
-| ADR-060 | a move that touches two work trees has no single owner and is refused |
-| ADR-064 | two guard exemptions for the job-story rule, stated only in a comment in `spec-structure.mjs` |
-| ADR-065 | a section may have several declared headings; a declaration covers its own stream only |
-| ADR-066 | a mirrored backlog writes the backlog row id into `Outcome`, not the tracker key |
-| ADR-070 | an established tool that is the better check is adopted as a stack guard whose `requires` names it |
+| Record | Statement | Outcome |
+|---|---|---|
+| ADR-007 | each non-trivial move gets a record naming the affected capability specs; the output includes a maintenance strategy | moved to `docs/method/adoption.md` |
+| ADR-010 | enabling work goes in spec front-matter and reaches the tracker as a blocking story; cleanup verifies against the code | enabling work: already in `standard/specs/capability-spec.template.md`, the record now links to it; cleanup kept: part of the decision |
+| ADR-025 | no version ranges anywhere; tags mark milestones and are never anchors for references | kept: this is the decision |
+| ADR-030 | no skill aggregates assignees across sprints, so there is no per-person velocity | kept: a "we will not build this" |
+| ADR-040 | a repository may declare `core` and carry extras; more than the profile asks is not drift | moved to `docs/method/adoption.md` |
+| ADR-041 | no story points, no velocity as a commitment, no prescribed ceremony; a moved date leaves a record | moved to `docs/method/sprints-and-timeline.md` |
+| ADR-044 | a unit's changelog lives in that unit's directory | kept: R18 does not say where, so moving it would add a requirement |
+| ADR-057 | each marked artifact has its own backlog row | kept: the checks ask only that the named row exists |
+| ADR-059 | `stack.md` and `layer2.md` have no guard, because both need an earlier aligned run | kept: the reason for the decision's scope |
+| ADR-060 | a move that touches two work trees has no single owner and is refused | kept: part of the decision; the elicitation spec does not state it |
+| ADR-064 | two guard exemptions for the job-story rule, stated only in a comment in `spec-structure.mjs` | moved to `docs/method/roles-not-personas.md` |
+| ADR-065 | a section may have several declared headings; a declaration covers its own stream only | moved to `docs/method/working-language.md` |
+| ADR-066 | a mirrored backlog writes the backlog row id into `Outcome`, not the tracker key | moved to `docs/method/discovery.md` |
+| ADR-070 | an established tool that is the better check is adopted as a stack guard whose `requires` names it | kept: this is the decision, and the record is still Proposed |
 
 ## What the pass found beside the question
 
@@ -53,11 +54,13 @@ maintainer can move the ones that deserve a numbered rule.
 - **ADR-007**, **ADR-008** and **ADR-001** pointed their Confirmation at a skill or a flag that
   is gone. Each now names the check that does the job today, or says "review only".
 - **ADR-044** claimed a worked monorepo example on a page that no longer has one.
-- **ADR-005** says an update is planned from the manifest diff, and `update-to-latest` now reads
-  that diff as an index only. The record links ADR-052; whether it needs a dated revision is open.
-- **ADR-043** and the `onboard.md` step of `align-to-standards` may disagree about a repository
-  that keeps its own decision process: one records an exception, the other keeps pointer
-  records. Not checked further.
+- **ADR-005** said an update is planned from the manifest diff. `update-to-latest` has read that
+  diff as an index since 2026-08-06, on purpose: it does not show what changed inside a file.
+  ADR-052 then fixed the commit the file diff starts from. ADR-005 now carries a dated revision line.
+- **ADR-043** and the `onboard.md` step of `align-to-standards` cover two answers to one intake
+  question. A repository that takes the standard's mechanism gets pointer records to what its
+  process decided. One that keeps its own process gets an exception and no pointer records. The
+  step was older than the record and did not say so; it does now.
 
 ## Verdict per record
 

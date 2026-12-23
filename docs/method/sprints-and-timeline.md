@@ -15,6 +15,10 @@ One file per sprint, one folder per team: `docs/sprints/<team>/<sprint>.md`.
 > let's start a sprint for dispatch - reassignment and the courier notification, two weeks
 ```
 
+The word is borrowed from Scrum, the rest is not: no story points, no velocity to commit to,
+no prescribed ceremony. The date can move, and the record that it moved stays
+([ADR-041](../decision-records/ADR-041-the-bounded-period-of-work-is-called-a-sprint.md)).
+
 `sprint-open` creates the file and moves the chosen items out of the backlog into it. An
 item is in the backlog or in exactly one sprint - never both, never two. `sprint-guard`
 fails the build when that stops being true, because "what are we doing right now" must have
