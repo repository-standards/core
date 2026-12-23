@@ -1,7 +1,7 @@
 {
   "name": "repositorystandards",
   "displayName": "Repository Standards",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Bring a repository onto Repository Standards: specs, decisions and project knowledge kept next to the code, with checks that flag a change that leaves one of them behind",
   "author": {
     "name": "Łukasz Bodurka",

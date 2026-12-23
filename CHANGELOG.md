@@ -17,6 +17,25 @@ changes, MINOR = new standards/modules, PATCH = fixes/clarifications.
 > reasoning behind them are
 > [`docs/open-questions/genesis-history.md`](docs/open-questions/genesis-history.md).
 
+## 1.1.2 - 2026-12-23
+
+The close of the 2026-12-22 audit: every finding re-checked against the code, and the maintainer's
+acceptance of the decisions taken on the way (`docs/audits/2026-12-22-full-audit.md`).
+
+- **Database guard.** A database client run under `xargs` or `parallel` that names no host is
+  refused, because the host and the statement arrive through the pipe. goose, sqlx, diesel,
+  node-pg-migrate and golang-migrate are judged as migration runners.
+- **Coupling guard.** `--base` with no value exits 2 instead of passing, and a ref git cannot
+  resolve prints one line instead of a stack trace.
+- **Spec engine.** Three prompt changes taken from spec-kit v0.15.1..v1.5.1: `spec-clarify`
+  defers only the how to planning, `spec-implement` treats checklist markers as a read-only gate,
+  `spec-tasks` cites a constrained field from the spec instead of restating it. The upstream scan
+  is now a step of the release.
+- **`repository-standards check`** reads `VERSION` in a checkout instead of reporting 0.0.0.
+- **Site and docs.** The landing is a whole document with a language, and its dim text passes
+  4.5:1. The quick start and `llms.txt` say what the adoption ping asks and how to turn it off.
+  A case study writes up the three brownfield runs with their limits first.
+
 ## 1.1.1 - 2026-12-23
 
 The fixes from the full audit of 2026-12-22 (`docs/audits/2026-12-22-full-audit.md`, which also
